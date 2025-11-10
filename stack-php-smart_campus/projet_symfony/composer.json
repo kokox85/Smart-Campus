@@ -22,7 +22,7 @@
         "twig/twig": "^2.12|^3.0"
     },
     "require-dev": {
-        "symfony/maker-bundle": "*"
+        "symfony/maker-bundle": "^1.64"
     },
     "config": {
         "allow-plugins": {

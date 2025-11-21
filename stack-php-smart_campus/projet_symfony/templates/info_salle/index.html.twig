@@ -92,11 +92,11 @@
         }
 
         .page-container .btn-secondary {
-            background-color: #9e9e9e;
+            background-color: #2196F3;
         }
 
         .page-container .btn-secondary:hover {
-            background-color: #757575;
+            background-color: #1976D2;
         }
 
         .page-container form {
@@ -120,7 +120,7 @@
     <div class="card">
         <p>Modifier les informations de la salle {{ salle.nomSalle }}</p>
         <button onclick="window.location.href='../modifier-salle/{{salle.nomSalle}}';" class="btn-secondary">Modifier</button>
-        <p>Vous pouvez supprimer la salle {{ salle.nomSalle }}</p>
+        <p>Supprimer la salle {{ salle.nomSalle }}</p>
         <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.nomSalle}) }}" onsubmit="return confirmerSuppression();">
             <input type="hidden" name="action" value="supprimer">
             <button type="submit" class="btn-danger">Supprimer</button>
@@ -149,10 +149,10 @@
     {% elseif saInstalle %}
         <div class="card">
             <p>Un SA est installé dans la salle {{ salle.nomSalle }}.</p>
-            <p>Pour désinstaller le système d'acquisition, cliquer sur le bouton ci-dessous :</p>
+            <p>Cliquer sur le bouton ci-dessous afin de créer la demande de désinstallation du système d'acquisition.</p>
             <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.nomSalle}) }}" onsubmit="return confirmerDesinstallation();">
                 <input type="hidden" name="action" value="desinstaller">
-                <button type="submit" class="btn-danger">Désinstaller le SA</button>
+                <button type="submit" class="btn-danger">Désinstaller</button>
             </form>
         </div>
     {% endif %}

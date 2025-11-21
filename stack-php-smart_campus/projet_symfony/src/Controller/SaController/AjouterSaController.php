@@ -24,6 +24,8 @@ class AjouterSaController extends AbstractController
                 return $this->redirectToRoute('app_ajouter_sa');
             }
             
+            $idsAjoutes = [];
+            
             // Créer le nombre de SA demandé
             for ($i = 0; $i < $quantite; $i++) {
                 $sa = new SystemeAcquisition();
@@ -37,9 +39,27 @@ class AjouterSaController extends AbstractController
             
             $em->flush();
 
-            $message = $quantite > 1 
-                ? "$quantite nouveaux SA ont été ajoutés à votre stock."
-                : 'Un nouveau SA a été ajouté à votre stock.';
+            // Récupérer les IDs des SA ajoutés (les derniers créés)
+            $lastSas = $em->getRepository(SystemeAcquisition::class)->findBy(
+                [],
+                ['id' => 'DESC'],
+                $quantite
+            );
+            
+            foreach ($lastSas as $sa) {
+                $idsAjoutes[] = $sa->getId();
+            }
+            
+            // Inverser pour avoir l'ordre croissant
+            $idsAjoutes = array_reverse($idsAjoutes);
+            
+            if ($quantite === 1) {
+                $message = "Un nouveau SA a été ajouté à votre stock. Le numéro attribué au SA ajouté est : " . $idsAjoutes[0];
+            } else {
+                $premierId = $idsAjoutes[0];
+                $dernierId = $idsAjoutes[count($idsAjoutes) - 1];
+                $message = "$quantite nouveaux SA ont été ajoutés à votre stock. Les numéros des SA ajoutés vont de $premierId à $dernierId";
+            }
             
             $this->addFlash('success', $message);
 

@@ -165,6 +165,18 @@
         .page-container .stock-card.utilise .value {
             color: #ff9800;
         }
+
+        .page-container .stock-card.installation .value {
+            color: #2196F3;
+        }
+
+        .page-container .stock-card.desinstallation .value {
+            color: #f44336;
+        }
+
+        .page-container .stock-card.test .value {
+            color: #9c27b0;
+        }
     </style>
 {% endblock %}
 
@@ -188,6 +200,18 @@
         <div class="stock-card disponible">
             <div class="label">SA disponibles</div>
             <div class="value">{{ nbSaDisponibles }}</div>
+        </div>
+        <div class="stock-card installation">
+            <div class="label">SA installation</div>
+            <div class="value">0</div>
+        </div>
+        <div class="stock-card desinstallation">
+            <div class="label">SA désinstallation</div>
+            <div class="value">0</div>
+        </div>
+        <div class="stock-card test">
+            <div class="label">SA en test</div>
+            <div class="value">0</div>
         </div>
     </div>
 

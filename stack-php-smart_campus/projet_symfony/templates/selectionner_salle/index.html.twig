@@ -102,6 +102,19 @@
             background-color: #6ba6b6;
             border-radius: 5px;
         }
+
+        .page-container .salle-link {
+            color: #2c3e50;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s, text-decoration 0.2s;
+        }
+
+        .page-container .salle-link:hover {
+            color: #3498db;
+            text-decoration: underline;
+            cursor: pointer;
+        }
     </style>
 {% endblock %}
 
@@ -121,22 +134,42 @@
                 <thead>
                 <tr>
                     <th>Salle</th>
-                    <th>Sélectionner la salle</th>
+                    <th>SA installé</th>
+                    <th>Demande</th>
                 </tr>
                 </thead>
                 <tbody>
                 {% for salle in salles %}
+                    {% set demandeEnCours = null %}
+                    {% for demande in salle.demandes %}
+                        {% if demande.statut == 'En cours' %}
+                            {% set demandeEnCours = demande %}
+                        {% endif %}
+                    {% endfor %}
                     <tr>
-                        <td>{{ salle.nomSalle }}</td>
                         <td>
-                            <form action="{{ path('app_info_salle', {'nomSalle': salle.nomSalle}) }}" method="get">
-                                <button type="submit" class="btn">Page</button>
-                            </form>
+                            <a href="{{ path('app_info_salle', {'nomSalle': salle.nomSalle}) }}" class="salle-link">
+                                {{ salle.nomSalle }}
+                            </a>
+                        </td>
+                        <td>
+                            {% if salle.saId and salle.saId.statut == 'Actif' %}
+                                Oui
+                            {% else %}
+                                Non
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if demandeEnCours %}
+                                {{ demandeEnCours.typeDemande|capitalize }}
+                            {% else %}
+                                Aucune
+                            {% endif %}
                         </td>
                     </tr>
                 {% else %}
                     <tr>
-                        <td colspan="2">Aucune salle trouvée.</td>
+                        <td colspan="3">Aucune salle trouvée.</td>
                     </tr>
                 {% endfor %}
                 </tbody>

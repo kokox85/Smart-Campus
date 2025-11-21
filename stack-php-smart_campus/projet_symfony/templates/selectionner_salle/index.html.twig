@@ -87,7 +87,7 @@
         }
 
         .page-container .table-container {
-            max-height: 250px;
+            max-height: 400px;
             overflow-y: auto;
             scrollbar-width: thin;
             scrollbar-color: #6ba6b6 #b5d5e0;
@@ -103,17 +103,20 @@
             border-radius: 5px;
         }
 
-        .page-container .salle-link {
-            color: #2c3e50;
+        .page-container .btn-salle {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
             text-decoration: none;
-            font-weight: 500;
-            transition: color 0.2s, text-decoration 0.2s;
+            display: inline-block;
         }
 
-        .page-container .salle-link:hover {
-            color: #3498db;
-            text-decoration: underline;
-            cursor: pointer;
+        .page-container .btn-salle:hover {
+            background-color: #388e3c;
         }
     </style>
 {% endblock %}
@@ -148,7 +151,7 @@
                     {% endfor %}
                     <tr>
                         <td>
-                            <a href="{{ path('app_info_salle', {'nomSalle': salle.nomSalle}) }}" class="salle-link">
+                            <a href="{{ path('app_info_salle', {'nomSalle': salle.nomSalle}) }}" class="btn btn-salle">
                                 {{ salle.nomSalle }}
                             </a>
                         </td>

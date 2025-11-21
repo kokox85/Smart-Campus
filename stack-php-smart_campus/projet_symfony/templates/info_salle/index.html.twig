@@ -162,7 +162,7 @@
     {% endfor %}
 
     <div class="info-card">
-        <h2>Informations de la salle</h2>
+        <h2>📋 Informations de la salle</h2>
         <div class="info-grid">
             <div class="info-item">
                 <div class="label">Nom de la salle</div>
@@ -175,6 +175,10 @@
             <div class="info-item">
                 <div class="label">Nombre de fenêtres</div>
                 <div class="value">{{ salle.nbFenetres }}</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Exposition</div>
+                <div class="value">{{ salle.exposition|capitalize }}</div>
             </div>
         </div>
     </div>

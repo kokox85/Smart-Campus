@@ -24,6 +24,9 @@ class Salle
     #[ORM\Column]
     private ?int $nb_fenetres = null;
 
+    #[ORM\Column(length: 10)]
+    private ?string $exposition = null;
+
     #[ORM\Column]
     private ?\DateTime $date_creation = null;
 
@@ -81,6 +84,18 @@ class Salle
     public function setNbFenetres(int $nb_fenetres): static
     {
         $this->nb_fenetres = $nb_fenetres;
+
+        return $this;
+    }
+
+    public function getExposition(): ?string
+    {
+        return $this->exposition;
+    }
+
+    public function setExposition(string $exposition): static
+    {
+        $this->exposition = $exposition;
 
         return $this;
     }

@@ -50,6 +50,7 @@ final class ModifierSalleController extends AbstractController
             $salle->setNomSalle($nouveauNom);
             $salle->setEtage($etage);
             $salle->setNbFenetres($request->request->get('nb_fenetres'));
+            $salle->setExposition($request->request->get('exposition'));
 
             $em->flush();
 

@@ -42,6 +42,7 @@ final class AjouterSalleController extends AbstractController
             $salle->setNomSalle($nomSalle);
             $salle->setEtage($etage);
             $salle->setNbFenetres((int)$request->request->get('nb_fenetres'));
+            $salle->setExposition($request->request->get('exposition'));
             $salle->setDateCreation(new \DateTime());
 
             $em->persist($salle);

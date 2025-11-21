@@ -81,20 +81,17 @@
     <h1>Ajouter une salle</h1>
 
     <div class="card">
-        <p>Remplissez les informations de la salle à ajouter dans la base de données</p>
+        <p>Remplissez les informations de la salle à ajouter.</p>
 
         {# Formulaire d'ajout de salle #}
         <form method="post" action="{{ path('app_ajouter_salle') }}" onsubmit="return confirmerAjout();">
             <label for="nom_salle">Nom de la salle :</label>
             <input type="text" id="nom_salle" name="nom_salle" placeholder="Ex : D207" required>
 
-            <label for="etage">Étage :</label>
-            <input type="number" id="etage" name="etage" placeholder="Ex : 2" required>
-
             <label for="nb_fenetres">Nombre de fenêtres :</label>
             <input type="number" id="nb_fenetres" name="nb_fenetres" placeholder="Ex : 4" required>
 
-            <button type="submit">Ajouter la salle</button>
+            <button type="submit">Ajouter</button>
         </form>
 
         {# Message flash après ajout réussi #}

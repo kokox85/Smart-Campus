@@ -17,17 +17,18 @@ final class AjouterSalleController extends AbstractController
         if ($request->isMethod('POST')) {
 
             $nomSalle = strtoupper($request->request->get('nom_salle'));
-            $etage = (int)$request->request->get('etage');
 
-            // Vérification du format
-            if (!preg_match('/^[DC]' . $etage . '\d{2}$/', $nomSalle)) {
+            // Vérification du format (lettre suivie de chiffres)
+            if (!preg_match('/^[A-Z](\d)\d{2}$/', $nomSalle, $matches)) {
                 $this->addFlash('error',
-                    'Le nom de la salle doit commencer par D ou C, 
-                    être suivi de l\'étage (' . $etage . '), 
-                    puis de deux chiffres. Exemple : D' . $etage . '01'
+                    'Le nom de la salle doit commencer par une lettre, 
+                    suivie de 3 chiffres. Exemple : D207, C301'
                 );
                 return $this->redirectToRoute('app_ajouter_salle');
             }
+
+            // Extraire l'étage automatiquement (premier chiffre après la lettre)
+            $etage = (int)$matches[1];
 
             // Vérifier si une salle avec ce nom existe déjà
             $salleExistante = $em->getRepository(Salle::class)->findOneBy(['nom_salle' => $nomSalle]);
@@ -46,7 +47,7 @@ final class AjouterSalleController extends AbstractController
             $em->persist($salle);
             $em->flush();
 
-            $this->addFlash('success', 'La salle a été ajoutée avec succès !');
+            $this->addFlash('success', 'La salle "' . $nomSalle . '" a été ajoutée avec succès (étage ' . $etage . ') !');
             return $this->redirectToRoute('app_ajouter_salle');
         }
 

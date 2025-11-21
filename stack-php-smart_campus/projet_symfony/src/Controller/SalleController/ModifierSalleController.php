@@ -24,20 +24,20 @@ final class ModifierSalleController extends AbstractController
         if ($request->isMethod('POST')) {
             $nouveauNom = strtoupper($request->request->get('nom_salle'));
 
-            $etage = (int)$request->request->get('etage');
-
-            $salleExistante = $em->getRepository(Salle::class)->findOneBy(['nom_salle' => $nouveauNom]);
-
-            if (!preg_match('/^[DC]' . $etage . '\d{2}$/', $nouveauNom)) {
+            // Extraction automatique de l'étage à partir du nom de la salle
+            if (!preg_match('/^[A-Z](\d)\d{2}$/', $nouveauNom, $matches)) {
                 $this->addFlash('error',
-                    'Le nom de la salle doit commencer par D ou C, 
-                    être suivi de l\'étage (' . $etage . '), 
-                    puis de deux chiffres. Exemple : D' . $etage . '01'
+                    'Le nom de la salle doit respecter le format : 
+                    une lettre suivie de 3 chiffres (ex: D207, C101)'
                 );
                 return $this->render('modifier_salle/index.html.twig', [
                     'salle' => $salle,
                 ]);
             }
+
+            $etage = (int)$matches[1];
+
+            $salleExistante = $em->getRepository(Salle::class)->findOneBy(['nom_salle' => $nouveauNom]);
 
             if ($salleExistante && $salleExistante->getId() !== $salle->getId()) {
                 $this->addFlash('error', 'Ce nom de salle est déjà utilisé !');
@@ -48,12 +48,12 @@ final class ModifierSalleController extends AbstractController
             }
 
             $salle->setNomSalle($nouveauNom);
-            $salle->setEtage($request->request->get('etage'));
+            $salle->setEtage($etage);
             $salle->setNbFenetres($request->request->get('nb_fenetres'));
 
             $em->flush();
 
-            $this->addFlash('success', 'Salle modifiée avec succès !');
+            $this->addFlash('success', "Salle modifiée avec succès ! (Étage détecté : $etage)");
 
             return $this->redirectToRoute('app_modifier_salle', [
                 'nom_salle' => $salle->getNomSalle(),

@@ -3,6 +3,7 @@
 namespace App\Controller\SalleController;
 
 use App\Entity\Salle;
+use App\Entity\Etage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -35,7 +36,17 @@ final class ModifierSalleController extends AbstractController
                 ]);
             }
 
-            $etage = (int)$matches[1];
+            $numeroEtage = (int)$matches[1];
+            
+            // Récupérer l'objet Etage correspondant
+            $etage = $em->getRepository(Etage::class)->findOneBy(['numero_etage' => $numeroEtage]);
+            
+            if (!$etage) {
+                $this->addFlash('error', 'L\'étage ' . $numeroEtage . ' n\'existe pas.');
+                return $this->render('modifier_salle/index.html.twig', [
+                    'salle' => $salle,
+                ]);
+            }
 
             $salleExistante = $em->getRepository(Salle::class)->findOneBy(['nom_salle' => $nouveauNom]);
 
@@ -48,13 +59,13 @@ final class ModifierSalleController extends AbstractController
             }
 
             $salle->setNomSalle($nouveauNom);
-            $salle->setEtage($etage);
-            $salle->setNbFenetres($request->request->get('nb_fenetres'));
+            $salle->setEtage($etage); // Passer l'objet Etage
+            $salle->setNombreFenetre($request->request->get('nb_fenetres')); // Corriger le nom de la méthode
             $salle->setExposition($request->request->get('exposition'));
 
             $em->flush();
 
-            $this->addFlash('success', "Salle modifiée avec succès ! (Étage détecté : $etage)");
+            $this->addFlash('success', "Salle modifiée avec succès ! (Étage détecté : $numeroEtage)");
 
             return $this->redirectToRoute('app_modifier_salle', [
                 'nom_salle' => $salle->getNomSalle(),

@@ -36,6 +36,7 @@ final class SupprimerSaController extends AbstractController
                     $sa = new SystemeAcquisition();
                     $sa->setDateCreation(new \DateTime());
                     $sa->setStatut('Inactif');
+                    $sa->setStatutMaintenance('Défaillant');
                     $em->persist($sa);
                 }
                 

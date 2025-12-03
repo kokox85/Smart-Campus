@@ -156,7 +156,13 @@
                             </a>
                         </td>
                         <td>
-                            {% if salle.saId and salle.saId.statut == 'Actif' %}
+                            {% set hasActiveSA = false %}
+                            {% for sa in salle.systemesAcquisition %}
+                                {% if sa.statut == 'Actif' %}
+                                    {% set hasActiveSA = true %}
+                                {% endif %}
+                            {% endfor %}
+                            {% if hasActiveSA %}
                                 Oui
                             {% else %}
                                 Non

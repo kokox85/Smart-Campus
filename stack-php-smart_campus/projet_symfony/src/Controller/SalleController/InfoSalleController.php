@@ -27,7 +27,6 @@ final class InfoSalleController extends AbstractController
         // Récupération de la salle
         $salle = $salleRepository->findOneBy(['nom_salle' => $nomSalle]);
 
-
         if (!$salle) {
             throw $this->createNotFoundException('La salle "' . $nomSalle . '" n\'existe pas !');
         }
@@ -53,16 +52,23 @@ final class InfoSalleController extends AbstractController
                     return $this->redirectToRoute('app_info_salle', ['nomSalle' => $nomSalle]);
                 }
                 
-                // Vérifier qu'aucun SA n'est installé
-                if ($salle->getSaId() !== null) {
+                // Vérifier qu'aucun SA actif n'est installé
+                $hasActiveSA = false;
+                foreach ($salle->getSystemesAcquisition() as $sa) {
+                    if ($sa->getStatut() === 'Actif') {
+                        $hasActiveSA = true;
+                        break;
+                    }
+                }
+                
+                if ($hasActiveSA) {
                     $this->addFlash('error', 'Impossible de supprimer la salle : un système d\'acquisition est installé.');
                     return $this->redirectToRoute('app_info_salle', ['nomSalle' => $nomSalle]);
                 }
                 
-                // Supprimer toutes les demandes anciennes liées à cette salle
-                // On doit d'abord supprimer les demandes car il y a une contrainte de clé étrangère
+                // Supprimer toutes les demandes liées à cette salle
                 $demandeRepository = $manager->getRepository(Demande::class);
-                $toutes_les_demandes = $demandeRepository->findBy(['idSalle' => $salle]);
+                $toutes_les_demandes = $demandeRepository->findBy(['salle' => $salle]);
                 foreach ($toutes_les_demandes as $demande) {
                     $manager->remove($demande);
                 }
@@ -78,8 +84,8 @@ final class InfoSalleController extends AbstractController
             // Annuler une demande en cours
             if ($action === 'annuler' && $demandeEnCours) {
                 // Si c'est une demande d'installation qui est annulée, remettre le SA en Inactif
-                if ($demandeEnCours->getTypeDemande() === 'Installation') {
-                    $sa = $demandeEnCours->getIdSa();
+                if ($demandeEnCours->getTypeDemande() === 'installation') {
+                    $sa = $demandeEnCours->getSystemeAcquisition();
                     if ($sa) {
                         $sa->setStatut('Inactif');
                         $manager->persist($sa);
@@ -101,8 +107,16 @@ final class InfoSalleController extends AbstractController
 
             // Créer une demande d'installation
             if ($action === 'installer') {
-                // Vérifier qu'aucun SA n'est déjà installé
-                if ($salle->getSaId() !== null) {
+                // Vérifier qu'aucun SA actif n'est déjà installé
+                $hasActiveSA = false;
+                foreach ($salle->getSystemesAcquisition() as $sa) {
+                    if ($sa->getStatut() === 'Actif') {
+                        $hasActiveSA = true;
+                        break;
+                    }
+                }
+                
+                if ($hasActiveSA) {
                     $this->addFlash('error', 'Un système d\'acquisition est déjà installé dans cette salle.');
                     return $this->redirectToRoute('app_info_salle', ['nomSalle' => $nomSalle]);
                 }
@@ -116,14 +130,15 @@ final class InfoSalleController extends AbstractController
                 }
 
                 $demande = new Demande();
-                $demande->setTypeDemande('Installation');
+                $demande->setTypeDemande('installation');
                 $demande->setDateDemande(new \DateTime());
                 $demande->setStatut('En cours');
-                $demande->setIdSalle($salle);
-                $demande->setIdSa($saInactif);
+                $demande->setSalle($salle);
+                $demande->setSystemeAcquisition($saInactif);
 
-                // Passer le SA en statut Actif dès qu'une demande est créée
-                $saInactif->setStatut('Actif');
+                // Associer le SA à la salle dès qu'une demande est créée
+                $saInactif->setSalle($salle);
+                $saInactif->setStatut('En test'); // Passer en statut "En test" au lieu de "Actif"
                 $manager->persist($saInactif);
 
                 $manager->persist($demande);
@@ -135,8 +150,14 @@ final class InfoSalleController extends AbstractController
 
             // Créer une demande de désinstallation
             if ($action === 'desinstaller') {
-                // Vérifier qu'un SA est bien installé
-                $saInstalle = $salle->getSaId();
+                // Chercher un SA actif dans cette salle
+                $saInstalle = null;
+                foreach ($salle->getSystemesAcquisition() as $sa) {
+                    if ($sa->getStatut() === 'Actif') {
+                        $saInstalle = $sa;
+                        break;
+                    }
+                }
                 
                 if ($saInstalle === null) {
                     $this->addFlash('error', 'Aucun système d\'acquisition n\'est installé dans cette salle.');
@@ -144,11 +165,11 @@ final class InfoSalleController extends AbstractController
                 }
 
                 $demande = new Demande();
-                $demande->setTypeDemande('Désinstallation');
+                $demande->setTypeDemande('désinstallation');
                 $demande->setDateDemande(new \DateTime());
                 $demande->setStatut('En cours');
-                $demande->setIdSalle($salle);
-                $demande->setIdSa($saInstalle);
+                $demande->setSalle($salle);
+                $demande->setSystemeAcquisition($saInstalle);
 
                 $manager->persist($demande);
                 $manager->flush();
@@ -158,11 +179,13 @@ final class InfoSalleController extends AbstractController
             }
         }
 
-        // Déterminer si un SA est installé en se basant sur la relation directe Salle->sa
-        // ET vérifier son statut (un SA est considéré installé s'il est Actif)
+        // Déterminer si un SA est installé (statut Actif)
         $saInstalle = null;
-        if ($salle->getSaId() !== null && $salle->getSaId()->getStatut() === 'Actif') {
-            $saInstalle = $salle->getSaId();
+        foreach ($salle->getSystemesAcquisition() as $sa) {
+            if ($sa->getStatut() === 'Actif') {
+                $saInstalle = $sa;
+                break;
+            }
         }
 
         // Compter le nombre de SA disponibles (statut "Inactif")

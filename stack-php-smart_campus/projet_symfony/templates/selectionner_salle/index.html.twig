@@ -1,0 +1,205 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sélectionner une salle{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .page-container {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            text-align: center;
+            padding: 60px;
+            min-height: calc(100vh - 60px);
+        }
+
+        .page-container h1 {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+
+        .page-container .card {
+            background-color: #8ecae6;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-container h2 {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .page-container .search-container {
+            margin-bottom: 20px;
+        }
+
+        .page-container input[type="text"] {
+            width: 60%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 1em;
+        }
+
+        .page-container table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #d9d9d9;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .page-container th, .page-container td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        .page-container th {
+            font-weight: bold;
+            border-bottom: 2px solid #666;
+        }
+
+        .page-container td {
+            border-bottom: 1px solid #bbb;
+        }
+
+        .page-container tr:last-child td {
+            border-bottom: none;
+        }
+
+        .page-container .btn {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .page-container .btn:hover {
+            background-color: #43a047;
+        }
+
+        .page-container .table-container {
+            max-height: 400px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #6ba6b6 #b5d5e0;
+            border-radius: 10px;
+        }
+
+        .page-container .table-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .page-container .table-container::-webkit-scrollbar-thumb {
+            background-color: #6ba6b6;
+            border-radius: 5px;
+        }
+
+        .page-container .btn-salle {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .page-container .btn-salle:hover {
+            background-color: #388e3c;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="page-container">
+    <h1>Sélectionner une salle</h1>
+
+    <div class="card">
+        <h2>Salles</h2>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Rechercher une salle...">
+        </div>
+
+        <div class="table-container">
+            <table id="sallesTable">
+                <thead>
+                <tr>
+                    <th>Salle</th>
+                    <th>SA installé</th>
+                    <th>Demande</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for salle in salles %}
+                    {% set demandeEnCours = null %}
+                    {% for demande in salle.demandes %}
+                        {% if demande.statut == 'En cours' %}
+                            {% set demandeEnCours = demande %}
+                        {% endif %}
+                    {% endfor %}
+                    <tr>
+                        <td>
+                            <a href="{{ path('app_info_salle', {'nomSalle': salle.nomSalle}) }}" class="btn btn-salle">
+                                {{ salle.nomSalle }}
+                            </a>
+                        </td>
+                        <td>
+                            {% if salle.saId and salle.saId.statut == 'Actif' %}
+                                Oui
+                            {% else %}
+                                Non
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if demandeEnCours %}
+                                {{ demandeEnCours.typeDemande|capitalize }}
+                            {% else %}
+                                Aucune
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="3">Aucune salle trouvée.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <script>
+        function filterTable() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase();
+            const table = document.getElementById('sallesTable');
+            const rows = table.getElementsByTagName('tr');
+
+            // Parcourir toutes les lignes du tableau (sauf l’en-tête)
+            for (let i = 1; i < rows.length; i++) {
+                const cell = rows[i].getElementsByTagName('td')[0]; // Première colonne : nom de salle
+                if (cell) {
+                    const textValue = cell.textContent || cell.innerText;
+                    if (textValue.toLowerCase().includes(filter)) {
+                        rows[i].style.display = '';
+                    } else {
+                        rows[i].style.display = 'none';
+                    }
+                }
+            }
+        }
+    </script>
+{% endblock %}

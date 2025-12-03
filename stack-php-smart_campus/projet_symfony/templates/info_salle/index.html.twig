@@ -1,50 +1,241 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Salle ...{% endblock %}
+{% block title %}Salle {{ salle.nomSalle }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .page-container {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            text-align: center;
+            padding: 60px;
+            min-height: calc(100vh - 60px);
+        }
+
+        .page-container h1 {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+
+        .page-container .alert {
+            max-width: 1000px;
+            margin: 0 auto 20px;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .page-container .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .page-container .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .page-container .card {
+            background-color: #8ecae6;
+            padding: 30px 40px;
+            border-radius: 20px;
+            max-width: 1000px;
+            margin: 20px auto;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-container .card p {
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .page-container .card strong {
+            color: #2c3e50;
+            font-size: 1.2em;
+        }
+
+        .page-container button {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 30px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 10px;
+        }
+
+        .page-container button:hover {
+            background-color: #43a047;
+        }
+
+        .page-container .btn-danger {
+            background-color: #f44336;
+        }
+
+        .page-container .btn-danger:hover {
+            background-color: #d32f2f;
+        }
+
+        .page-container .btn-warning {
+            background-color: #ff9800;
+        }
+
+        .page-container .btn-warning:hover {
+            background-color: #f57c00;
+        }
+
+        .page-container .btn-secondary {
+            background-color: #2196F3;
+        }
+
+        .page-container .btn-secondary:hover {
+            background-color: #1976D2;
+        }
+
+        .page-container form {
+            display: inline-block;
+        }
+
+        .page-container .info-card {
+            background-color: #fff;
+            padding: 25px 40px;
+            border-radius: 15px;
+            max-width: 1000px;
+            margin: 20px auto;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            text-align: left;
+        }
+
+        .page-container .info-card h2 {
+            color: #2c3e50;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #8ecae6;
+            padding-bottom: 10px;
+        }
+
+        .page-container .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .page-container .info-item {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #8ecae6;
+        }
+
+        .page-container .info-item .label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .page-container .info-item .value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+    </style>
+{% endblock %}
 
 {% block body %}
-<style>
-    .conteneur1{
-        justify-items: center;
-        align-content: center;
+<div class="page-container">
+    <h1>Salle {{ salle.nomSalle }}</h1>
 
-    }
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
 
-    section{
-        display: flex;
-        flex-direction: column;
-        background-color: rgba(22, 138, 173, 0.5);
-        border-radius: 10px;
-        padding: 20px 50px 20px 50px;
-        margin: 50px;
-        width: 80%;
-        align-items: center;
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-error">{{ message }}</div>
+    {% endfor %}
 
+    <div class="info-card">
+        <h2>📋 Informations de la salle</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="label">Nom de la salle</div>
+                <div class="value">{{ salle.nomSalle }}</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Étage</div>
+                <div class="value">{{ salle.etage }}</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Nombre de fenêtres</div>
+                <div class="value">{{ salle.nbFenetres }}</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Exposition</div>
+                <div class="value">{{ salle.exposition|capitalize }}</div>
+            </div>
+        </div>
+    </div>
 
-    }
-    button{
-        background-color: rgba(217, 217, 217, 1);
-        max-width: 30%;
-        border: none;
-        border-radius: 5px;
-        padding: 0.5rem;
-        margin: 1rem;
-    }
-</style>
+    <div class="card">
+        <p>Modifier les informations de la salle {{ salle.nomSalle }}</p>
+        <button onclick="window.location.href='../modifier-salle/{{salle.nomSalle}}';" class="btn-secondary">Modifier</button>
+        <p>Supprimer la salle {{ salle.nomSalle }}</p>
+        <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.nomSalle}) }}" onsubmit="return confirmerSuppression();">
+            <input type="hidden" name="action" value="supprimer">
+            <button type="submit" class="btn-danger">Supprimer</button>
+        </form>
+    </div>
 
-<div class="conteneur1">
-    <h1>Salle ...</h1>
+    {% if demandeEnCours %}
+        <div class="card">
+            <p><strong>Demande {{ demandeEnCours.typeDemande }} en cours</strong></p>
+            <p>Date de demande : {{ demandeEnCours.dateDemande|date('d/m/Y H:i') }}</p>
+            <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.nomSalle}) }}" onsubmit="return confirmerAnnullation();">
+                <input type="hidden" name="action" value="annuler">
+                <button type="submit" class="btn-warning">Annuler la demande</button>
+            </form>
+        </div>
+    {% elseif saInstalle is null %}
+        <div class="card">
+            <p>Aucun SA n'est installé dans la salle {{ salle.nomSalle }}.</p>
+            <p>Pour installer un système d'acquisition, cliquer sur le bouton ci-dessous :</p>
+            <p><strong>SA disponibles en stock : {{ nbSaDisponibles }}</strong></p>
+            <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.nomSalle}) }}" onsubmit="return confirmerInstallation();">
+                <input type="hidden" name="action" value="installer">
+                <button type="submit">Installer un SA</button>
+            </form>
+        </div>
+    {% elseif saInstalle %}
+        <div class="card">
+            <p>Un SA est installé dans la salle {{ salle.nomSalle }}.</p>
+            <p>Cliquer sur le bouton ci-dessous afin de créer la demande de désinstallation du système d'acquisition.</p>
+            <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.nomSalle}) }}" onsubmit="return confirmerDesinstallation();">
+                <input type="hidden" name="action" value="desinstaller">
+                <button type="submit" class="btn-danger">Désinstaller</button>
+            </form>
+        </div>
+    {% endif %}
 
-    <section class="sectionEdit">
-        <p>Modifier les informations de la salle ...</p>
-        <Button>modifier</Button>
-        <p>Vous pouvez supprimer la salle ...</p>
-        <button>supprimer</button>
-    </section>
-    <section>
-        <p>Aucun SA n'est installé dans la salle D301.
-            Pour installer un système d'acquisition, cliquer sur le bouton ci-dessous :</p>
-        <button>installer un SA</button>
-    </section>
+    <script>
+        function confirmerInstallation() {
+            return confirm("Voulez-vous vraiment faire une demande d'installation ?");
+        }
+        function confirmerAnnullation() {
+            return confirm("Voulez-vous vraiment annuler la demande en cours ?");
+        }
+        function confirmerDesinstallation() {
+            return confirm("Voulez-vous vraiment faire une demande de désinstallation ?");
+        }
+        function confirmerSuppression() {
+            return confirm("Êtes-vous sûr de vouloir supprimer définitivement cette salle ? Cette action est irréversible.");
+        }
+    </script>
 </div>
 {% endblock %}

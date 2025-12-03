@@ -19,32 +19,38 @@ class Salle
     private ?string $nom_salle = null;
 
     #[ORM\Column]
-    private ?int $etage = null;
+    private ?int $nombre_fenetre = null;
 
-    #[ORM\Column]
-    private ?int $nb_fenetres = null;
-
-    #[ORM\Column(length: 10)]
+    #[ORM\Column(length: 255)]
     private ?string $exposition = null;
 
-    #[ORM\Column]
-    private ?\DateTime $date_creation = null;
+    #[ORM\ManyToOne(targetEntity: Etage::class, inversedBy: 'salles')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Etage $etage = null;
 
-    #[ORM\Column(nullable: true)]
-    private ?\DateTime $date_modification = null;
+    /**
+     * @var Collection<int, SystemeAcquisition>
+     */
+    #[ORM\OneToMany(targetEntity: SystemeAcquisition::class, mappedBy: 'salle', cascade: ['persist', 'remove'])]
+    private Collection $systemesAcquisition;
 
     /**
      * @var Collection<int, Demande>
      */
-    #[ORM\OneToMany(targetEntity: Demande::class, mappedBy: 'idSalle')]
+    #[ORM\OneToMany(targetEntity: Demande::class, mappedBy: 'salle', cascade: ['persist', 'remove'])]
     private Collection $demandes;
 
-    #[ORM\OneToOne(inversedBy: 'salle', cascade: ['persist', 'remove'])]
-    private ?SystemeAcquisition $sa = null;
+    /**
+     * @var Collection<int, Donnees>
+     */
+    #[ORM\OneToMany(targetEntity: Donnees::class, mappedBy: 'salle', cascade: ['persist', 'remove'])]
+    private Collection $donnees;
 
     public function __construct()
     {
+        $this->systemesAcquisition = new ArrayCollection();
         $this->demandes = new ArrayCollection();
+        $this->donnees = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -64,26 +70,14 @@ class Salle
         return $this;
     }
 
-    public function getEtage(): ?int
+    public function getNombreFenetre(): ?int
     {
-        return $this->etage;
+        return $this->nombre_fenetre;
     }
 
-    public function setEtage(int $etage): static
+    public function setNombreFenetre(int $nombre_fenetre): static
     {
-        $this->etage = $etage;
-
-        return $this;
-    }
-
-    public function getNbFenetres(): ?int
-    {
-        return $this->nb_fenetres;
-    }
-
-    public function setNbFenetres(int $nb_fenetres): static
-    {
-        $this->nb_fenetres = $nb_fenetres;
+        $this->nombre_fenetre = $nombre_fenetre;
 
         return $this;
     }
@@ -100,26 +94,44 @@ class Salle
         return $this;
     }
 
-    public function getDateCreation(): ?\DateTime
+    public function getEtage(): ?Etage
     {
-        return $this->date_creation;
+        return $this->etage;
     }
 
-    public function setDateCreation(\DateTime $date_creation): static
+    public function setEtage(?Etage $etage): static
     {
-        $this->date_creation = $date_creation;
+        $this->etage = $etage;
 
         return $this;
     }
 
-    public function getDateModification(): ?\DateTime
+    /**
+     * @return Collection<int, SystemeAcquisition>
+     */
+    public function getSystemesAcquisition(): Collection
     {
-        return $this->date_modification;
+        return $this->systemesAcquisition;
     }
 
-    public function setDateModification(?\DateTime $date_modification): static
+    public function addSystemeAcquisition(SystemeAcquisition $systemeAcquisition): static
     {
-        $this->date_modification = $date_modification;
+        if (!$this->systemesAcquisition->contains($systemeAcquisition)) {
+            $this->systemesAcquisition->add($systemeAcquisition);
+            $systemeAcquisition->setSalle($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSystemeAcquisition(SystemeAcquisition $systemeAcquisition): static
+    {
+        if ($this->systemesAcquisition->removeElement($systemeAcquisition)) {
+            // set the owning side to null (unless already changed)
+            if ($systemeAcquisition->getSalle() === $this) {
+                $systemeAcquisition->setSalle(null);
+            }
+        }
 
         return $this;
     }
@@ -136,7 +148,7 @@ class Salle
     {
         if (!$this->demandes->contains($demande)) {
             $this->demandes->add($demande);
-            $demande->setIdSalle($this);
+            $demande->setSalle($this);
         }
 
         return $this;
@@ -146,22 +158,40 @@ class Salle
     {
         if ($this->demandes->removeElement($demande)) {
             // set the owning side to null (unless already changed)
-            if ($demande->getIdSalle() === $this) {
-                $demande->setIdSalle(null);
+            if ($demande->getSalle() === $this) {
+                $demande->setSalle(null);
             }
         }
 
         return $this;
     }
 
-    public function getSaId(): ?SystemeAcquisition
+    /**
+     * @return Collection<int, Donnees>
+     */
+    public function getDonnees(): Collection
     {
-        return $this->sa;
+        return $this->donnees;
     }
 
-    public function setSaId(?SystemeAcquisition $sa): static
+    public function addDonnee(Donnees $donnee): static
     {
-        $this->sa = $sa;
+        if (!$this->donnees->contains($donnee)) {
+            $this->donnees->add($donnee);
+            $donnee->setSalle($this);
+        }
+
+        return $this;
+    }
+
+    public function removeDonnee(Donnees $donnee): static
+    {
+        if ($this->donnees->removeElement($donnee)) {
+            // set the owning side to null (unless already changed)
+            if ($donnee->getSalle() === $this) {
+                $donnee->setSalle(null);
+            }
+        }
 
         return $this;
     }

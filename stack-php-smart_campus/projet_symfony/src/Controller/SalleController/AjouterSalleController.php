@@ -3,6 +3,7 @@
 namespace App\Controller\SalleController;
 
 use App\Entity\Salle;
+use App\Entity\Etage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,8 +28,16 @@ final class AjouterSalleController extends AbstractController
                 return $this->redirectToRoute('app_ajouter_salle');
             }
 
-            // Extraire l'étage automatiquement (premier chiffre après la lettre)
-            $etage = (int)$matches[1];
+            // Extraire le numéro d'étage automatiquement (premier chiffre après la lettre)
+            $numeroEtage = (int)$matches[1];
+
+            // Récupérer l'objet Etage correspondant
+            $etage = $em->getRepository(Etage::class)->findOneBy(['numero_etage' => $numeroEtage]);
+            
+            if (!$etage) {
+                $this->addFlash('error', 'L\'étage ' . $numeroEtage . ' n\'existe pas. Veuillez d\'abord créer cet étage.');
+                return $this->redirectToRoute('app_ajouter_salle');
+            }
 
             // Vérifier si une salle avec ce nom existe déjà
             $salleExistante = $em->getRepository(Salle::class)->findOneBy(['nom_salle' => $nomSalle]);
@@ -40,15 +49,14 @@ final class AjouterSalleController extends AbstractController
 
             $salle = new Salle();
             $salle->setNomSalle($nomSalle);
-            $salle->setEtage($etage);
-            $salle->setNbFenetres((int)$request->request->get('nb_fenetres'));
+            $salle->setEtage($etage); // Passer l'objet Etage au lieu d'un entier
+            $salle->setNombreFenetre((int)$request->request->get('nb_fenetres'));
             $salle->setExposition($request->request->get('exposition'));
-            $salle->setDateCreation(new \DateTime());
 
             $em->persist($salle);
             $em->flush();
 
-            $this->addFlash('success', 'La salle "' . $nomSalle . '" a été ajoutée avec succès (étage ' . $etage . ') !');
+            $this->addFlash('success', 'La salle "' . $nomSalle . '" a été ajoutée avec succès (étage ' . $numeroEtage . ') !');
             return $this->redirectToRoute('app_ajouter_salle');
         }
 

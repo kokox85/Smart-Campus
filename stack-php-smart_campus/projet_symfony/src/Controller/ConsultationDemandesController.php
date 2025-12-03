@@ -51,23 +51,21 @@ final class ConsultationDemandesController extends AbstractController
             return $this->redirectToRoute('app_consultation_demandes');
         }
 
-        if ($demande->getTypeDemande() == 'Installation') {
+        if ($demande->getTypeDemande() == 'installation') {
             // Marquer la demande comme terminée
             $demande->setStatut('Terminé');
             
-            $sa = $demande->getIdSa();
-            $salle = $demande->getIdSalle();
+            $sa = $demande->getSystemeAcquisition();
+            $salle = $demande->getSalle();
             
             if ($sa && $salle) {
                 // Mettre le SA comme Actif
                 $sa->setStatut('Actif');
                 
-                // Lier le SA à la salle (relation bidirectionnelle)
-                $salle->setSaId($sa);
-                $sa->setSalle($salle);
+                // La relation est déjà gérée via systemesAcquisition (OneToMany)
+                // Pas besoin de setSaId, la relation existe déjà via setSalle du SA
                 
                 $em->persist($sa);
-                $em->persist($salle);
             }
             
             $em->persist($demande);
@@ -75,19 +73,21 @@ final class ConsultationDemandesController extends AbstractController
             
             $this->addFlash('success', 'La demande d\'installation a été confirmée avec succès.');
         }
-        elseif ($demande->getTypeDemande() == 'Désinstallation') {
+        elseif ($demande->getTypeDemande() == 'désinstallation') {
             // Marquer la demande comme terminée
             $demande->setStatut('Terminé');
             
-            $sa = $demande->getIdSa();
-            $salle = $demande->getIdSalle();
+            $sa = $demande->getSystemeAcquisition();
+            $salle = $demande->getSalle();
             
             if ($sa && $salle) {
                 // Mettre le SA comme Inactif
                 $sa->setStatut('Inactif');
                 
-                // Détacher le SA de la salle (relation bidirectionnelle)
-                $salle->setSaId(null);
+                // Pour détacher le SA de la salle, on peut soit:
+                // 1. Supprimer le SA de la collection (recommandé)
+                $salle->removeSystemeAcquisition($sa);
+                // 2. Ou mettre setSalle(null) sur le SA
                 $sa->setSalle(null);
                 
                 $em->persist($sa);

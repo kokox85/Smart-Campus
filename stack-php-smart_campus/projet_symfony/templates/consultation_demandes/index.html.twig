@@ -204,7 +204,7 @@
                 <tbody>
                 {% for demande in demandes %}
                     <tr>
-                        <td>{{ demande.idSalle.nomSalle }}</td>
+                        <td>{{ demande.salle.nomSalle }}</td>
                         <td>{{ demande.typeDemande|capitalize }}</td>
                         <td>{{ demande.dateDemande|date('d/m/y') }}</td>
                         <td>

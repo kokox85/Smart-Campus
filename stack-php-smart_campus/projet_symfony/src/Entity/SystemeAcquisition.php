@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\SystemeAcquisitionRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SystemeAcquisitionRepository::class)]
@@ -15,24 +16,35 @@ class SystemeAcquisition
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 20)]
+    #[ORM\Column(length: 255)]
     private ?string $statut = null;
 
-    #[ORM\Column]
-    private ?\DateTime $date_creation = null;
+    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    private ?\DateTimeInterface $date_creation = null;
+
+    #[ORM\Column(length: 255)]
+    private ?string $statut_maintenance = null;
+
+    #[ORM\ManyToOne(targetEntity: Salle::class, inversedBy: 'systemesAcquisition')]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?Salle $salle = null;
 
     /**
      * @var Collection<int, Demande>
      */
-    #[ORM\OneToMany(targetEntity: Demande::class, mappedBy: 'idSa')]
+    #[ORM\OneToMany(targetEntity: Demande::class, mappedBy: 'systemeAcquisition', cascade: ['persist', 'remove'])]
     private Collection $demandes;
 
-    #[ORM\OneToOne(mappedBy: 'sa', cascade: ['persist', 'remove'])]
-    private ?Salle $salle = null;
+    /**
+     * @var Collection<int, Donnees>
+     */
+    #[ORM\OneToMany(targetEntity: Donnees::class, mappedBy: 'systemeAcquisition', cascade: ['persist', 'remove'])]
+    private Collection $donnees;
 
     public function __construct()
     {
         $this->demandes = new ArrayCollection();
+        $this->donnees = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -52,14 +64,38 @@ class SystemeAcquisition
         return $this;
     }
 
-    public function getDateCreation(): ?\DateTime
+    public function getDateCreation(): ?\DateTimeInterface
     {
         return $this->date_creation;
     }
 
-    public function setDateCreation(\DateTime $date_creation): static
+    public function setDateCreation(\DateTimeInterface $date_creation): static
     {
         $this->date_creation = $date_creation;
+
+        return $this;
+    }
+
+    public function getStatutMaintenance(): ?string
+    {
+        return $this->statut_maintenance;
+    }
+
+    public function setStatutMaintenance(string $statut_maintenance): static
+    {
+        $this->statut_maintenance = $statut_maintenance;
+
+        return $this;
+    }
+
+    public function getSalle(): ?Salle
+    {
+        return $this->salle;
+    }
+
+    public function setSalle(?Salle $salle): static
+    {
+        $this->salle = $salle;
 
         return $this;
     }
@@ -76,7 +112,7 @@ class SystemeAcquisition
     {
         if (!$this->demandes->contains($demande)) {
             $this->demandes->add($demande);
-            $demande->setIdSa($this);
+            $demande->setSystemeAcquisition($this);
         }
 
         return $this;
@@ -86,32 +122,40 @@ class SystemeAcquisition
     {
         if ($this->demandes->removeElement($demande)) {
             // set the owning side to null (unless already changed)
-            if ($demande->getIdSa() === $this) {
-                $demande->setIdSa(null);
+            if ($demande->getSystemeAcquisition() === $this) {
+                $demande->setSystemeAcquisition(null);
             }
         }
 
         return $this;
     }
 
-    public function getSalle(): ?Salle
+    /**
+     * @return Collection<int, Donnees>
+     */
+    public function getDonnees(): Collection
     {
-        return $this->salle;
+        return $this->donnees;
     }
 
-    public function setSalle(?Salle $salle): static
+    public function addDonnee(Donnees $donnee): static
     {
-        // unset the owning side of the relation if necessary
-        if ($salle === null && $this->salle !== null) {
-            $this->salle->setSaId(null);
+        if (!$this->donnees->contains($donnee)) {
+            $this->donnees->add($donnee);
+            $donnee->setSystemeAcquisition($this);
         }
 
-        // set the owning side of the relation if necessary
-        if ($salle !== null && $salle->getSaId() !== $this) {
-            $salle->setSaId($this);
-        }
+        return $this;
+    }
 
-        $this->salle = $salle;
+    public function removeDonnee(Donnees $donnee): static
+    {
+        if ($this->donnees->removeElement($donnee)) {
+            // set the owning side to null (unless already changed)
+            if ($donnee->getSystemeAcquisition() === $this) {
+                $donnee->setSystemeAcquisition(null);
+            }
+        }
 
         return $this;
     }

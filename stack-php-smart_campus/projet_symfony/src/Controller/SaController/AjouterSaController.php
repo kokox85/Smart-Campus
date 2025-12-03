@@ -31,6 +31,7 @@ class AjouterSaController extends AbstractController
                 // Remplir les champs obligatoires
                 $sa->setDateCreation(new \DateTime());
                 $sa->setStatut('Inactif'); // ou autre valeur par défaut
+                $sa->setStatutMaintenance('Défaillant'); // Ajout du statut de maintenance requis
 
                 $em->persist($sa);
             }

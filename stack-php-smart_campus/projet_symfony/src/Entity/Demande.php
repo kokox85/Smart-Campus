@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\DemandeRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: DemandeRepository::class)]
@@ -13,22 +14,22 @@ class Demande
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 20)]
+    #[ORM\Column(length: 255)]
     private ?string $type_demande = null;
 
-    #[ORM\Column]
-    private ?\DateTime $date_demande = null;
+    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    private ?\DateTimeInterface $date_demande = null;
 
-    #[ORM\Column(length: 20)]
+    #[ORM\Column(length: 255)]
     private ?string $statut = null;
 
-    #[ORM\ManyToOne(inversedBy: 'demandes')]
-    #[ORM\JoinColumn(name: 'id_salle_id', referencedColumnName: 'id', nullable: false)]
-    private ?Salle $idSalle = null;
+    #[ORM\ManyToOne(targetEntity: Salle::class, inversedBy: 'demandes')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Salle $salle = null;
 
-    #[ORM\ManyToOne(inversedBy: 'demandes')]
-    #[ORM\JoinColumn(name: 'id_sa_id', referencedColumnName: 'id', nullable: false)]
-    private ?SystemeAcquisition $idSa = null;
+    #[ORM\ManyToOne(targetEntity: SystemeAcquisition::class, inversedBy: 'demandes')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?SystemeAcquisition $systemeAcquisition = null;
 
     public function getId(): ?int
     {
@@ -47,12 +48,12 @@ class Demande
         return $this;
     }
 
-    public function getDateDemande(): ?\DateTime
+    public function getDateDemande(): ?\DateTimeInterface
     {
         return $this->date_demande;
     }
 
-    public function setDateDemande(\DateTime $date_demande): static
+    public function setDateDemande(\DateTimeInterface $date_demande): static
     {
         $this->date_demande = $date_demande;
 
@@ -71,26 +72,26 @@ class Demande
         return $this;
     }
 
-    public function getIdSalle(): ?Salle
+    public function getSalle(): ?Salle
     {
-        return $this->idSalle;
+        return $this->salle;
     }
 
-    public function setIdSalle(?Salle $idSalle): static
+    public function setSalle(?Salle $salle): static
     {
-        $this->idSalle = $idSalle;
+        $this->salle = $salle;
 
         return $this;
     }
 
-    public function getIdSa(): ?SystemeAcquisition
+    public function getSystemeAcquisition(): ?SystemeAcquisition
     {
-        return $this->idSa;
+        return $this->systemeAcquisition;
     }
 
-    public function setIdSa(?SystemeAcquisition $idSa): static
+    public function setSystemeAcquisition(?SystemeAcquisition $systemeAcquisition): static
     {
-        $this->idSa = $idSa;
+        $this->systemeAcquisition = $systemeAcquisition;
 
         return $this;
     }

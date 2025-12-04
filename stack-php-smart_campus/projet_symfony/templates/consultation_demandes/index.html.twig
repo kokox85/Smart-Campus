@@ -204,11 +204,11 @@
                 <tbody>
                 {% for demande in demandes %}
                     <tr>
-                        <td>{{ demande.salle.nomSalle }}</td>
-                        <td>{{ demande.typeDemande|capitalize }}</td>
-                        <td>{{ demande.dateDemande|date('d/m/y') }}</td>
+                        <td>{{ demande.getSalle() ? demande.getSalle().getNomSalle() : '—' }}</td>
+                        <td>{{ demande.getTypeDemande()|capitalize }}</td>
+                        <td>{{ demande.getDateDemande()|date('d/m/y') }}</td>
                         <td>
-                            <form action="{{ path('app_archiver_demande', {'id': demande.id}) }}" method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir archiver cette demande ?');">
+                            <form action="{{ path('app_archiver_demande', {'id': demande.getId()}) }}" method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir archiver cette demande ?');">
                                 <button type="submit" class="btn btn-confirmer">confirmer</button>
                             </form>
                         </td>

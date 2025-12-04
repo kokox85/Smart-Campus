@@ -14,11 +14,11 @@ class Demande
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $type_demande = null;
+    #[ORM\Column(name: 'type_demande', length: 255)]
+    private ?string $typeDemande = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
-    private ?\DateTimeInterface $date_demande = null;
+    #[ORM\Column(name: 'date_demande', type: Types::DATETIME_MUTABLE)]
+    private ?\DateTimeInterface $dateDemande = null;
 
     #[ORM\Column(length: 255)]
     private ?string $statut = null;
@@ -38,24 +38,24 @@ class Demande
 
     public function getTypeDemande(): ?string
     {
-        return $this->type_demande;
+        return $this->typeDemande;
     }
 
-    public function setTypeDemande(string $type_demande): static
+    public function setTypeDemande(string $typeDemande): static
     {
-        $this->type_demande = $type_demande;
+        $this->typeDemande = $typeDemande;
 
         return $this;
     }
 
     public function getDateDemande(): ?\DateTimeInterface
     {
-        return $this->date_demande;
+        return $this->dateDemande;
     }
 
-    public function setDateDemande(\DateTimeInterface $date_demande): static
+    public function setDateDemande(\DateTimeInterface $dateDemande): static
     {
-        $this->date_demande = $date_demande;
+        $this->dateDemande = $dateDemande;
 
         return $this;
     }

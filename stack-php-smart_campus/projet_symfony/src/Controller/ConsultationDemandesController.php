@@ -22,14 +22,14 @@ final class ConsultationDemandesController extends AbstractController
         $queryBuilder = $demandeRepository->createQueryBuilder('d')
             ->where('d.statut != :statut')
             ->setParameter('statut', 'Terminé')
-            ->orderBy('d.date_demande', 'ASC');
+            ->orderBy('d.dateDemande', 'ASC');
         
         // Appliquer le filtre si nécessaire
         if ($filtre === 'installation') {
-            $queryBuilder->andWhere('d.type_demande = :type')
+            $queryBuilder->andWhere('d.typeDemande = :type')
                 ->setParameter('type', 'installation');
         } elseif ($filtre === 'désinstallation') {
-            $queryBuilder->andWhere('d.type_demande = :type')
+            $queryBuilder->andWhere('d.typeDemande = :type')
                 ->setParameter('type', 'désinstallation');
         }
         

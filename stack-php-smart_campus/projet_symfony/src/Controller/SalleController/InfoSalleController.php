@@ -25,7 +25,7 @@ final class InfoSalleController extends AbstractController
     ): Response
     {
         // Récupération de la salle
-        $salle = $salleRepository->findOneBy(['nom_salle' => $nomSalle]);
+        $salle = $salleRepository->findOneBy(['nomSalle' => $nomSalle]);
 
         if (!$salle) {
             throw $this->createNotFoundException('La salle "' . $nomSalle . '" n\'existe pas !');

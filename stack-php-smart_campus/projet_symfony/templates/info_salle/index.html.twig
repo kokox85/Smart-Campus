@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Salle {{ salle.nomSalle }}{% endblock %}
+{% block title %}Salle {{ salle.getNomSalle() }}{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -151,7 +151,7 @@
 
 {% block body %}
 <div class="page-container">
-    <h1>Salle {{ salle.nomSalle }}</h1>
+    <h1>Salle {{ salle.getNomSalle() }}</h1>
 
     {% for message in app.flashes('success') %}
         <div class="alert alert-success">{{ message }}</div>
@@ -166,28 +166,28 @@
         <div class="info-grid">
             <div class="info-item">
                 <div class="label">Nom de la salle</div>
-                <div class="value">{{ salle.nomSalle }}</div>
+                <div class="value">{{ salle.getNomSalle() }}</div>
             </div>
             <div class="info-item">
                 <div class="label">Étage</div>
-                <div class="value">{{ salle.etage.numeroEtage }}</div>
+                <div class="value">{{ salle.getEtage() ? salle.getEtage().getNumeroEtage() : '—' }}</div>
             </div>
             <div class="info-item">
                 <div class="label">Nombre de fenêtres</div>
-                <div class="value">{{ salle.nombreFenetre }}</div>
+                <div class="value">{{ salle.getNombreFenetre() }}</div>
             </div>
             <div class="info-item">
                 <div class="label">Exposition</div>
-                <div class="value">{{ salle.exposition|capitalize }}</div>
+                <div class="value">{{ salle.getExposition()|capitalize }}</div>
             </div>
         </div>
     </div>
 
     <div class="card">
-        <p>Modifier les informations de la salle {{ salle.nomSalle }}</p>
-        <button onclick="window.location.href='../modifier-salle/{{salle.nomSalle}}';" class="btn-secondary">Modifier</button>
-        <p>Supprimer la salle {{ salle.nomSalle }}</p>
-        <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.nomSalle}) }}" onsubmit="return confirmerSuppression();">
+        <p>Modifier les informations de la salle {{ salle.getNomSalle() }}</p>
+        <button onclick="window.location.href='../modifier-salle/{{ salle.getNomSalle() }}';" class="btn-secondary">Modifier</button>
+        <p>Supprimer la salle {{ salle.getNomSalle() }}</p>
+        <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.getNomSalle()}) }}" onsubmit="return confirmerSuppression();">
             <input type="hidden" name="action" value="supprimer">
             <button type="submit" class="btn-danger">Supprimer</button>
         </form>
@@ -195,28 +195,28 @@
 
     {% if demandeEnCours %}
         <div class="card">
-            <p><strong>Demande {{ demandeEnCours.typeDemande }} en cours</strong></p>
-            <p>Date de demande : {{ demandeEnCours.dateDemande|date('d/m/Y H:i') }}</p>
-            <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.nomSalle}) }}" onsubmit="return confirmerAnnullation();">
+            <p><strong>Demande {{ demandeEnCours.getTypeDemande() }} en cours</strong></p>
+            <p>Date de demande : {{ demandeEnCours.getDateDemande()|date('d/m/Y H:i') }}</p>
+            <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.getNomSalle()}) }}" onsubmit="return confirmerAnnullation();">
                 <input type="hidden" name="action" value="annuler">
                 <button type="submit" class="btn-warning">Annuler la demande</button>
             </form>
         </div>
     {% elseif saInstalle is null %}
         <div class="card">
-            <p>Aucun SA n'est installé dans la salle {{ salle.nomSalle }}.</p>
+            <p>Aucun SA n'est installé dans la salle {{ salle.getNomSalle() }}.</p>
             <p>Pour installer un système d'acquisition, cliquer sur le bouton ci-dessous :</p>
             <p><strong>SA disponibles en stock : {{ nbSaDisponibles }}</strong></p>
-            <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.nomSalle}) }}" onsubmit="return confirmerInstallation();">
+            <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.getNomSalle()}) }}" onsubmit="return confirmerInstallation();">
                 <input type="hidden" name="action" value="installer">
                 <button type="submit">Installer un SA</button>
             </form>
         </div>
     {% elseif saInstalle %}
         <div class="card">
-            <p>Un SA est installé dans la salle {{ salle.nomSalle }}.</p>
+            <p>Un SA est installé dans la salle {{ salle.getNomSalle() }}.</p>
             <p>Cliquer sur le bouton ci-dessous afin de créer la demande de désinstallation du système d'acquisition.</p>
-            <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.nomSalle}) }}" onsubmit="return confirmerDesinstallation();">
+            <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.getNomSalle()}) }}" onsubmit="return confirmerDesinstallation();">
                 <input type="hidden" name="action" value="desinstaller">
                 <button type="submit" class="btn-danger">Désinstaller</button>
             </form>

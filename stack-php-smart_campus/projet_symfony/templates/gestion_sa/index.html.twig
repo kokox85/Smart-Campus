@@ -110,6 +110,11 @@
 
         .page-container td {
             border-bottom: 1px solid #bbb;
+            transition: background-color 0.2s;
+        }
+
+        .page-container tbody tr:hover {
+            background-color: #c8e6f5;
         }
 
         .page-container tr:last-child td {
@@ -255,8 +260,32 @@
         }
 
         .page-container .stock-card.active {
-            border: 2px solid #2196F3;
+            border: 2px solid;
+        }
+
+        .page-container .stock-card.utilise.active {
+            border-color: #4caf50;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .page-container .stock-card.disponible.active {
+            border-color: #2196F3;
             box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+        }
+
+        .page-container .stock-card.installation.active {
+            border-color: #ff9800;
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.3);
+        }
+
+        .page-container .stock-card.desinstallation.active {
+            border-color: #f44336;
+            box-shadow: 0 4px 15px rgba(244, 67, 54, 0.3);
+        }
+
+        .page-container .stock-card.test.active {
+            border-color: #9c27b0;
+            box-shadow: 0 4px 15px rgba(156, 39, 176, 0.3);
         }
 
         .page-container .stock-card svg {

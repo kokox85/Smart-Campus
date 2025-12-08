@@ -118,6 +118,16 @@ final class HistoriqueController extends AbstractController
             // Créer un graphique pour la température
             if (isset($dataByNom['temperature'])) {
                 $chartTemperature = $chartBuilder->createChart(Chart::TYPE_LINE);
+                
+                // Détecter la saison actuelle (novembre-mai = hiver, juin-août = été)
+                $moisActuel = (int) date('m');
+                $estHiver = ($moisActuel >= 11 || $moisActuel <= 5);
+                
+                // Objectifs selon la saison
+                $tempObjectif = $estHiver ? 19 : 26;
+                $tempMin = $estHiver ? 17 : 24;
+                $tempMax = $estHiver ? 21 : 28;
+                
                 $chartTemperature->setData([
                     'labels' => $labels,
                     'datasets' => [
@@ -128,6 +138,40 @@ final class HistoriqueController extends AbstractController
                             'data' => $dataByNom['temperature'],
                             'tension' => 0.4,
                             'fill' => false,
+                            'order' => 1,
+                        ],
+                        // Ligne objectif (température idéale)
+                        [
+                            'label' => 'Objectif (' . $tempObjectif . '°C)',
+                            'borderColor' => 'rgb(75, 192, 75)',
+                            'backgroundColor' => 'rgb(75, 192, 75)',
+                            'data' => array_fill(0, count($labels), $tempObjectif),
+                            'borderWidth' => 2,
+                            'fill' => false,
+                            'pointRadius' => 0,
+                            'order' => 2,
+                        ],
+                        // Ligne seuil minimum
+                        [
+                            'label' => 'Seuil min (' . $tempMin . '°C)',
+                            'borderColor' => 'rgba(54, 162, 235, 0.6)',
+                            'backgroundColor' => 'rgba(54, 162, 235, 0.6)',
+                            'data' => array_fill(0, count($labels), $tempMin),
+                            'borderWidth' => 3,
+                            'fill' => false,
+                            'pointRadius' => 0,
+                            'order' => 3,
+                        ],
+                        // Ligne seuil maximum
+                        [
+                            'label' => 'Seuil max (' . $tempMax . '°C)',
+                            'borderColor' => 'rgba(255, 159, 64, 0.6)',
+                            'backgroundColor' => 'rgba(255, 159, 64, 0.6)',
+                            'data' => array_fill(0, count($labels), $tempMax),
+                            'borderWidth' => 2,
+                            'fill' => false,
+                            'pointRadius' => 0,
+                            'order' => 3,
                         ],
                     ],
                 ]);
@@ -158,7 +202,8 @@ final class HistoriqueController extends AbstractController
                             ],
                         ],
                         'legend' => [
-                            'display' => false,
+                            'display' => true,
+                            'position' => 'bottom',
                         ],
                     ],
                 ]);
@@ -177,6 +222,40 @@ final class HistoriqueController extends AbstractController
                             'data' => $dataByNom['co2'],
                             'tension' => 0.4,
                             'fill' => false,
+                            'order' => 1,
+                        ],
+                        // Zone verte (440-1000 ppm) - limite supérieure
+                        [
+                            'label' => 'Zone verte max (1000 ppm)',
+                            'borderColor' => 'rgba(75, 192, 75, 0.8)',
+                            'backgroundColor' => 'rgba(75, 192, 75, 0.8)',
+                            'data' => array_fill(0, count($labels), 1000),
+                            'borderWidth' => 3,
+                            'fill' => false,
+                            'pointRadius' => 0,
+                            'order' => 2,
+                        ],
+                        // Zone jaune (1000-1500 ppm) - limite supérieure
+                        [
+                            'label' => 'Zone jaune max (1500 ppm)',
+                            'borderColor' => 'rgba(255, 159, 64, 0.8)',
+                            'backgroundColor' => 'rgba(255, 159, 64, 0.8)',
+                            'data' => array_fill(0, count($labels), 1500),
+                            'borderWidth' => 3,
+                            'fill' => false,
+                            'pointRadius' => 0,
+                            'order' => 3,
+                        ],
+                        // Zone rouge (>1500 ppm)
+                        [
+                            'label' => 'Zone rouge (>1500 ppm)',
+                            'borderColor' => 'rgba(255, 99, 132, 0.8)',
+                            'backgroundColor' => 'rgba(255, 99, 132, 0.8)',
+                            'data' => array_fill(0, count($labels), 1500),
+                            'borderWidth' => 2,
+                            'fill' => false,
+                            'pointRadius' => 0,
+                            'order' => 4,
                         ],
                     ],
                 ]);
@@ -207,7 +286,8 @@ final class HistoriqueController extends AbstractController
                             ],
                         ],
                         'legend' => [
-                            'display' => false,
+                            'display' => true,
+                            'position' => 'bottom',
                         ],
                     ],
                 ]);
@@ -226,6 +306,18 @@ final class HistoriqueController extends AbstractController
                             'data' => $dataByNom['humidite'],
                             'tension' => 0.4,
                             'fill' => false,
+                            'order' => 1,
+                        ],
+                        // Seuil critique d'humidité (70%)
+                        [
+                            'label' => 'Seuil critique (70%)',
+                            'borderColor' => 'rgba(255, 99, 132, 0.8)',
+                            'backgroundColor' => 'rgba(255, 99, 132, 0.8)',
+                            'data' => array_fill(0, count($labels), 70),
+                            'borderWidth' => 3,
+                            'fill' => false,
+                            'pointRadius' => 0,
+                            'order' => 2,
                         ],
                     ],
                 ]);
@@ -258,7 +350,8 @@ final class HistoriqueController extends AbstractController
                             ],
                         ],
                         'legend' => [
-                            'display' => false,
+                            'display' => true,
+                            'position' => 'bottom',
                         ],
                     ],
                 ]);

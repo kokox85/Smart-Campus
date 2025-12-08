@@ -168,6 +168,27 @@
             background: #34495e;
         }
 
+        /* Style pour l'utilisateur connecté */
+        .user-info {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .user-info .user-icon {
+            font-size: 1.2rem;
+        }
+
+        .user-info .user-role {
+            font-weight: bold;
+            color: #3498db;
+        }
+
         /* Responsive : sur écrans très petits, permettre scroll horizontal */
         @media (max-width: 640px) {
             .nav-list {
@@ -178,6 +199,11 @@
 
             .more-button {
                 display: none; /* on préfère le scroll horizontal sur tel */
+            }
+            
+            .user-info {
+                font-size: 0.8rem;
+                padding: 4px 8px;
             }
         }
     </style>
@@ -207,6 +233,9 @@
                 </li>
             </ul>
         </nav>
+        <div class="user-info">
+            <span>Connecté : <span class="user-role">{% block user_role %}Visiteur{% endblock %}</span></span>
+        </div>
     </div>
 </header>
 

@@ -1,0 +1,232 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}SA #{{ sa.id }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .page-container {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            text-align: center;
+            padding: 60px;
+            min-height: calc(100vh - 60px);
+        }
+
+        .page-container h1 {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+
+        .page-container .alert {
+            max-width: 1000px;
+            margin: 0 auto 20px;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .page-container .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .page-container .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .page-container .info-card {
+            background-color: #fff;
+            padding: 25px 40px;
+            border-radius: 15px;
+            max-width: 1000px;
+            margin: 20px auto;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            text-align: left;
+        }
+
+        .page-container .info-card h2 {
+            color: #2c3e50;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #8ecae6;
+            padding-bottom: 10px;
+        }
+
+        .page-container .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .page-container .info-item {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #8ecae6;
+        }
+
+        .page-container .info-item .label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .page-container .info-item .value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .page-container button {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 30px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 20px 10px 0 10px;
+        }
+
+        .page-container button:hover {
+            background-color: #1976D2;
+        }
+
+        .page-container .card {
+            background-color: #8ecae6;
+            padding: 30px 40px;
+            border-radius: 20px;
+            max-width: 1000px;
+            margin: 20px auto;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-container .card p {
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .page-container .card strong {
+            color: #2c3e50;
+            font-size: 1.2em;
+        }
+
+        .page-container .card select {
+            padding: 10px;
+            font-size: 1em;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            margin: 10px 0;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .page-container .btn-success {
+            background-color: #4caf50;
+        }
+
+        .page-container .btn-success:hover {
+            background-color: #43a047;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="page-container">
+    <h1>Système d'Acquisition #{{ sa.id }}</h1>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-error">{{ message }}</div>
+    {% endfor %}
+
+    <div class="info-card">
+        <h2>📋 Informations du SA</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="label">ID</div>
+                <div class="value">#{{ sa.id }}</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Date de création</div>
+                <div class="value">{{ sa.getDateCreation() ? sa.getDateCreation()|date('d/m/Y') : '—' }}</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Statut</div>
+                <div class="value">
+                    {% if sa.getStatut() == 'Actif' %}
+                        Actif
+                    {% elseif sa.getStatut() == 'Inactif' %}
+                        Inactif
+                    {% elseif sa.getStatut() == 'Test' %}
+                        En test
+                    {% elseif sa.getStatut() == 'Demande' %}
+                        Demande en cours
+                    {% else %}
+                        —
+                    {% endif %}
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="label">État de maintenance</div>
+                <div class="value">
+                    {% if sa.getStatutMaintenance() == 'Fonctionnel' %}
+                        Fonctionnel
+                    {% elseif sa.getStatutMaintenance() == 'Maintenance' %}
+                        Maintenance
+                    {% elseif sa.getStatutMaintenance() == 'Défaillant' %}
+                        Défaillant
+                    {% elseif sa.getStatutMaintenance() == 'A réparer' %}
+                        A réparer
+                    {% elseif sa.getStatutMaintenance() == 'Hors service' %}
+                        Hors service
+                    {% elseif sa.getStatutMaintenance() == 'Obsolète' %}
+                        Obsolète
+                    {% else %}
+                        —
+                    {% endif %}
+                </div>
+            </div>
+            <div class="info-item">
+                <div class="label">Bâtiment</div>
+                <div class="value">{{ sa.getSalle() and sa.getSalle().getEtage() and sa.getSalle().getEtage().getBatiment() ? sa.getSalle().getEtage().getBatiment().getNomBatiment() : '—' }}</div>
+            </div>
+            <div class="info-item">
+                <div class="label">Salle</div>
+                <div class="value">{{ sa.getSalle() ? sa.getSalle().getNomSalle() : '—' }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <p><strong>Modifier l'état de maintenance</strong></p>
+        <p>En tant que technicien, vous pouvez mettre à jour l'état de maintenance de ce SA :</p>
+        <form method="POST" action="{{ path('app_info_sa', {'id': sa.id}) }}">
+            <input type="hidden" name="action" value="changer_etat">
+            <select name="statut_maintenance" required>
+                <option value="">-- Sélectionner un état --</option>
+                <option value="Fonctionnel" {% if sa.getStatutMaintenance() == 'Fonctionnel' %}selected{% endif %}>Fonctionnel</option>
+                <option value="Maintenance" {% if sa.getStatutMaintenance() == 'Maintenance' %}selected{% endif %}>En maintenance</option>
+                <option value="Défaillant" {% if sa.getStatutMaintenance() == 'Défaillant' %}selected{% endif %}>Défaillant</option>
+                <option value="A réparer" {% if sa.getStatutMaintenance() == 'A réparer' %}selected{% endif %}>A réparer</option>
+                <option value="Hors service" {% if sa.getStatutMaintenance() == 'Hors service' %}selected{% endif %}>Hors service</option>
+                <option value="Obsolète" {% if sa.getStatutMaintenance() == 'Obsolète' %}selected{% endif %}>Obsolète</option>
+            </select>
+            <button type="submit" class="btn-success">Mettre à jour l'état</button>
+        </form>
+    </div>
+
+    <button onclick="window.location.href='{{ path('app_gestion_sa') }}';">Retour à la gestion des SA</button>
+</div>
+{% endblock %}

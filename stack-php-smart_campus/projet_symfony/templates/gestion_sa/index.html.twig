@@ -20,7 +20,7 @@
         }
 
         .page-container .alert {
-            max-width: 1000px;
+            max-width: 1200px;
             margin: 0 auto 20px;
             padding: 15px;
             border-radius: 5px;
@@ -43,7 +43,8 @@
             background-color: #8ecae6;
             padding: 40px;
             border-radius: 20px;
-            max-width: 1000px;
+            width: 1200px;
+            max-width: 100%;
             margin: 0 auto;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
         }
@@ -125,6 +126,9 @@
             transition: background-color 0.3s;
             min-width: 160px;
             width: 160px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .page-container .btn:hover:not(:disabled) {
@@ -135,6 +139,22 @@
             background-color: #ccc;
             cursor: not-allowed;
             opacity: 0.6;
+        }
+
+        .page-container .btn-sa {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .page-container .btn-sa:hover {
+            background-color: #388e3c;
         }
 
         .page-container .table-container {
@@ -159,7 +179,11 @@
             justify-content: center;
             gap: 30px;
             margin-bottom: 30px;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
+            width: 1200px;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
         }
 
         .page-container .stock-card {
@@ -167,7 +191,8 @@
             padding: 20px 40px;
             border-radius: 10px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            min-width: 200px;
+            width: 200px;
+            flex: 0 0 200px;
         }
 
         .page-container .stock-card .label {
@@ -532,12 +557,15 @@
         </form>
 
         <div class="search-container">
-            <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Rechercher avec le nom de la salle (ex: D004)">
+            <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Rechercher avec le nom de la salle ou l'ID">
         </div>
 
         <div class="bulk-delete-container" id="bulkDeleteContainer">
             <button type="button" class="bulk-delete-btn" onclick="supprimerSelection()">
-                🗑️ Supprimer la sélection (<span id="selectedCount">0</span> SA)
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 8px;">
+                    <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14zM10 11v6M14 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Supprimer la sélection (<span id="selectedCount">0</span> SA)
             </button>
         </div>
 
@@ -559,7 +587,11 @@
                 {% for sa in sas %}
                     <tr>
                         <td><input type="checkbox" class="sa-checkbox" data-sa-id="{{ sa.id }}" data-sa-statut="{{ sa.statut }}" onchange="updateBulkDeleteButton()"></td>
-                        <td>{{ sa.id }}</td>
+                        <td>
+                            <a href="{{ path('app_info_sa', {'id': sa.id}) }}" class="btn-sa">
+                                #{{ sa.id }}
+                            </a>
+                        </td>
                         <td>{{ sa.getSalle() and sa.getSalle().getEtage() and sa.getSalle().getEtage().getBatiment() ? sa.getSalle().getEtage().getBatiment().getNomBatiment() : '—' }}</td>
                         <td>{{ sa.getSalle() ? sa.getSalle().getNomSalle() : '—' }}</td>
                         <td>{{ sa.getDateCreation() ? sa.getDateCreation()|date('d/m/Y') : '—' }}</td>
@@ -568,18 +600,47 @@
                                 Actif
                             {% elseif sa.statut == 'Inactif' %}
                                 Inactif
+                            {% elseif sa.statut == 'Test' %}
+                                En test
+                            {% elseif sa.statut == 'Demande' %}
+                                Demande en cours
                             {% else %}
                                 —
                             {% endif %}
                         </td>
-                        <td>{{ sa.getStatutMaintenance() ?? '—' }}</td>
+                        <td>
+                            {% if sa.getStatutMaintenance() == 'Fonctionnel' %}
+                                Fonctionnel
+                            {% elseif sa.getStatutMaintenance() == 'Maintenance' %}
+                                Maintenance
+                            {% elseif sa.getStatutMaintenance() == 'Défaillant' %}
+                                Défaillant
+                            {% elseif sa.getStatutMaintenance() == 'A réparer' %}
+                                A réparer
+                            {% elseif sa.getStatutMaintenance() == 'Hors service' %}
+                                Hors service
+                            {% elseif sa.getStatutMaintenance() == 'Obsolète' %}
+                                Obsolète
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
                         <td>
                             {% if sa.statut == 'Actif' %}
-                                <button type="button" class="btn" disabled title="SA actif (en cours d'utilisation)">🔒</button>
+                                <button type="button" class="btn" disabled title="SA actif (en cours d'utilisation)">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M12 15v2M8 11V7a4 4 0 118 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </button>
                             {% else %}
                                 <form method="post" action="{{ path('app_gestion_sa') }}" onsubmit="confirmerSuppression(event, this);">
                                     <input type="hidden" name="id" value="{{ sa.id }}">
-                                    <button type="submit" class="btn" title="Supprimer">🗑️</button>
+                                    <button type="submit" class="btn" title="Supprimer">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14zM10 11v6M14 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </button>
                                 </form>
                             {% endif %}
                         </td>

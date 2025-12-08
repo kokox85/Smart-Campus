@@ -11,6 +11,39 @@
             padding: 0;
         }
 
+        /* Scrollbars visibles en permanence - Styles globaux */
+        * {
+            scrollbar-width: thin; /* Firefox */
+            scrollbar-color: #6ba6b6 #e0e0e0; /* Firefox: thumb track */
+        }
+
+        /* Webkit (Chrome, Safari, Edge) - Scrollbar toujours visible */
+        *::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+
+        *::-webkit-scrollbar-track {
+            background: #e0e0e0;
+            border-radius: 10px;
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background: #6ba6b6;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+
+        *::-webkit-scrollbar-thumb:hover {
+            background: #5a95a5;
+        }
+
+        /* Force l'affichage des scrollbars sur Windows */
+        html {
+            overflow: auto;
+            scrollbar-gutter: stable;
+        }
+
         /* Style du header - isolation complète */
         .site-header {
             background-color: #2c3e50;
@@ -164,9 +197,8 @@
             <ul class="nav-list" id="mainNavList">
                 <li class="nav-item"><a href="{{ path('app_page_de_liens') }}">Accueil</a></li>
                 <li class="nav-item"><a href="{{ path('app_gestion_sa') }}">Gestion des SA</a></li>
-                <li class="nav-item"><a href="{{ path('app_ajouter_salle') }}">Ajouter une salle</a> </li>
-                <li class="nav-item"><a href="{{ path('app_selectionner_salle') }}">Selectionner une salle</a></li>
-                <li class="nav-item"><a href="{{ path('app_consultation_demandes') }}">Consultation des demandes</a> </li>
+                <li class="nav-item"><a href="{{ path('app_selectionner_salle') }}">Gestion des salles</a></li>
+                <li class="nav-item"><a href="{{ path('app_consultation_demandes') }}">Consultation des demandes</a></li>
                 <!-- ajoutez d'autres liens ici -->
                 <li class="nav-item more-container" id="moreContainer">
                     <button class="more-button" id="moreButton" aria-expanded="false" aria-haspopup="true">Plus ▾</button>

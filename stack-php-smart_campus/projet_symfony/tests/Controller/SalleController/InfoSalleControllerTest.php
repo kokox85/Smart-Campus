@@ -798,4 +798,50 @@ class InfoSalleControllerTest extends WebTestCase
         
         $this->assertCount(1, $demandes, 'Une seule demande de désinstallation doit exister');
     }
+
+    /**
+     * Test qu'on PEUT avoir une demande d'installation ET une demande de désinstallation simultanées
+     */
+    public function testInstallationEtDesinstallationSimultanees(): void
+    {
+        // Créer deux salles
+        $salle1 = $this->createSalle('F101');
+        $salle2 = $this->createSalle('F102');
+        
+        // SA1 actif dans salle2 (pour désinstallation)
+        $sa1 = $this->createSa('Actif', 'fonctionnel');
+        $sa1->setSalle($salle2);
+        
+        // SA2 inactif disponible (pour installation dans salle1)
+        $sa2 = $this->createSa('Inactif', 'fonctionnel');
+        
+        $this->entityManager->flush();
+
+        // Créer une demande de désinstallation pour salle2
+        $demandeDesinstall = $this->createDemande($salle2, $sa1, 'désinstallation', 'En cours');
+
+        // Clear
+        $this->entityManager->clear();
+
+        // Créer une demande d'installation pour salle1
+        $this->client->request('POST', '/info-salle/F101', [
+            'action' => 'installer'
+        ]);
+
+        // Vérifier le succès
+        $this->assertResponseRedirects('/info-salle/F101');
+        $this->client->followRedirect();
+        $this->assertSelectorExists('.alert.alert-success');
+
+        // Vérifier qu'il y a bien 2 demandes en cours
+        $em = $this->client->getContainer()->get('doctrine')->getManager();
+        $demandesEnCours = $em->getRepository(Demande::class)->findBy(['statut' => 'En cours']);
+        
+        $this->assertCount(2, $demandesEnCours, 'Deux demandes doivent coexister');
+        
+        // Vérifier les types
+        $types = array_map(fn($d) => $d->getTypeDemande(), $demandesEnCours);
+        $this->assertContains('installation', $types);
+        $this->assertContains('désinstallation', $types);
+    }
 }

@@ -183,7 +183,8 @@ class InfoSalleControllerTest extends WebTestCase
         $salle = $this->createSalle('B202');
         $sa = $this->createSa('Actif');
         
-        $salle->setSaId($sa);
+        $sa->setSalle($salle);
+        $salle->addSystemeAcquisition($sa);
         $this->entityManager->flush();
 
         $this->client->request('GET', '/info-salle/B202');
@@ -227,12 +228,12 @@ class InfoSalleControllerTest extends WebTestCase
         // Vérifier les propriétés de la demande
         $salleRefresh = $em->getRepository(Salle::class)->find($salleId);
         $demande = $em->getRepository(Demande::class)
-            ->findOneBy(['idSalle' => $salleRefresh], ['id' => 'DESC']);
+            ->findOneBy(['salle' => $salleRefresh], ['id' => 'DESC']);
         
         $this->assertNotNull($demande);
-        $this->assertEquals('Installation', $demande->getTypeDemande());
+        $this->assertEquals('installation', $demande->getTypeDemande());
         $this->assertEquals('En cours', $demande->getStatut());
-        $this->assertEquals($salleId, $demande->getIdSalle()->getId());
+        $this->assertEquals($salleId, $demande->getSalle()->getId());
     }
 
     /**
@@ -256,7 +257,7 @@ class InfoSalleControllerTest extends WebTestCase
 
         // Vérifier le message d'erreur
         $this->assertSelectorExists('.alert.alert-error');
-        $this->assertSelectorTextContains('.alert.alert-error', 'Aucun système d\'acquisition inactif disponible');
+        $this->assertSelectorTextContains('.alert.alert-error', 'Aucun système d\'acquisition disponible');
 
         // Récupérer un nouveau EntityManager pour voir les changements
         $em = $this->client->getContainer()->get('doctrine')->getManager();
@@ -273,7 +274,8 @@ class InfoSalleControllerTest extends WebTestCase
     {
         $salle = $this->createSalle('E505');
         $sa = $this->createSa('Actif');
-        $salle->setSaId($sa);
+        $sa->setSalle($salle);
+        $salle->addSystemeAcquisition($sa);
         $this->entityManager->flush();
 
         // Créer un autre SA inactif disponible
@@ -310,7 +312,8 @@ class InfoSalleControllerTest extends WebTestCase
     {
         $salle = $this->createSalle('F606');
         $sa = $this->createSa('Actif');
-        $salle->setSaId($sa);
+        $sa->setSalle($salle);
+        $salle->addSystemeAcquisition($sa);
         $this->entityManager->flush();
         $salleId = $salle->getId();
 
@@ -340,10 +343,10 @@ class InfoSalleControllerTest extends WebTestCase
         // Vérifier les propriétés de la demande
         $salleRefresh = $em->getRepository(Salle::class)->find($salleId);
         $demande = $em->getRepository(Demande::class)
-            ->findOneBy(['idSalle' => $salleRefresh], ['id' => 'DESC']);
+            ->findOneBy(['salle' => $salleRefresh], ['id' => 'DESC']);
         
         $this->assertNotNull($demande);
-        $this->assertEquals('Désinstallation', $demande->getTypeDemande());
+        $this->assertEquals('désinstallation', $demande->getTypeDemande());
         $this->assertEquals('En cours', $demande->getStatut());
     }
 
@@ -425,11 +428,10 @@ class InfoSalleControllerTest extends WebTestCase
     public function testCreerDemandeQuandDemandeEnCours(): void
     {
         $salle = $this->createSalle('I909');
-        $sa1 = $this->createSa('Inactif');
-        $sa2 = $this->createSa('Inactif');
+        $sa1 = $this->createSa('Inactif', 'fonctionnel');
         
         // Créer une demande en cours
-        $this->createDemande($salle, $sa1, 'Installation', 'En cours');
+        $this->createDemande($salle, $sa1, 'installation', 'En cours');
 
         // Compter le nombre de demandes avant
         $countAvant = $this->entityManager->getRepository(Demande::class)->count([]);
@@ -446,9 +448,9 @@ class InfoSalleControllerTest extends WebTestCase
         $this->assertResponseRedirects('/info-salle/I909');
         $this->client->followRedirect();
 
-        // Vérifier le message d'erreur
+        // Vérifier le message d'erreur - une demande d'installation est déjà en cours
         $this->assertSelectorExists('.alert.alert-error');
-        $this->assertSelectorTextContains('.alert.alert-error', 'Une demande est déjà en cours pour cette salle');
+        $this->assertSelectorTextContains('.alert.alert-error', 'Une demande d\'installation est déjà en cours');
 
         // Récupérer un nouveau EntityManager pour voir les changements
         $em = $this->client->getContainer()->get('doctrine')->getManager();
@@ -491,7 +493,8 @@ class InfoSalleControllerTest extends WebTestCase
     {
         $salle = $this->createSalle('K1111');
         $sa = $this->createSa('Actif');
-        $salle->setSaId($sa);
+        $sa->setSalle($salle);
+        $salle->addSystemeAcquisition($sa);
         $this->entityManager->flush();
 
         // Compter le nombre de salles avant

@@ -844,4 +844,45 @@ class InfoSalleControllerTest extends WebTestCase
         $this->assertContains('installation', $types);
         $this->assertContains('désinstallation', $types);
     }
+
+    /**
+     * Test l'annulation d'une demande en attente (sans SA assigné)
+     */
+    public function testAnnulerDemandeEnAttente(): void
+    {
+        // Créer deux salles
+        $salle1 = $this->createSalle('G101');
+        $salle2 = $this->createSalle('G102');
+        
+        // Un SA actif en désinstallation
+        $sa = $this->createSa('Actif', 'fonctionnel');
+        $sa->setSalle($salle2);
+        $this->entityManager->flush();
+        
+        // Demande de désinstallation
+        $demandeDesinstall = $this->createDemande($salle2, $sa, 'désinstallation', 'En cours');
+        
+        // Demande d'installation EN ATTENTE (sans SA)
+        $demandeInstall = $this->createDemande($salle1, null, 'installation', 'En cours');
+        
+        $this->entityManager->clear();
+
+        // Annuler la demande en attente
+        $this->client->request('POST', '/info-salle/G101', [
+            'action' => 'annuler'
+        ]);
+
+        // Vérifier succès
+        $this->assertResponseRedirects('/info-salle/G101');
+        $this->client->followRedirect();
+        $this->assertSelectorExists('.alert.alert-success');
+        $this->assertSelectorTextContains('.alert.alert-success', 'Demande annulée');
+
+        // Vérifier que la demande a été supprimée
+        $em = $this->client->getContainer()->get('doctrine')->getManager();
+        $salleRefresh = $em->getRepository(Salle::class)->findOneBy(['nomSalle' => 'G101']);
+        $demandes = $em->getRepository(Demande::class)->findBy(['salle' => $salleRefresh]);
+        
+        $this->assertCount(0, $demandes, 'La demande doit être supprimée');
+    }
 }

@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Repository\DonneesRepository;
 use App\Repository\SalleRepository;
+use App\Repository\BatimentRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,16 +19,35 @@ final class HistoriqueController extends AbstractController
         Request $request, 
         ChartBuilderInterface $chartBuilder,
         DonneesRepository $donneesRepository, 
-        SalleRepository $salleRepository
+        SalleRepository $salleRepository,
+        BatimentRepository $batimentRepository
     ): Response
     {
-        // Récupérer toutes les salles pour le formulaire de sélection
-        $salles = $salleRepository->findAll();
+        // Récupérer tous les bâtiments pour le formulaire de sélection
+        $batiments = $batimentRepository->findAll();
         
         // Récupérer les paramètres de filtrage
+        $batimentId = $request->query->get('batiment');
         $salleId = $request->query->get('salle');
         $dateDebut = $request->query->get('date_debut');
         $dateFin = $request->query->get('date_fin');
+        
+        // Filtrer les salles par bâtiment si un bâtiment est sélectionné
+        $salles = [];
+        if ($batimentId) {
+            $batiment = $batimentRepository->find($batimentId);
+            if ($batiment) {
+                // Récupérer les salles du bâtiment via les étages
+                foreach ($batiment->getEtages() as $etage) {
+                    foreach ($etage->getSalles() as $salle) {
+                        $salles[] = $salle;
+                    }
+                }
+            }
+        } else {
+            // Si aucun bâtiment n'est sélectionné, afficher toutes les salles
+            $salles = $salleRepository->findAll();
+        }
         
         $chartTemperature = null;
         $chartCO2 = null;
@@ -41,10 +61,12 @@ final class HistoriqueController extends AbstractController
             // Vérifier que la salle existe
             if (!$salle) {
                 return $this->render('historique/index.html.twig', [
+                    'batiments' => $batiments,
                     'salles' => $salles,
                     'chartTemperature' => null,
                     'chartCO2' => null,
                     'chartHumidite' => null,
+                    'batimentSelectionne' => $batimentId,
                     'salleSelectionnee' => $salleId,
                     'dateDebut' => $dateDebut,
                     'dateFin' => $dateFin,
@@ -244,10 +266,12 @@ final class HistoriqueController extends AbstractController
         }
         
         return $this->render('historique/index.html.twig', [
+            'batiments' => $batiments,
             'salles' => $salles,
             'chartTemperature' => $chartTemperature,
             'chartCO2' => $chartCO2,
             'chartHumidite' => $chartHumidite,
+            'batimentSelectionne' => $batimentId,
             'salleSelectionnee' => $salleId,
             'dateDebut' => $dateDebut,
             'dateFin' => $dateFin,

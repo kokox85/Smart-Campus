@@ -117,10 +117,22 @@
     <h1 class="page-title">📊 Historique et Graphique de comparaison des données SA</h1>
     
     <div class="filter-form">
-        <form method="get" action="{{ path('app_historique') }}">
+        <form method="get" action="{{ path('app_historique') }}" id="filterForm">
             <div class="form-row">
                 <div class="form-group">
-                    <label for="salle">Sélectionner une salle</label>
+                    <label for="batiment">🏢 Sélectionner un bâtiment</label>
+                    <select name="batiment" id="batiment" class="form-control" onchange="this.form.submit()">
+                        <option value="">-- Tous les bâtiments --</option>
+                        {% for b in batiments %}
+                            <option value="{{ b.id }}" {% if batimentSelectionne == b.id %}selected{% endif %}>
+                                {{ b.nomBatiment }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="salle">🚪 Sélectionner une salle</label>
                     <select name="salle" id="salle" class="form-control" required>
                         <option value="">-- Choisir une salle --</option>
                         {% for s in salles %}

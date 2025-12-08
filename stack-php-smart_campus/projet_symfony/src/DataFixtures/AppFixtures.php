@@ -17,19 +17,19 @@ class AppFixtures extends Fixture
     {
         // Créer des bâtiments
         $batiment1 = new Batiment();
-        $batiment1->setNomBatiment("Bâtiment A - Sciences");
-        $batiment1->setNombreEtage(3);
-        $batiment1->setNombreSalle(30);
-        $batiment1->setAdresse("123 Avenue des Sciences");
+        $batiment1->setNomBatiment("Bâtiment Info");
+        $batiment1->setNombreEtage(4);
+        $batiment1->setNombreSalle(50);
+        $batiment1->setAdresse("123 Avenue de l'Informatique");
         $batiment1->setVille("Paris");
         $batiment1->setCodePostal("75013");
         $manager->persist($batiment1);
 
         $batiment2 = new Batiment();
-        $batiment2->setNomBatiment("Bâtiment B - Informatique");
-        $batiment2->setNombreEtage(4);
-        $batiment2->setNombreSalle(40);
-        $batiment2->setAdresse("456 Rue de l'Innovation");
+        $batiment2->setNomBatiment("Bâtiment Génie Civil");
+        $batiment2->setNombreEtage(3);
+        $batiment2->setNombreSalle(35);
+        $batiment2->setAdresse("456 Rue du Génie Civil");
         $batiment2->setVille("Paris");
         $batiment2->setCodePostal("75014");
         $manager->persist($batiment2);

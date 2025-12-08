@@ -144,19 +144,30 @@ final class GestionSaController extends AbstractController
         // Récupérer tous les SA pour affichage
         $sas = $em->getRepository(SystemeAcquisition::class)->findAll();
 
-        // Compter le nombre de SA disponibles en stock (statut Inactif ET état fonctionnel)
+        // Compter le nombre de SA disponibles (statut Inactif)
         $nbSaDisponibles = $em->getRepository(SystemeAcquisition::class)->count([
-            'statut' => 'Inactif',
-            'statut_maintenance' => 'fonctionnel'
+            'statut' => 'Inactif'
         ]);
         
         // Compter le nombre de SA utilisés (statut Actif)
         $nbSaUtilises = $em->getRepository(SystemeAcquisition::class)->count(['statut' => 'Actif']);
+        
+        // Compter le nombre de SA en installation
+        $nbSaInstallation = $em->getRepository(SystemeAcquisition::class)->count(['statut' => 'Installer']);
+        
+        // Compter le nombre de SA en désinstallation
+        $nbSaDesinstallation = $em->getRepository(SystemeAcquisition::class)->count(['statut' => 'Désinstaller']);
+        
+        // Compter le nombre de SA en test
+        $nbSaTest = $em->getRepository(SystemeAcquisition::class)->count(['statut' => 'Test']);
 
         return $this->render('gestion_sa/index.html.twig', [
             'sas' => $sas,
             'nbSaDisponibles' => $nbSaDisponibles,
             'nbSaUtilises' => $nbSaUtilises,
+            'nbSaInstallation' => $nbSaInstallation,
+            'nbSaDesinstallation' => $nbSaDesinstallation,
+            'nbSaTest' => $nbSaTest,
         ]);
     }
 }

@@ -2,6 +2,8 @@
 
 {% block title %}Consultation demandes{% endblock %}
 
+{% block user_role %}TECHNICIEN{% endblock %}
+
 {% block stylesheets %}
     {{ parent() }}
     <style>
@@ -196,26 +198,50 @@
                 <thead>
                 <tr>
                     <th>Salle</th>
-                    <th>type</th>
-                    <th>date</th>
-                    <th>confirmer</th>
+                    <th>Type</th>
+                    <th>SA</th>
+                    <th>Date</th>
+                    <th>Confirmer</th>
                 </tr>
                 </thead>
                 <tbody>
                 {% for demande in demandes %}
                     <tr>
-                        <td>{{ demande.salle.nomSalle }}</td>
-                        <td>{{ demande.typeDemande|capitalize }}</td>
-                        <td>{{ demande.dateDemande|date('d/m/y') }}</td>
+                        <td>{{ demande.getSalle() ? demande.getSalle().getNomSalle() : '—' }}</td>
+                        <td>{{ demande.getTypeDemande()|capitalize }}</td>
                         <td>
-                            <form action="{{ path('app_archiver_demande', {'id': demande.id}) }}" method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir archiver cette demande ?');">
-                                <button type="submit" class="btn btn-confirmer">confirmer</button>
-                            </form>
+                            {% if demande.getSystemeAcquisition() %}
+                                #{{ demande.getSystemeAcquisition().getId() }}
+                            {% else %}
+                                <span style="color: orange; font-style: italic; display: inline-flex; align-items: center; gap: 5px;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <circle cx="12" cy="12" r="10" stroke="orange" stroke-width="2" fill="none"/>
+                                        <path d="M12 6v6l4 2" stroke="orange" stroke-width="2" stroke-linecap="round"/>
+                                    </svg>
+                                    En attente
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>{{ demande.getDateDemande()|date('d/m/y') }}</td>
+                        <td>
+                            {% if demande.getSystemeAcquisition() %}
+                                <form action="{{ path('app_archiver_demande', {'id': demande.getId()}) }}" method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir archiver cette demande ?');">
+                                    <button type="submit" class="btn btn-confirmer">confirmer</button>
+                                </form>
+                            {% else %}
+                                <button type="button" class="btn" disabled style="opacity: 0.5; display: inline-flex; align-items: center; gap: 5px; justify-content: center;" title="En attente d'un SA disponible. Validez d'abord une désinstallation.">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/>
+                                        <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                    </svg>
+                                    En attente
+                                </button>
+                            {% endif %}
                         </td>
                     </tr>
                 {% else %}
                     <tr>
-                        <td colspan="4">Aucune demande trouvée.</td>
+                        <td colspan="5">Aucune demande trouvée.</td>
                     </tr>
                 {% endfor %}
                 </tbody>

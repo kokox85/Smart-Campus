@@ -1,0 +1,1024 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des SA{% endblock %}
+
+{% block user_role %}TECHNICIEN{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .page-container {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            text-align: center;
+            padding: 60px;
+            min-height: calc(100vh - 60px);
+        }
+
+        .page-container h1 {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+
+        .page-container .alert {
+            max-width: 1200px;
+            margin: 0 auto 20px;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .page-container .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .page-container .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .page-container .card {
+            background-color: #8ecae6;
+            padding: 40px;
+            border-radius: 20px;
+            width: 1200px;
+            max-width: 100%;
+            margin: 0 auto;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-container p {
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+
+        .page-container .search-container {
+            margin-bottom: 20px;
+        }
+
+        .page-container input[type="text"] {
+            width: 60%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 1em;
+        }
+
+        .page-container table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #d9d9d9;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .page-container th, .page-container td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        .page-container th {
+            font-weight: bold;
+            border-bottom: 2px solid #666;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            transition: background-color 0.2s;
+        }
+
+        .page-container th:hover {
+            background-color: #c0c0c0;
+        }
+
+        .page-container th.sortable::after {
+            content: ' ↕';
+            opacity: 0.3;
+            font-size: 0.8em;
+        }
+
+        .page-container th.sort-asc::after {
+            content: ' ↑';
+            opacity: 1;
+        }
+
+        .page-container th.sort-desc::after {
+            content: ' ↓';
+            opacity: 1;
+        }
+
+        .page-container td {
+            border-bottom: 1px solid #bbb;
+        }
+
+        .page-container tr:last-child td {
+            border-bottom: none;
+        }
+
+        .page-container .btn {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            min-width: 160px;
+            width: 160px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page-container .btn:hover:not(:disabled) {
+            background-color: #d32f2f;
+        }
+
+        .page-container .btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .page-container .btn-sa {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .page-container .btn-sa:hover {
+            background-color: #388e3c;
+        }
+
+        .page-container .table-container {
+            max-height: 400px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #6ba6b6 #b5d5e0;
+            border-radius: 10px;
+        }
+
+        .page-container .table-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .page-container .table-container::-webkit-scrollbar-thumb {
+            background-color: #6ba6b6;
+            border-radius: 5px;
+        }
+
+        .page-container .stock-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: nowrap;
+            width: 1200px;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .page-container .stock-card {
+            background-color: white;
+            padding: 20px 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            width: 200px;
+            flex: 0 0 200px;
+        }
+
+        .page-container .stock-card .label {
+            font-size: 1em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .page-container .stock-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .page-container .stock-card.disponible .value {
+            color: #4caf50;
+        }
+
+        .page-container .stock-card.utilise .value {
+            color: #ff9800;
+        }
+
+        .page-container .stock-card.installation .value {
+            color: #2196F3;
+        }
+
+        .page-container .stock-card.desinstallation .value {
+            color: #f44336;
+        }
+
+        .page-container .stock-card.test .value {
+            color: #9c27b0;
+        }
+
+        .page-container .bulk-delete-container {
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .page-container .bulk-delete-container.active {
+            display: block;
+        }
+
+        .page-container .bulk-delete-btn {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 30px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: bold;
+        }
+
+        .page-container .bulk-delete-btn:hover {
+            background-color: #d32f2f;
+        }
+
+        .page-container .add-form {
+            margin-bottom: 30px;
+        }
+
+        .page-container .add-form-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .page-container .add-form label {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .page-container .add-form input[type="number"] {
+            width: 100px;
+            padding: 10px;
+            font-size: 1em;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+
+        .page-container .add-form button[type="submit"] {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .page-container .add-form button[type="submit"]:hover {
+            background-color: #45a049;
+        }
+
+        .page-container .total-info {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .page-container .filtered-info {
+            display: none;
+            color: #666;
+            margin-left: 10px;
+        }
+
+        /* Pagination */
+        .page-container .pagination-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .page-container .pagination-btn {
+            background-color: #023047;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .page-container .pagination-btn:hover:not(:disabled) {
+            background-color: #035a7a;
+        }
+
+        .page-container .pagination-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .page-container .pagination-info {
+            font-size: 1em;
+            color: #333;
+        }
+
+        .page-container .page-size-selector {
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 0.95em;
+        }
+
+        /* Modal de confirmation */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            text-align: center;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .modal-content p {
+            color: #666;
+            margin: 20px 0;
+            font-size: 1.1em;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .modal-btn {
+            padding: 10px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .modal-btn.confirm {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .modal-btn.confirm:hover {
+            background-color: #d32f2f;
+        }
+
+        .modal-btn.cancel {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+
+        .modal-btn.cancel:hover {
+            background-color: #d0d0d0;
+        }
+
+        /* Notifications toast */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background-color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            min-width: 300px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: toastSlideIn 0.3s ease-out;
+        }
+
+        @keyframes toastSlideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left: 4px solid #4caf50;
+        }
+
+        .toast.error {
+            border-left: 4px solid #f44336;
+        }
+
+        .toast-icon {
+            font-size: 1.5em;
+        }
+
+        .toast-message {
+            flex: 1;
+            color: #333;
+        }
+
+        .toast-close {
+            cursor: pointer;
+            color: #999;
+            font-size: 1.2em;
+            transition: color 0.3s;
+        }
+
+        .toast-close:hover {
+            color: #333;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<!-- Conteneur pour les notifications toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Modal de confirmation -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal-content">
+        <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 8px;">
+            <path d="M12 2 L22 20 L2 20 Z" stroke="#ff9800" stroke-width="2" fill="#fff3cd"/>
+            <line x1="12" y1="9" x2="12" y2="14" stroke="#ff9800" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="17" r="1" fill="#ff9800"/>
+        </svg> Confirmation</h2>
+        <p id="modalMessage"></p>
+        <div class="modal-buttons">
+            <button class="modal-btn cancel" onclick="closeModal()">Annuler</button>
+            <button class="modal-btn confirm" onclick="confirmAction()">Confirmer</button>
+        </div>
+    </div>
+</div>
+
+<div class="page-container">
+    <h1>Gestion des SA</h1>
+
+    {% for message in app.flashes('success') %}
+        <script>document.addEventListener('DOMContentLoaded', () => showToast('{{ message|e('js') }}', 'success'));</script>
+    {% endfor %}
+    {% for message in app.flashes('error') %}
+        <script>document.addEventListener('DOMContentLoaded', () => showToast('{{ message|e('js') }}', 'error'));</script>
+    {% endfor %}
+
+    {# Informations du stock #}
+    <div class="stock-info">
+        <div class="stock-card utilise">
+            <div class="label">SA utilisés</div>
+            <div class="value">{{ nbSaUtilises }}</div>
+        </div>
+        <div class="stock-card disponible">
+            <div class="label">SA disponibles</div>
+            <div class="value">{{ nbSaDisponibles }}</div>
+        </div>
+        <div class="stock-card installation">
+            <div class="label">SA installation</div>
+            <div class="value">0</div>
+        </div>
+        <div class="stock-card desinstallation">
+            <div class="label">SA désinstallation</div>
+            <div class="value">0</div>
+        </div>
+        <div class="stock-card test">
+            <div class="label">SA en test</div>
+            <div class="value">0</div>
+        </div>
+    </div>
+
+    <div class="card">
+        {# Section Ajouter des SA - déplacée en haut #}
+        <form method="post" action="{{ path('app_gestion_sa') }}" onsubmit="confirmerAjout(event);" class="add-form">
+            <div class="add-form-content">
+                <label for="quantite">Quantité à ajouter :</label>
+                <input type="number" id="quantite" name="quantite" value="1" min="1" max="100" required>
+                <button type="submit">Ajouter la quantité</button>
+            </div>
+        </form>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Rechercher avec le nom de la salle ou l'ID">
+        </div>
+
+        <div class="bulk-delete-container" id="bulkDeleteContainer">
+            <button type="button" class="bulk-delete-btn" onclick="supprimerSelection()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 8px;">
+                    <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14zM10 11v6M14 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Supprimer la sélection (<span id="selectedCount">0</span> SA)
+            </button>
+        </div>
+
+        <div class="table-container">
+            <table id="saTable">
+                <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAll" onchange="toggleSelectAll()"></th>
+                    <th class="sortable" data-column="1" data-type="alpha">ID</th>
+                    <th class="sortable" data-column="2" data-type="alpha">Bâtiment</th>
+                    <th class="sortable" data-column="3" data-type="alpha">Salle</th>
+                    <th class="sortable" data-column="4" data-type="date">Création</th>
+                    <th class="sortable" data-column="5" data-type="alpha">Statut</th>
+                    <th class="sortable" data-column="6" data-type="alpha">État</th>
+                    <th>Supprimer</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for sa in sas %}
+                    <tr>
+                        <td><input type="checkbox" class="sa-checkbox" data-sa-id="{{ sa.id }}" data-sa-statut="{{ sa.statut }}" onchange="updateBulkDeleteButton()"></td>
+                        <td>
+                            <a href="{{ path('app_info_sa', {'id': sa.id}) }}" class="btn-sa">
+                                #{{ sa.id }}
+                            </a>
+                        </td>
+                        <td>{{ sa.getSalle() and sa.getSalle().getEtage() and sa.getSalle().getEtage().getBatiment() ? sa.getSalle().getEtage().getBatiment().getNomBatiment() : '—' }}</td>
+                        <td>{{ sa.getSalle() ? sa.getSalle().getNomSalle() : '—' }}</td>
+                        <td>{{ sa.getDateCreation() ? sa.getDateCreation()|date('d/m/Y') : '—' }}</td>
+                        <td>
+                            {% if sa.statut == 'Actif' %}
+                                Actif
+                            {% elseif sa.statut == 'Inactif' %}
+                                Inactif
+                            {% elseif sa.statut == 'Test' %}
+                                En test
+                            {% elseif sa.statut == 'Demande' %}
+                                Demande en cours
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if sa.getStatutMaintenance() == 'Fonctionnel' %}
+                                Fonctionnel
+                            {% elseif sa.getStatutMaintenance() == 'Maintenance' %}
+                                Maintenance
+                            {% elseif sa.getStatutMaintenance() == 'Défaillant' %}
+                                Défaillant
+                            {% elseif sa.getStatutMaintenance() == 'A réparer' %}
+                                A réparer
+                            {% elseif sa.getStatutMaintenance() == 'Hors service' %}
+                                Hors service
+                            {% elseif sa.getStatutMaintenance() == 'Obsolète' %}
+                                Obsolète
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if sa.statut == 'Actif' %}
+                                <button type="button" class="btn" disabled title="SA actif (en cours d'utilisation)">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M12 15v2M8 11V7a4 4 0 118 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </button>
+                            {% else %}
+                                <form method="post" action="{{ path('app_gestion_sa') }}" onsubmit="confirmerSuppression(event, this);">
+                                    <input type="hidden" name="id" value="{{ sa.id }}">
+                                    <button type="submit" class="btn" title="Supprimer">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14zM10 11v6M14 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="8">Aucun SA trouvé.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="total-info">
+            <strong>Total : <span id="totalSA">{{ sas|length }}</span> système{{ sas|length > 1 ? 's' : '' }} d'acquisition{{ sas|length > 1 ? 's' : '' }}</strong>
+            <span id="filteredInfo" class="filtered-info">(sur <span id="totalFiltered"></span> affichés)</span>
+        </div>
+
+        <div class="pagination-container">
+            <button class="pagination-btn" id="prevPage" onclick="changePage(-1)">← Précédent</button>
+            <span class="pagination-info">
+                Page <span id="currentPage">1</span> sur <span id="totalPages">1</span>
+                <select class="page-size-selector" id="pageSize" onchange="changePageSize()">
+                    <option value="10">10 par page</option>
+                    <option value="20" selected>20 par page</option>
+                    <option value="50">50 par page</option>
+                    <option value="100">100 par page</option>
+                    <option value="all">Tout afficher</option>
+                </select>
+            </span>
+            <button class="pagination-btn" id="nextPage" onclick="changePage(1)">Suivant →</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales pour la pagination
+        let currentPage = 1;
+        let pageSize = 20;
+        let allRows = [];
+
+        // Notifications toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icon = type === 'success' ? '✓' : '✕';
+            toast.innerHTML = `
+                <span class="toast-icon">${icon}</span>
+                <span class="toast-message">${message}</span>
+                <span class="toast-close" onclick="this.parentElement.remove()">×</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Auto-suppression après 5 secondes
+            setTimeout(() => {
+                toast.style.animation = 'toastSlideIn 0.3s ease-out reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+
+        // Modal de confirmation
+        let modalCallback = null;
+
+        function showModal(message, callback) {
+            document.getElementById('modalMessage').textContent = message;
+            document.getElementById('confirmModal').classList.add('active');
+            modalCallback = callback;
+        }
+
+        function closeModal() {
+            document.getElementById('confirmModal').classList.remove('active');
+            modalCallback = null;
+        }
+
+        function confirmAction() {
+            if (modalCallback) {
+                modalCallback();
+            }
+            closeModal();
+        }
+
+        // Pagination
+        function initPagination() {
+            const tbody = document.querySelector('#saTable tbody');
+            allRows = Array.from(tbody.querySelectorAll('tr')).filter(row => row.cells.length > 1);
+            updatePagination();
+        }
+
+        function updatePagination() {
+            const tbody = document.querySelector('#saTable tbody');
+            
+            // Récupérer toutes les lignes non filtrées par la recherche (celles avec data-visible ou sans attribut)
+            const allVisibleRows = allRows.filter(row => {
+                const isFiltered = row.getAttribute('data-filtered') === 'true';
+                return !isFiltered;
+            });
+            
+            const totalItems = allVisibleRows.length;
+            const itemsPerPage = pageSize === 'all' ? totalItems : parseInt(pageSize);
+            const totalPages = itemsPerPage > 0 ? Math.ceil(totalItems / itemsPerPage) : 1;
+            
+            // Ajuster la page courante si nécessaire
+            if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+            
+            // D'abord, masquer toutes les lignes
+            allRows.forEach(row => {
+                const isFiltered = row.getAttribute('data-filtered') === 'true';
+                if (isFiltered) {
+                    row.style.display = 'none';
+                } else {
+                    row.style.display = 'none'; // Masquer temporairement
+                }
+            });
+            
+            // Afficher uniquement les lignes de la page actuelle
+            if (pageSize === 'all') {
+                allVisibleRows.forEach(row => {
+                    row.style.display = '';
+                });
+            } else {
+                const start = (currentPage - 1) * itemsPerPage;
+                const end = start + itemsPerPage;
+                allVisibleRows.slice(start, end).forEach(row => {
+                    row.style.display = '';
+                });
+            }
+            
+            // Mettre à jour l'interface
+            document.getElementById('currentPage').textContent = totalPages > 0 ? currentPage : 0;
+            document.getElementById('totalPages').textContent = totalPages;
+            document.getElementById('prevPage').disabled = currentPage <= 1;
+            document.getElementById('nextPage').disabled = currentPage >= totalPages;
+            
+            // Info filtre
+            const totalSA = {{ sas|length }};
+            const filteredInfo = document.getElementById('filteredInfo');
+            if (totalItems < totalSA) {
+                filteredInfo.style.display = 'inline';
+                document.getElementById('totalFiltered').textContent = totalItems;
+            } else {
+                filteredInfo.style.display = 'none';
+            }
+        }
+
+        function changePage(direction) {
+            currentPage += direction;
+            updatePagination();
+        }
+
+        function changePageSize() {
+            pageSize = document.getElementById('pageSize').value;
+            currentPage = 1;
+            updatePagination();
+        }
+
+        // Gestion de la sélection multiple
+        function toggleSelectAll() {
+            const selectAll = document.getElementById('selectAll');
+            // Sélectionner uniquement les checkboxes des lignes visibles
+            const visibleRows = Array.from(document.querySelectorAll('#saTable tbody tr')).filter(row => {
+                return row.style.display !== 'none' && row.cells.length > 1;
+            });
+            
+            visibleRows.forEach(row => {
+                const checkbox = row.querySelector('.sa-checkbox');
+                if (checkbox) {
+                    checkbox.checked = selectAll.checked;
+                }
+            });
+            updateBulkDeleteButton();
+        }
+
+        function updateBulkDeleteButton() {
+            const checkboxes = document.querySelectorAll('.sa-checkbox:checked');
+            const container = document.getElementById('bulkDeleteContainer');
+            const countSpan = document.getElementById('selectedCount');
+            
+            if (checkboxes.length > 0) {
+                container.classList.add('active');
+                countSpan.textContent = checkboxes.length;
+            } else {
+                container.classList.remove('active');
+            }
+            
+            // Mettre à jour l'état du checkbox "tout sélectionner"
+            const allCheckboxes = document.querySelectorAll('.sa-checkbox');
+            const selectAll = document.getElementById('selectAll');
+            selectAll.checked = allCheckboxes.length > 0 && checkboxes.length === allCheckboxes.length;
+        }
+
+        function supprimerSelection() {
+            const checkboxes = document.querySelectorAll('.sa-checkbox:checked');
+            const ids = [];
+            let hasActif = false;
+            
+            checkboxes.forEach(checkbox => {
+                const id = checkbox.getAttribute('data-sa-id');
+                const statut = checkbox.getAttribute('data-sa-statut');
+                ids.push(id);
+                if (statut === 'Actif') {
+                    hasActif = true;
+                }
+            });
+            
+            if (hasActif) {
+                showToast('Impossible de supprimer : au moins un SA sélectionné est actif (en cours d\'utilisation).', 'error');
+                return;
+            }
+            
+            const count = ids.length;
+            const message = count > 1 
+                ? `Voulez-vous vraiment supprimer les ${count} SA sélectionnés (ID: ${ids.join(', ')}) ?`
+                : `Voulez-vous vraiment supprimer le SA #${ids[0]} ?`;
+            
+            showModal(message, () => {
+                // Créer un formulaire et soumettre les IDs
+                const form = document.createElement('form');
+                form.method = 'post';
+                form.action = '{{ path('app_gestion_sa') }}';
+                
+                ids.forEach(id => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'ids[]';
+                    input.value = id;
+                    form.appendChild(input);
+                });
+                
+                document.body.appendChild(form);
+                form.submit();
+            });
+        }
+
+        // Tri de tableau
+        let sortDirection = {};
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialiser la pagination
+            initPagination();
+            
+            const sortableHeaders = document.querySelectorAll('th.sortable');
+            
+            sortableHeaders.forEach(header => {
+                const column = header.getAttribute('data-column');
+                sortDirection[column] = 0; // 0 = non trié, 1 = asc, -1 = desc
+                
+                header.addEventListener('click', function() {
+                    sortTable(column, header.getAttribute('data-type'), header);
+                });
+            });
+        });
+        
+        function sortTable(columnIndex, sortType, headerElement) {
+            const table = document.getElementById('saTable');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr')).filter(row => row.cells.length > 1);
+            
+            // Déterminer la direction du tri
+            if (sortDirection[columnIndex] === 0 || sortDirection[columnIndex] === -1) {
+                sortDirection[columnIndex] = 1; // ascending
+            } else {
+                sortDirection[columnIndex] = -1; // descending
+            }
+            
+            // Réinitialiser les autres colonnes
+            Object.keys(sortDirection).forEach(key => {
+                if (key !== columnIndex) sortDirection[key] = 0;
+            });
+            
+            // Retirer les classes de tri des autres en-têtes
+            document.querySelectorAll('th.sortable').forEach(th => {
+                th.classList.remove('sort-asc', 'sort-desc');
+            });
+            
+            // Ajouter la classe appropriée
+            if (sortDirection[columnIndex] === 1) {
+                headerElement.classList.add('sort-asc');
+            } else {
+                headerElement.classList.add('sort-desc');
+            }
+            
+            // Trier les lignes
+            rows.sort((a, b) => {
+                let aValue = a.cells[columnIndex].textContent.trim();
+                let bValue = b.cells[columnIndex].textContent.trim();
+                
+                // Gestion des valeurs vides
+                if (aValue === '—') aValue = '';
+                if (bValue === '—') bValue = '';
+                
+                let comparison = 0;
+                
+                if (sortType === 'date') {
+                    // Pour les dates au format dd/mm/yyyy
+                    const dateA = parseDate(aValue);
+                    const dateB = parseDate(bValue);
+                    comparison = dateA - dateB;
+                } else {
+                    // Tri alphabétique/numérique
+                    const numA = parseFloat(aValue);
+                    const numB = parseFloat(bValue);
+                    
+                    if (!isNaN(numA) && !isNaN(numB)) {
+                        comparison = numA - numB;
+                    } else {
+                        comparison = aValue.localeCompare(bValue, 'fr', { numeric: true });
+                    }
+                }
+                
+                return comparison * sortDirection[columnIndex];
+            });
+            
+            // Réinsérer les lignes triées
+            rows.forEach(row => tbody.appendChild(row));
+        }
+        
+        function parseDate(dateStr) {
+            if (!dateStr || dateStr === '') return new Date(0);
+            const parts = dateStr.split('/');
+            if (parts.length === 3) {
+                return new Date(parts[2], parts[1] - 1, parts[0]);
+            }
+            return new Date(0);
+        }
+        
+        function confirmerSuppression(event, form) {
+            event.preventDefault();
+            const id = form.querySelector('input[name="id"]').value;
+            showModal(`Voulez-vous vraiment supprimer le SA #${id} ?`, () => {
+                form.submit();
+            });
+        }
+        
+        function confirmerAjout(event) {
+            event.preventDefault();
+            const form = event.target;
+            const quantite = document.getElementById('quantite').value;
+            const message = quantite > 1 
+                ? `Voulez-vous vraiment ajouter ${quantite} nouveaux SA ?`
+                : "Voulez-vous vraiment ajouter un nouveau SA ?";
+            showModal(message, () => {
+                form.submit();
+            });
+        }
+        
+        function filterTable() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toUpperCase();
+
+            allRows.forEach(row => {
+                const tdId = row.getElementsByTagName('td')[1]; // Index 1 car 0 = checkbox
+                const tdBatiment = row.getElementsByTagName('td')[2];
+                const tdSalle = row.getElementsByTagName('td')[3];
+                let txtValue = '';
+                if (tdId) txtValue += tdId.textContent || tdId.innerText;
+                if (tdBatiment) txtValue += ' ' + (tdBatiment.textContent || tdBatiment.innerText);
+                if (tdSalle) txtValue += ' ' + (tdSalle.textContent || tdSalle.innerText);
+
+                if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                    row.setAttribute('data-filtered', 'false');
+                } else {
+                    row.setAttribute('data-filtered', 'true');
+                }
+            });
+            
+            // Mettre à jour la pagination après le filtrage
+            currentPage = 1;
+            updatePagination();
+        }
+    </script>
+</div>
+{% endblock %}

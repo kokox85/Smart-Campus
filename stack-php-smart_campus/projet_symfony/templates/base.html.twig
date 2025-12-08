@@ -11,6 +11,39 @@
             padding: 0;
         }
 
+        /* Scrollbars visibles en permanence - Styles globaux */
+        * {
+            scrollbar-width: thin; /* Firefox */
+            scrollbar-color: #6ba6b6 #e0e0e0; /* Firefox: thumb track */
+        }
+
+        /* Webkit (Chrome, Safari, Edge) - Scrollbar toujours visible */
+        *::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+
+        *::-webkit-scrollbar-track {
+            background: #e0e0e0;
+            border-radius: 10px;
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background: #6ba6b6;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+
+        *::-webkit-scrollbar-thumb:hover {
+            background: #5a95a5;
+        }
+
+        /* Force l'affichage des scrollbars sur Windows */
+        html {
+            overflow: auto;
+            scrollbar-gutter: stable;
+        }
+
         /* Style du header - isolation complète */
         .site-header {
             background-color: #2c3e50;
@@ -135,6 +168,27 @@
             background: #34495e;
         }
 
+        /* Style pour l'utilisateur connecté */
+        .user-info {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .user-info .user-icon {
+            font-size: 1.2rem;
+        }
+
+        .user-info .user-role {
+            font-weight: bold;
+            color: #3498db;
+        }
+
         /* Responsive : sur écrans très petits, permettre scroll horizontal */
         @media (max-width: 640px) {
             .nav-list {
@@ -145,6 +199,11 @@
 
             .more-button {
                 display: none; /* on préfère le scroll horizontal sur tel */
+            }
+            
+            .user-info {
+                font-size: 0.8rem;
+                padding: 4px 8px;
             }
         }
     </style>
@@ -163,10 +222,10 @@
         <nav>
             <ul class="nav-list" id="mainNavList">
                 <li class="nav-item"><a href="{{ path('app_page_de_liens') }}">Accueil</a></li>
-                <li class="nav-item"><a href="{{ path('app_supprimer_sa') }}">Gestion des SA</a></li>
-                <li class="nav-item"><a href="{{ path('app_ajouter_salle') }}">Ajouter une salle</a> </li>
-                <li class="nav-item"><a href="{{ path('app_selectionner_salle') }}">Selectionner une salle</a></li>
-                <li class="nav-item"><a href="{{ path('app_consultation_demandes') }}">Consultation des demandes</a> </li>
+                <li class="nav-item"><a href="{{ path('app_gestion_sa') }}">Gestion des SA</a></li>
+                <li class="nav-item"><a href="{{ path('app_selectionner_salle') }}">Gestion des salles</a></li>
+                <li class="nav-item"><a href="{{ path('app_consultation_demandes') }}">Consultation des demandes</a></li>
+                <li class="nav-item"><a href="{{ path('app_historique') }}">Historique</a></li>
                 <!-- ajoutez d'autres liens ici -->
                 <li class="nav-item more-container" id="moreContainer">
                     <button class="more-button" id="moreButton" aria-expanded="false" aria-haspopup="true">Plus ▾</button>
@@ -174,6 +233,9 @@
                 </li>
             </ul>
         </nav>
+        <div class="user-info">
+            <span>Connecté : <span class="user-role">{% block user_role %}Visiteur{% endblock %}</span></span>
+        </div>
     </div>
 </header>
 
@@ -194,5 +256,6 @@ C'est ici que vous insérez les liens vers vos scripts JavaScript (JS).
 #}
 
 {% block javascripts %}{% endblock %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
 </body>
 </html>

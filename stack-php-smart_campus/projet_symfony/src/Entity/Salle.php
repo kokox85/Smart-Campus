@@ -15,11 +15,11 @@ class Salle
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $nom_salle = null;
+    #[ORM\Column(name: 'nom_salle', length: 255)]
+    private ?string $nomSalle = null;
 
-    #[ORM\Column]
-    private ?int $nombre_fenetre = null;
+    #[ORM\Column(name: 'nombre_fenetre')]
+    private ?int $nombreFenetre = null;
 
     #[ORM\Column(length: 255)]
     private ?string $exposition = null;
@@ -60,24 +60,24 @@ class Salle
 
     public function getNomSalle(): ?string
     {
-        return $this->nom_salle;
+        return $this->nomSalle;
     }
 
-    public function setNomSalle(string $nom_salle): static
+    public function setNomSalle(string $nomSalle): static
     {
-        $this->nom_salle = $nom_salle;
+        $this->nomSalle = $nomSalle;
 
         return $this;
     }
 
     public function getNombreFenetre(): ?int
     {
-        return $this->nombre_fenetre;
+        return $this->nombreFenetre;
     }
 
-    public function setNombreFenetre(int $nombre_fenetre): static
+    public function setNombreFenetre(int $nombreFenetre): static
     {
-        $this->nombre_fenetre = $nombre_fenetre;
+        $this->nombreFenetre = $nombreFenetre;
 
         return $this;
     }

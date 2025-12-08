@@ -9,15 +9,16 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class SupprimerSaController extends AbstractController
+final class GestionSaController extends AbstractController
 {
-    #[Route('/supprimer-sa', name: 'app_supprimer_sa', methods: ['GET', 'POST'])]
+    #[Route('/gestion-sa', name: 'app_gestion_sa', methods: ['GET', 'POST'])]
     public function index(Request $request, EntityManagerInterface $em): Response
     {
         if ($request->isMethod('POST')) {
-            // Vérifier si c'est une suppression ou un ajout
+            // Vérifier si c'est une suppression multiple, une suppression simple ou un ajout
             $quantite = $request->request->get('quantite');
             $id = $request->request->get('id');
+            $ids = $request->request->all('ids');
 
             // Si quantite est présent, c'est un ajout de SA
             if ($quantite) {
@@ -26,7 +27,7 @@ final class SupprimerSaController extends AbstractController
                 // Vérifier que la quantité est valide
                 if ($quantite < 1 || $quantite > 100) {
                     $this->addFlash('error', 'La quantité doit être entre 1 et 100.');
-                    return $this->redirectToRoute('app_supprimer_sa');
+                    return $this->redirectToRoute('app_gestion_sa');
                 }
                 
                 $idsAjoutes = [];
@@ -36,7 +37,7 @@ final class SupprimerSaController extends AbstractController
                     $sa = new SystemeAcquisition();
                     $sa->setDateCreation(new \DateTime());
                     $sa->setStatut('Inactif');
-                    $sa->setStatutMaintenance('Défaillant');
+                    $sa->setStatutMaintenance('fonctionnel');
                     $em->persist($sa);
                 }
                 
@@ -65,10 +66,58 @@ final class SupprimerSaController extends AbstractController
                 }
                 
                 $this->addFlash('success', $message);
-                return $this->redirectToRoute('app_supprimer_sa');
+                return $this->redirectToRoute('app_gestion_sa');
             }
             
-            // Sinon, c'est une suppression de SA
+            // Suppression multiple de SA
+            if (!empty($ids)) {
+                $idsSupprimes = [];
+                $idsActifs = [];
+                $idsInexistants = [];
+                
+                foreach ($ids as $saId) {
+                    $sa = $em->getRepository(SystemeAcquisition::class)->find($saId);
+                    
+                    if ($sa) {
+                        if ($sa->getStatut() === 'Actif') {
+                            $idsActifs[] = $saId;
+                        } else {
+                            $em->remove($sa);
+                            $idsSupprimes[] = $saId;
+                        }
+                    } else {
+                        $idsInexistants[] = $saId;
+                    }
+                }
+                
+                $em->flush();
+                
+                // Messages de retour
+                if (!empty($idsSupprimes)) {
+                    $count = count($idsSupprimes);
+                    $message = $count === 1 
+                        ? "Le SA #" . $idsSupprimes[0] . " a été supprimé."
+                        : "$count SA ont été supprimés (ID: " . implode(', ', $idsSupprimes) . ").";
+                    $this->addFlash('success', $message);
+                }
+                
+                if (!empty($idsActifs)) {
+                    $count = count($idsActifs);
+                    $message = $count === 1
+                        ? "Le SA #" . $idsActifs[0] . " n'a pas pu être supprimé car il est actif."
+                        : "$count SA n'ont pas pu être supprimés car ils sont actifs (ID: " . implode(', ', $idsActifs) . ").";
+                    $this->addFlash('error', $message);
+                }
+                
+                if (!empty($idsInexistants)) {
+                    $message = "SA introuvables (ID: " . implode(', ', $idsInexistants) . ").";
+                    $this->addFlash('error', $message);
+                }
+                
+                return $this->redirectToRoute('app_gestion_sa');
+            }
+            
+            // Suppression simple de SA
             if ($id) {
                 $sa = $em->getRepository(SystemeAcquisition::class)->find($id);
 
@@ -89,19 +138,22 @@ final class SupprimerSaController extends AbstractController
                 $this->addFlash('error', 'Veuillez saisir un ID valide.');
             }
 
-            return $this->redirectToRoute('app_supprimer_sa');
+            return $this->redirectToRoute('app_gestion_sa');
         }
 
         // Récupérer tous les SA pour affichage
         $sas = $em->getRepository(SystemeAcquisition::class)->findAll();
 
-        // Compter le nombre de SA disponibles en stock (statut Inactif)
-        $nbSaDisponibles = $em->getRepository(SystemeAcquisition::class)->count(['statut' => 'Inactif']);
+        // Compter le nombre de SA disponibles en stock (statut Inactif ET état fonctionnel)
+        $nbSaDisponibles = $em->getRepository(SystemeAcquisition::class)->count([
+            'statut' => 'Inactif',
+            'statut_maintenance' => 'fonctionnel'
+        ]);
         
         // Compter le nombre de SA utilisés (statut Actif)
         $nbSaUtilises = $em->getRepository(SystemeAcquisition::class)->count(['statut' => 'Actif']);
 
-        return $this->render('supprimer_sa/index.html.twig', [
+        return $this->render('gestion_sa/index.html.twig', [
             'sas' => $sas,
             'nbSaDisponibles' => $nbSaDisponibles,
             'nbSaUtilises' => $nbSaUtilises,

@@ -5,6 +5,8 @@ namespace App\Tests\Controller\SalleController;
 use App\Entity\Salle;
 use App\Entity\SystemeAcquisition;
 use App\Entity\Demande;
+use App\Entity\Batiment;
+use App\Entity\Etage;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -41,13 +43,9 @@ class InfoSalleControllerTest extends WebTestCase
         }
         $this->entityManager->flush();
 
-        // Ensuite supprimer les salles (qui peuvent référencer des SA)
+        // Ensuite supprimer les salles
         $salles = $this->entityManager->getRepository(Salle::class)->findAll();
         foreach ($salles as $salle) {
-            // Détacher le SA si présent
-            if ($salle->getSaId() !== null) {
-                $salle->setSaId(null);
-            }
             $this->entityManager->remove($salle);
         }
         $this->entityManager->flush();
@@ -65,13 +63,31 @@ class InfoSalleControllerTest extends WebTestCase
     /**
      * Méthode helper pour créer une salle dans la base de données
      */
-    private function createSalle(string $nomSalle = 'TestSalle', int $etage = 1, int $nbFenetres = 2): Salle
+    private function createSalle(string $nomSalle = 'TestSalle', int $numeroEtage = 1, int $nbFenetres = 2): Salle
     {
+        // Créer un bâtiment si nécessaire
+        $batiment = new Batiment();
+        $batiment->setNomBatiment('Batiment A');
+        $batiment->setNombreEtage(3);
+        $batiment->setNombreSalle(10);
+        $batiment->setAdresse('123 Rue Test');
+        $batiment->setVille('Test City');
+        $batiment->setCodePostal('75001');
+        $this->entityManager->persist($batiment);
+        
+        // Créer un étage
+        $etage = new Etage();
+        $etage->setNumeroEtage($numeroEtage);
+        $etage->setNombreSalle(5);
+        $etage->setBatiment($batiment);
+        $this->entityManager->persist($etage);
+        
+        // Créer la salle
         $salle = new Salle();
         $salle->setNomSalle($nomSalle);
         $salle->setEtage($etage);
-        $salle->setNbFenetres($nbFenetres);
-        $salle->setDateCreation(new \DateTime());
+        $salle->setNombreFenetre($nbFenetres);
+        $salle->setExposition('Sud');
 
         $this->entityManager->persist($salle);
         $this->entityManager->flush();
@@ -82,10 +98,11 @@ class InfoSalleControllerTest extends WebTestCase
     /**
      * Méthode helper pour créer un SA dans la base de données
      */
-    private function createSa(string $statut = 'Inactif'): SystemeAcquisition
+    private function createSa(string $statut = 'Inactif', string $statutMaintenance = 'fonctionnel'): SystemeAcquisition
     {
         $sa = new SystemeAcquisition();
         $sa->setStatut($statut);
+        $sa->setStatutMaintenance($statutMaintenance);
         $sa->setDateCreation(new \DateTime());
 
         $this->entityManager->persist($sa);
@@ -97,14 +114,16 @@ class InfoSalleControllerTest extends WebTestCase
     /**
      * Méthode helper pour créer une demande dans la base de données
      */
-    private function createDemande(Salle $salle, SystemeAcquisition $sa, string $type, string $statut = 'En cours'): Demande
+    private function createDemande(Salle $salle, ?SystemeAcquisition $sa, string $type, string $statut = 'En cours'): Demande
     {
         $demande = new Demande();
         $demande->setTypeDemande($type);
         $demande->setDateDemande(new \DateTime());
         $demande->setStatut($statut);
-        $demande->setIdSalle($salle);
-        $demande->setIdSa($sa);
+        $demande->setSalle($salle);
+        if ($sa !== null) {
+            $demande->setSystemeAcquisition($sa);
+        }
 
         $this->entityManager->persist($demande);
         $this->entityManager->flush();
@@ -586,5 +605,57 @@ class InfoSalleControllerTest extends WebTestCase
         // Vérifier qu'aucune demande n'a été créée
         $countApres = $em->getRepository(Demande::class)->count([]);
         $this->assertEquals($countAvant, $countApres);
+    }
+
+    /**
+     * Test la création d'une demande d'installation sans SA disponible mais avec désinstallation en cours
+     */
+    public function testCreerDemandeInstallationSansStockAvecDesinstallationEnCours(): void
+    {
+        $salle1 = $this->createSalle('A101');
+        $salle2 = $this->createSalle('A102');
+        $sa = $this->createSa('Actif');
+        $sa->setStatutMaintenance('fonctionnel');
+        $sa->setSalle($salle2);
+        $this->entityManager->flush();
+
+        // Créer une demande de désinstallation en cours
+        $demandeDesinstallation = $this->createDemande($salle2, $sa, 'désinstallation', 'En cours');
+
+        // Compter le nombre de demandes avant
+        $countAvant = $this->entityManager->getRepository(Demande::class)->count([]);
+
+        // Clear l'entity manager pour forcer le rechargement depuis la BD
+        $this->entityManager->clear();
+
+        // Tenter de créer une demande d'installation (sans SA disponible mais avec désinstallation en cours)
+        $this->client->request('POST', '/info-salle/A101', [
+            'action' => 'installer'
+        ]);
+
+        // Vérifier la redirection
+        $this->assertResponseRedirects('/info-salle/A101');
+        $this->client->followRedirect();
+
+        // Vérifier le message de succès
+        $this->assertSelectorExists('.alert.alert-success');
+        $this->assertSelectorTextContains('.alert.alert-success', 'Demande d\'installation créée avec succès');
+
+        // Récupérer un nouveau EntityManager pour voir les changements
+        $em = $this->client->getContainer()->get('doctrine')->getManager();
+        
+        // Vérifier qu'une demande a été créée
+        $countApres = $em->getRepository(Demande::class)->count([]);
+        $this->assertEquals($countAvant + 1, $countApres);
+
+        // Vérifier que la demande créée n'a pas de SA assigné
+        $salleRefresh = $em->getRepository(Salle::class)->findOneBy(['nomSalle' => 'A101']);
+        $demande = $em->getRepository(Demande::class)
+            ->findOneBy(['salle' => $salleRefresh], ['id' => 'DESC']);
+        
+        $this->assertNotNull($demande);
+        $this->assertEquals('installation', $demande->getTypeDemande());
+        $this->assertEquals('En cours', $demande->getStatut());
+        $this->assertNull($demande->getSystemeAcquisition(), 'Le SA devrait être null car en attente');
     }
 }

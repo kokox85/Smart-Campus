@@ -245,6 +245,18 @@
             flex-direction: column;
             align-items: flex-start;
             position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .page-container .stock-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .page-container .stock-card.active {
+            border: 2px solid #2196F3;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
         }
 
         .page-container .stock-card svg {
@@ -305,6 +317,10 @@
 
         .page-container .stock-card.test .value {
             color: #9c27b0;
+        }
+
+        .page-container .stock-card .value.empty {
+            color: #ccc;
         }
 
         .page-container .bulk-delete-container {
@@ -608,39 +624,39 @@
 
     {# Informations du stock #}
     <div class="stock-info">
-        <div class="stock-card utilise">
+        <div class="stock-card utilise" data-statut="Actif" onclick="filterByStatut('Actif')">
             <div class="label">Installés</div>
-            <div class="value">{{ nbSaUtilises }}</div>
+            <div class="value{{ nbSaUtilises == 0 ? ' empty' : '' }}">{{ nbSaUtilises }}</div>
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#4caf50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
         </div>
-        <div class="stock-card disponible">
+        <div class="stock-card disponible" data-statut="Inactif" onclick="filterByStatut('Inactif')">
             <div class="label">Disponibles</div>
-            <div class="value">{{ nbSaDisponibles }}</div>
+            <div class="value{{ nbSaDisponibles == 0 ? ' empty' : '' }}">{{ nbSaDisponibles }}</div>
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 2L2 7v10l10 5 10-5V7L12 2z" stroke="#2196F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 <path d="M2 7l10 5m0 0l10-5m-10 5v10" stroke="#2196F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 <path d="M7 4.5l10 5" stroke="#2196F3" stroke-width="2.5" stroke-linecap="round"/>
             </svg>
         </div>
-        <div class="stock-card installation">
+        <div class="stock-card installation" data-statut="Installer" onclick="filterByStatut('Installer')">
             <div class="label">En Installation</div>
-            <div class="value">{{ nbSaInstallation }}</div>
+            <div class="value{{ nbSaInstallation == 0 ? ' empty' : '' }}">{{ nbSaInstallation }}</div>
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" stroke="#ff9800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
         </div>
-        <div class="stock-card desinstallation">
+        <div class="stock-card desinstallation" data-statut="Désinstaller" onclick="filterByStatut('Désinstaller')">
             <div class="label">En Désinstallation</div>
-            <div class="value">{{ nbSaDesinstallation }}</div>
+            <div class="value{{ nbSaDesinstallation == 0 ? ' empty' : '' }}">{{ nbSaDesinstallation }}</div>
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 5v14M19 12l-7 7-7-7" stroke="#f44336" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
         </div>
-        <div class="stock-card test">
+        <div class="stock-card test" data-statut="Test" onclick="filterByStatut('Test')">
             <div class="label">En Test</div>
-            <div class="value">{{ nbSaTest }}</div>
+            <div class="value{{ nbSaTest == 0 ? ' empty' : '' }}">{{ nbSaTest }}</div>
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M10 3h4M10 3v2l-4 15h12L14 5V3" stroke="#9c27b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 <line x1="8" y1="15" x2="16" y2="15" stroke="#9c27b0" stroke-width="2" stroke-linecap="round"/>
@@ -838,10 +854,11 @@
         function updatePagination() {
             const tbody = document.querySelector('#saTable tbody');
             
-            // Récupérer toutes les lignes non filtrées par la recherche (celles avec data-visible ou sans attribut)
+            // Récupérer toutes les lignes visibles (non masquées par le filtre de statut ET non filtrées par la recherche)
             const allVisibleRows = allRows.filter(row => {
                 const isFiltered = row.getAttribute('data-filtered') === 'true';
-                return !isFiltered;
+                const isHiddenByFilter = row.getAttribute('data-hidden-by-filter') === 'true';
+                return !isFiltered && !isHiddenByFilter;
             });
             
             const totalItems = allVisibleRows.length;
@@ -852,10 +869,11 @@
             if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
             if (currentPage < 1) currentPage = 1;
             
-            // D'abord, masquer toutes les lignes
+            // D'abord, masquer toutes les lignes (sauf celles cachées par le filtre de statut)
             allRows.forEach(row => {
                 const isFiltered = row.getAttribute('data-filtered') === 'true';
-                if (isFiltered) {
+                const isHiddenByFilter = row.getAttribute('data-hidden-by-filter') === 'true';
+                if (isFiltered || isHiddenByFilter) {
                     row.style.display = 'none';
                 } else {
                     row.style.display = 'none'; // Masquer temporairement
@@ -979,6 +997,71 @@
                 document.body.appendChild(form);
                 form.submit();
             });
+        }
+
+        // Variable globale pour le filtre actif
+        let activeFilter = null;
+
+        // Fonction pour filtrer par statut
+        function filterByStatut(statut) {
+            console.log('Filtrage par statut:', statut);
+            const cards = document.querySelectorAll('.stock-card');
+            const table = document.getElementById('saTable');
+            const rows = table.querySelectorAll('tbody tr');
+            console.log('Nombre de lignes trouvées:', rows.length);
+            
+            // Si on clique sur la même carte, on désactive le filtre
+            if (activeFilter === statut) {
+                activeFilter = null;
+                cards.forEach(card => card.classList.remove('active'));
+                rows.forEach(row => row.removeAttribute('data-hidden-by-filter'));
+            } else {
+                // Activer le nouveau filtre
+                activeFilter = statut;
+                
+                // Mettre à jour l'état visuel des cartes
+                cards.forEach(card => {
+                    if (card.getAttribute('data-statut') === statut) {
+                        card.classList.add('active');
+                    } else {
+                        card.classList.remove('active');
+                    }
+                });
+                
+                // Mapping des statuts
+                const matchStatut = {
+                    'Actif': 'Installé',
+                    'Inactif': 'Disponible',
+                    'Installer': 'En installation',
+                    'Désinstaller': 'En désinstallation',
+                    'Test': 'En test'
+                };
+                
+                const targetText = matchStatut[statut];
+                console.log('Recherche du texte:', targetText);
+                
+                // Filtrer les lignes du tableau
+                let visibleCount = 0;
+                rows.forEach(row => {
+                    const statutCell = row.cells[5]; // Colonne Statut (index 5 car première colonne est checkbox)
+                    if (statutCell) {
+                        const rowStatut = statutCell.textContent.trim();
+                        console.log('Statut de la ligne:', rowStatut);
+                        
+                        if (rowStatut === targetText) {
+                            row.removeAttribute('data-hidden-by-filter');
+                            visibleCount++;
+                        } else {
+                            row.setAttribute('data-hidden-by-filter', 'true');
+                        }
+                    }
+                });
+                console.log('Lignes visibles après filtre:', visibleCount);
+            }
+            
+            // Réinitialiser la pagination après le filtre
+            currentPage = 1;
+            initPagination();
         }
 
         // Tri de tableau

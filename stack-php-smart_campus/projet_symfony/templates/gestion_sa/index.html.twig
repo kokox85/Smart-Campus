@@ -141,6 +141,22 @@
             opacity: 0.6;
         }
 
+        .page-container .btn-sa {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .page-container .btn-sa:hover {
+            background-color: #388e3c;
+        }
+
         .page-container .table-container {
             max-height: 400px;
             overflow-y: auto;
@@ -571,7 +587,11 @@
                 {% for sa in sas %}
                     <tr>
                         <td><input type="checkbox" class="sa-checkbox" data-sa-id="{{ sa.id }}" data-sa-statut="{{ sa.statut }}" onchange="updateBulkDeleteButton()"></td>
-                        <td>{{ sa.id }}</td>
+                        <td>
+                            <a href="{{ path('app_info_sa', {'id': sa.id}) }}" class="btn-sa">
+                                #{{ sa.id }}
+                            </a>
+                        </td>
                         <td>{{ sa.getSalle() and sa.getSalle().getEtage() and sa.getSalle().getEtage().getBatiment() ? sa.getSalle().getEtage().getBatiment().getNomBatiment() : '—' }}</td>
                         <td>{{ sa.getSalle() ? sa.getSalle().getNomSalle() : '—' }}</td>
                         <td>{{ sa.getDateCreation() ? sa.getDateCreation()|date('d/m/Y') : '—' }}</td>
@@ -597,6 +617,10 @@
                                 Défaillant
                             {% elseif sa.getStatutMaintenance() == 'A réparer' %}
                                 A réparer
+                            {% elseif sa.getStatutMaintenance() == 'Hors service' %}
+                                Hors service
+                            {% elseif sa.getStatutMaintenance() == 'Obsolète' %}
+                                Obsolète
                             {% else %}
                                 —
                             {% endif %}

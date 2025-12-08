@@ -193,26 +193,54 @@
         </form>
     </div>
 
-    {% if demandeEnCours %}
+    {# Afficher les demandes en cours #}
+    {% if demandeInstallationEnCours %}
         <div class="card">
-            <p><strong>Demande {{ demandeEnCours.getTypeDemande() }} en cours</strong></p>
-            <p>Date de demande : {{ demandeEnCours.getDateDemande()|date('d/m/Y H:i') }}</p>
+            <p><strong>Demande d'installation en cours</strong></p>
+            <p>Date de demande : {{ demandeInstallationEnCours.getDateDemande()|date('d/m/Y H:i') }}</p>
+            {% if demandeInstallationEnCours.getSystemeAcquisition() %}
+                <p>SA assigné : #{{ demandeInstallationEnCours.getSystemeAcquisition().getId() }}</p>
+            {% else %}
+                <p style="color: orange;"><strong>⏳ En attente d'un SA disponible</strong></p>
+                <p style="font-size: 0.9em;">Un SA sera automatiquement assigné dès qu'une désinstallation sera validée.</p>
+            {% endif %}
             <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.getNomSalle()}) }}" onsubmit="return confirmerAnnullation();">
                 <input type="hidden" name="action" value="annuler">
-                <button type="submit" class="btn-warning">Annuler la demande</button>
+                <button type="submit" class="btn-warning">Annuler la demande d'installation</button>
             </form>
         </div>
-    {% elseif saInstalle is null %}
+    {% endif %}
+
+    {% if demandeDesinstallationEnCours %}
+        <div class="card">
+            <p><strong>Demande de désinstallation en cours</strong></p>
+            <p>Date de demande : {{ demandeDesinstallationEnCours.getDateDemande()|date('d/m/Y H:i') }}</p>
+            <p>SA concerné : #{{ demandeDesinstallationEnCours.getSystemeAcquisition().getId() }}</p>
+            <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.getNomSalle()}) }}" onsubmit="return confirmerAnnullation();">
+                <input type="hidden" name="action" value="annuler">
+                <button type="submit" class="btn-warning">Annuler la demande de désinstallation</button>
+            </form>
+        </div>
+    {% endif %}
+
+    {# Bouton d'installation si aucun SA n'est installé et aucune demande d'installation en cours #}
+    {% if saInstalle is null and not demandeInstallationEnCours %}
         <div class="card">
             <p>Aucun SA n'est installé dans la salle {{ salle.getNomSalle() }}.</p>
             <p>Pour installer un système d'acquisition, cliquer sur le bouton ci-dessous :</p>
             <p><strong>SA disponibles en stock : {{ nbSaDisponibles }}</strong></p>
+            {% if nbSaBientotDisponibles > 0 %}
+                <p style="color: orange;"><em>+ {{ nbSaBientotDisponibles }} SA bientôt disponibles (désinstallation en cours)</em></p>
+            {% endif %}
             <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.getNomSalle()}) }}" onsubmit="return confirmerInstallation();">
                 <input type="hidden" name="action" value="installer">
                 <button type="submit">Installer un SA</button>
             </form>
         </div>
-    {% elseif saInstalle %}
+    {% endif %}
+
+    {# Bouton de désinstallation si un SA est installé et aucune demande de désinstallation en cours #}
+    {% if saInstalle and not demandeDesinstallationEnCours %}
         <div class="card">
             <p>Un SA est installé dans la salle {{ salle.getNomSalle() }}.</p>
             <p>Cliquer sur le bouton ci-dessous afin de créer la demande de désinstallation du système d'acquisition.</p>

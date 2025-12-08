@@ -313,10 +313,10 @@
                 </thead>
                 <tbody>
                 {% for salle in salles %}
-                    {% set demandeEnCours = null %}
+                    {% set demandesEnCours = [] %}
                     {% for demande in salle.demandes %}
                         {% if demande.statut == 'En cours' %}
-                            {% set demandeEnCours = demande %}
+                            {% set demandesEnCours = demandesEnCours|merge([demande.typeDemande]) %}
                         {% endif %}
                     {% endfor %}
                     <tr>
@@ -339,8 +339,8 @@
                             {% endif %}
                         </td>
                         <td>
-                            {% if demandeEnCours %}
-                                {{ demandeEnCours.typeDemande|capitalize }}
+                            {% if demandesEnCours|length > 0 %}
+                                {{ demandesEnCours|join(', ')|capitalize }}
                             {% else %}
                                 Aucune
                             {% endif %}

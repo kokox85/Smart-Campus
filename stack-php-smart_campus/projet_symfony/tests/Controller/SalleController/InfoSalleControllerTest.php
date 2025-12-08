@@ -954,4 +954,122 @@ class InfoSalleControllerTest extends WebTestCase
         $this->assertNull($demande2Refresh->getSystemeAcquisition(), 'La deuxième demande reste en attente');
         $this->assertEquals($sa->getId(), $demande1Refresh->getSystemeAcquisition()->getId());
     }
+
+    /**
+     * Test scénario complet : installation → test → validation → actif
+     */
+    public function testScenarioCompletInstallation(): void
+    {
+        $salle = $this->createSalle('J101');
+        $sa = $this->createSa('Inactif', 'fonctionnel');
+
+        // Créer demande d'installation
+        $this->client->request('POST', '/info-salle/J101', ['action' => 'installer']);
+        
+        $em = $this->client->getContainer()->get('doctrine')->getManager();
+        $demande = $em->getRepository(Demande::class)->findOneBy(['salle' => $salle]);
+        
+        $this->assertNotNull($demande);
+        $this->assertEquals('En cours', $demande->getStatut());
+        
+        $saRefresh = $em->getRepository(\App\Entity\SystemeAcquisition::class)->find($sa->getId());
+        $this->assertEquals('En test', $saRefresh->getStatut());
+        
+        // Archiver la demande
+        $this->client->request('POST', '/consultation-demandes/archiver/' . $demande->getId());
+        
+        $em->clear();
+        $saFinal = $em->getRepository(\App\Entity\SystemeAcquisition::class)->find($sa->getId());
+        $this->assertEquals('Actif', $saFinal->getStatut());
+    }
+
+    /**
+     * Test désinstallation complète sans attribution
+     */
+    public function testDesinstallationSansAttente(): void
+    {
+        $salle = $this->createSalle('K101');
+        $sa = $this->createSa('Actif', 'fonctionnel');
+        $sa->setSalle($salle);
+        $salle->addSystemeAcquisition($sa);
+        $this->entityManager->flush();
+
+        // Créer demande de désinstallation
+        $this->client->request('POST', '/info-salle/K101', ['action' => 'desinstaller']);
+        
+        $em = $this->client->getContainer()->get('doctrine')->getManager();
+        $demande = $em->getRepository(Demande::class)->findOneBy(['salle' => $salle, 'typeDemande' => 'désinstallation']);
+        
+        $this->assertNotNull($demande);
+        
+        // Archiver la demande
+        $this->client->request('POST', '/consultation-demandes/archiver/' . $demande->getId());
+        
+        $em->clear();
+        $saFinal = $em->getRepository(\App\Entity\SystemeAcquisition::class)->find($sa->getId());
+        $this->assertEquals('Inactif', $saFinal->getStatut());
+        $this->assertNull($saFinal->getSalle());
+    }
+
+    /**
+     * Test que la demande avec SA null est bien gérée
+     */
+    public function testDemandeSaNullable(): void
+    {
+        $salle = $this->createSalle('L101');
+        $demande = $this->createDemande($salle, null, 'installation', 'En cours');
+        
+        $this->assertNull($demande->getSystemeAcquisition());
+        $this->assertEquals('En cours', $demande->getStatut());
+    }
+
+    /**
+     * Test que la demande avec SA assigné fonctionne
+     */
+    public function testDemandeSaAssigne(): void
+    {
+        $salle = $this->createSalle('M101');
+        $sa = $this->createSa('Inactif', 'fonctionnel');
+        $demande = $this->createDemande($salle, $sa, 'installation', 'En cours');
+        
+        $this->assertNotNull($demande->getSystemeAcquisition());
+        $this->assertEquals($sa->getId(), $demande->getSystemeAcquisition()->getId());
+    }
+
+    /**
+     * Test scénario file d'attente multiple
+     */
+    public function testScenarioFileAttente(): void
+    {
+        // 3 salles veulent un SA, aucun disponible
+        $s1 = $this->createSalle('N101');
+        $s2 = $this->createSalle('N102');
+        $s3 = $this->createSalle('N103');
+        $s4 = $this->createSalle('N104');
+        
+        $sa = $this->createSa('Actif', 'fonctionnel');
+        $sa->setSalle($s4);
+        $this->entityManager->flush();
+
+        // Créer 3 demandes en attente
+        $d1 = $this->createDemande($s1, null, 'installation', 'En cours');
+        sleep(1);
+        $d2 = $this->createDemande($s2, null, 'installation', 'En cours');
+        sleep(1);
+        $d3 = $this->createDemande($s3, null, 'installation', 'En cours');
+
+        // Désinstaller le SA
+        $dDes = $this->createDemande($s4, $sa, 'désinstallation', 'En cours');
+        $this->client->request('POST', '/consultation-demandes/archiver/' . $dDes->getId());
+
+        // Vérifier que seule la première demande reçoit le SA
+        $em = $this->client->getContainer()->get('doctrine')->getManager();
+        $d1r = $em->getRepository(Demande::class)->find($d1->getId());
+        $d2r = $em->getRepository(Demande::class)->find($d2->getId());
+        $d3r = $em->getRepository(Demande::class)->find($d3->getId());
+        
+        $this->assertNotNull($d1r->getSystemeAcquisition());
+        $this->assertNull($d2r->getSystemeAcquisition());
+        $this->assertNull($d3r->getSystemeAcquisition());
+    }
 }

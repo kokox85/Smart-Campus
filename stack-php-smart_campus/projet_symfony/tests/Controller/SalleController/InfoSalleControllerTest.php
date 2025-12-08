@@ -658,4 +658,33 @@ class InfoSalleControllerTest extends WebTestCase
         $this->assertEquals('En cours', $demande->getStatut());
         $this->assertNull($demande->getSystemeAcquisition(), 'Le SA devrait être null car en attente');
     }
+
+    /**
+     * Test qu'on NE PEUT PAS créer une demande d'installation sans SA disponible et sans désinstallation en cours
+     */
+    public function testInstallationSansStockSansDesinstallationEnCours(): void
+    {
+        // Créer une salle sans SA disponible et sans désinstallation en cours
+        $salle = $this->createSalle('B201');
+
+        // Tenter de créer une demande d'installation
+        $this->client->request('POST', '/info-salle/B201', [
+            'action' => 'installer'
+        ]);
+
+        // Vérifier la redirection
+        $this->assertResponseRedirects('/info-salle/B201');
+        $crawler = $this->client->followRedirect();
+
+        // Vérifier le message d'erreur (utilise 'error' au lieu de 'danger')
+        $this->assertSelectorExists('.alert.alert-error');
+        $this->assertSelectorTextContains('.alert.alert-error', 'Aucun système d\'acquisition disponible');
+
+        // Vérifier qu'aucune demande n'a été créée
+        $em = $this->client->getContainer()->get('doctrine')->getManager();
+        $salleRefresh = $em->getRepository(Salle::class)->findOneBy(['nomSalle' => 'B201']);
+        $demandes = $em->getRepository(Demande::class)->findBy(['salle' => $salleRefresh]);
+        
+        $this->assertCount(0, $demandes, 'Aucune demande ne devrait être créée sans SA disponible');
+    }
 }

@@ -920,4 +920,38 @@ class InfoSalleControllerTest extends WebTestCase
         $saRefresh = $em->getRepository(\App\Entity\SystemeAcquisition::class)->find($sa->getId());
         $this->assertEquals('En test', $saRefresh->getStatut(), 'Le SA devrait être En test');
     }
+
+    /**
+     * Test que l'attribution automatique respecte l'ordre chronologique des demandes
+     */
+    public function testAttributionOrdreChronologique(): void
+    {
+        // Créer trois salles et un SA
+        $salle1 = $this->createSalle('I101');
+        $salle2 = $this->createSalle('I102');
+        $salle3 = $this->createSalle('I103');
+        $sa = $this->createSa('Actif', 'fonctionnel');
+        $sa->setSalle($salle3);
+        $this->entityManager->flush();
+
+        // Créer trois demandes d'installation en attente dans un ordre précis
+        $demande1 = $this->createDemande($salle1, null, 'installation', 'En cours');
+        sleep(1); // Assurer un ordre chronologique différent
+        $demande2 = $this->createDemande($salle2, null, 'installation', 'En cours');
+
+        // Créer une demande de désinstallation
+        $demandeDesinstallation = $this->createDemande($salle3, $sa, 'désinstallation', 'En cours');
+
+        // Valider la désinstallation
+        $this->client->request('POST', '/consultation-demandes/archiver/' . $demandeDesinstallation->getId());
+
+        // Vérifier que c'est la PREMIÈRE demande (demande1) qui reçoit le SA
+        $em = $this->client->getContainer()->get('doctrine')->getManager();
+        $demande1Refresh = $em->getRepository(Demande::class)->find($demande1->getId());
+        $demande2Refresh = $em->getRepository(Demande::class)->find($demande2->getId());
+        
+        $this->assertNotNull($demande1Refresh->getSystemeAcquisition(), 'La première demande doit recevoir le SA');
+        $this->assertNull($demande2Refresh->getSystemeAcquisition(), 'La deuxième demande reste en attente');
+        $this->assertEquals($sa->getId(), $demande1Refresh->getSystemeAcquisition()->getId());
+    }
 }

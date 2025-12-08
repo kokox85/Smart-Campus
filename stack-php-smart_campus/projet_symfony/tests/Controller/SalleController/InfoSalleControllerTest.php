@@ -885,4 +885,39 @@ class InfoSalleControllerTest extends WebTestCase
         
         $this->assertCount(0, $demandes, 'La demande doit être supprimée');
     }
+
+    /**
+     * Test l'attribution automatique d'un SA quand une désinstallation est validée
+     */
+    public function testAttributionAutomatiqueSa(): void
+    {
+        // Créer deux salles et un SA
+        $salle1 = $this->createSalle('H101');
+        $salle2 = $this->createSalle('H102');
+        $sa = $this->createSa('Actif', 'fonctionnel');
+        $sa->setSalle($salle2);
+        $this->entityManager->flush();
+
+        // Créer une demande de désinstallation en cours pour salle2
+        $demandeDesinstallation = $this->createDemande($salle2, $sa, 'désinstallation', 'En cours');
+
+        // Créer une demande d'installation en attente pour salle1 (sans SA)
+        $demandeInstallation = $this->createDemande($salle1, null, 'installation', 'En cours');
+
+        // Valider la désinstallation via ConsultationDemandesController
+        // Simuler la validation : le SA devrait être automatiquement attribué à la demande en attente
+        $this->client->request('POST', '/consultation-demandes/archiver/' . $demandeDesinstallation->getId());
+
+        // Vérifier que la demande d'installation a reçu le SA
+        $em = $this->client->getContainer()->get('doctrine')->getManager();
+        $demandeInstallationRefresh = $em->getRepository(Demande::class)->find($demandeInstallation->getId());
+        
+        $this->assertNotNull($demandeInstallationRefresh->getSystemeAcquisition(), 'Le SA devrait être attribué automatiquement');
+        $this->assertEquals($sa->getId(), $demandeInstallationRefresh->getSystemeAcquisition()->getId());
+        $this->assertEquals('En cours', $demandeInstallationRefresh->getStatut(), 'Le statut de la demande reste En cours');
+        
+        // Vérifier que le SA est en statut "En test"
+        $saRefresh = $em->getRepository(\App\Entity\SystemeAcquisition::class)->find($sa->getId());
+        $this->assertEquals('En test', $saRefresh->getStatut(), 'Le SA devrait être En test');
+    }
 }

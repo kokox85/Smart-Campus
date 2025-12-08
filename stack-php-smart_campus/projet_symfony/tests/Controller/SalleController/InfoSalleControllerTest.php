@@ -760,4 +760,42 @@ class InfoSalleControllerTest extends WebTestCase
         
         $this->assertCount(1, $demandes, 'Une seule demande d\'installation doit exister');
     }
+
+    /**
+     * Test qu'on NE PEUT PAS créer deux demandes de désinstallation simultanées pour la même salle
+     */
+    public function testDeuxDemandesDesinstallation(): void
+    {
+        // Créer une salle avec un SA actif
+        $salle = $this->createSalle('E501');
+        $sa = $this->createSa('Actif', 'fonctionnel');
+        $sa->setSalle($salle);
+        $this->entityManager->flush();
+
+        // Créer une première demande de désinstallation
+        $demande1 = $this->createDemande($salle, $sa, 'désinstallation', 'En cours');
+
+        // Clear pour forcer le rechargement
+        $this->entityManager->clear();
+
+        // Tenter de créer une deuxième demande de désinstallation
+        $this->client->request('POST', '/info-salle/E501', [
+            'action' => 'desinstaller'
+        ]);
+
+        // Vérifier la redirection
+        $this->assertResponseRedirects('/info-salle/E501');
+        $this->client->followRedirect();
+
+        // Vérifier le message d'erreur
+        $this->assertSelectorExists('.alert.alert-error');
+        $this->assertSelectorTextContains('.alert.alert-error', 'Une demande de désinstallation est déjà en cours');
+
+        // Vérifier qu'il n'y a toujours qu'une seule demande
+        $em = $this->client->getContainer()->get('doctrine')->getManager();
+        $salleRefresh = $em->getRepository(Salle::class)->findOneBy(['nomSalle' => 'E501']);
+        $demandes = $em->getRepository(Demande::class)->findBy(['salle' => $salleRefresh]);
+        
+        $this->assertCount(1, $demandes, 'Une seule demande de désinstallation doit exister');
+    }
 }

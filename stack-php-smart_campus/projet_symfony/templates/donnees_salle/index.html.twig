@@ -1,0 +1,359 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Données Salle{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+
+        /* ------- CONTENEUR & TITRES ------- */
+        .page-container {
+            width: 90%;
+            margin: auto;
+            padding-top: 20px;
+            font-family: "Inter", sans-serif;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #2d2d2d;
+        }
+
+        /* ------- SELECTEURS & BOUTONS ------- */
+        select {
+            width: 350px;
+            padding: 12px 15px;
+            margin: 10px 0 20px 0;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+            background: #fff;
+            transition: 0.25s;
+        }
+
+        select:focus {
+            border-color: #4ca6ff;
+            box-shadow: 0 0 0 3px rgba(76,166,255,0.2);
+            outline: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #4ca6ff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: 5px;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #1d8dff;
+        }
+
+        /* ------- CARTE D’INFORMATION SALLE ------- */
+        .info-card {
+            background: #fff;
+            border-radius: 15px;
+            padding: 20px 25px;
+            margin-top: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+        }
+
+        .info-card h2 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        /* ------- GRILLE DES INDICATEURS ------- */
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .info-item {
+            background: #fff;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+            /* Vert par défaut pour optimal */
+            border-left: 5px solid #35c759;
+        }
+
+        /* Styles conditionnels pour les items en danger (Rouge) et Alerte (Jaune) */
+        .info-item.danger-bas, .info-item.danger-haut {
+            border-left: 5px solid #ff4c4c; /* Rouge */
+        }
+        .info-item.warning {
+            border-left: 5px solid #ffb300; /* Jaune/Orange */
+        }
+
+        /* STYLES CORRIGÉS POUR L'AFFICHAGE NOM + STATUT */
+        .info-item .label-name {
+            font-size: 15px;
+            color: #6c6c6c;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .status-label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 8px; /* Espace avant la valeur principale (Value) */
+            line-height: 1.2;
+        }
+
+        .info-item .value {
+            font-size: 30px;
+            font-weight: 600;
+            margin-top: 5px;
+            color: #333;
+        }
+
+        /* ------- BARRES DE PROGRESSION ------- */
+
+        .progress-container {
+            margin-top: 15px;
+            background: #e6e6e6;
+            border-radius: 8px;
+            height: 14px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #35c759; /* Vert par défaut */
+            transition: width 0.3s;
+        }
+
+        .progress-bar-danger {
+            background: #ff4c4c !important; /* Rouge */
+        }
+        .progress-bar-warning {
+            background: #ffb300 !important; /* Jaune */
+        }
+
+        /* Ancienne classe .label si elle est utilisée ailleurs */
+        .info-item .label {
+            font-size: 15px;
+            color: #6c6c6c;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="page-container">
+        <h1>Données de la salle</h1>
+
+        <form method="POST">
+            <select id="id_batiment" name="batiment">
+                <option value="">-- Choisir un bâtiment --</option>
+                {% for batiment in batiments %}
+                    <option value="{{ batiment.id }}"
+                            {# Maintien du bâtiment sélectionné après soumission #}
+                            {% if batiment.id == idBatimentChoisi %}selected{% endif %}
+                    >
+                        {{ batiment.nomBatiment }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select id="id_salle" name="salle" required
+                    {# Désactivé seulement si aucune salle n'est déjà choisie #}
+                    {% if not salleChoisie %}disabled{% endif %}
+            >
+                <option value="">-- Choisir une salle --</option>
+                {# L'option sélectionnée est maintenue ici #}
+                {% if salleChoisie %}
+                    <option value="{{ salleChoisie.id }}" selected>
+                        {{ salleChoisie.nomSalle }}
+                    </option>
+                {% endif %}
+            </select>
+
+            <button type="submit">Afficher les données</button>
+        </form>
+
+        <hr>
+
+        {# Affichage informations salle #}
+        {% if salleChoisie is defined and salleChoisie %}
+            <div class="info-card">
+                <h2>{{ salleChoisie.nomSalle }}</h2>
+
+                <p>
+                    <span style="font-weight: 600;"> Statut capteur :</span>
+                    {{ capteur is defined and capteur ? capteur : '—' }}
+                </p>
+                <p>
+                    <span style="font-weight: 600;"> Créé le :</span>
+                    {% if dateCreationCapteur is defined and dateCreationCapteur %}
+                        {{ dateCreationCapteur|date('d/m/Y') }}
+                    {% endif %}
+                </p>
+
+                <p>
+                    <span style="font-weight: 600;">Dernière mise à jour :</span>
+                    {{ derniereDate is defined and derniereDate ? (derniereDate|date('d/m/Y H:i:s')) : '—' }}
+                </p>
+            </div>
+        {% endif %}
+
+        {# Cartes pour les indicateurs environnementaux filtrés (Température, CO2, Humidité) #}
+        {% if donnees is not empty %}
+            <div class="info-grid">
+                {% for item in donnees %}
+                    {% set d = item.donnee %}
+
+                    {% if d.nom in ['Température', 'CO2', 'Humidité'] %}
+
+                        {# Applique la classe de danger/alerte à la carte #}
+                        {% set itemClass = item.statutClasse ?: 'optimal' %}
+                        <div class="info-item {{ itemClass }}">
+
+                            {# Calcul de la couleur pour le statut #}
+                            {% set couleurStatut = '' %}
+                            {% if item.statutClasse starts with 'danger' %}
+                                {% set couleurStatut = '#ff4c4c' %}
+                            {% elseif item.statutClasse == 'warning' %}
+                                {% set couleurStatut = '#ffb300' %}
+                            {% else %}
+                                {% set couleurStatut = '#35c759' %}
+                            {% endif %}
+
+                            {# NOM DE LA DONNÉE #}
+                            <div class="label-name">{{ d.nom }}</div>
+
+                            {# STATUT (Optimal, Élevé, etc.) #}
+                            <div class="status-label" style="color: {{ couleurStatut }};">
+                                {{ item.statutLabel }}
+                            </div>
+
+                            <div class="value">
+                                {{ d.valeur }}
+                                {% if d.nom == 'Température' %}°C{% elseif d.nom == 'CO2' %} ppm{% elseif d.nom == 'Humidité' %} %{% endif %}
+                            </div>
+
+                            {% if d.description %}
+                                <div class="label" style="margin-top:8px; font-size:0.9em;">
+                                    {{ d.description }}
+                                </div>
+                            {% endif %}
+
+                            {# Affichage de la barre de progression #}
+                            <div class="progress-container" aria-hidden="true">
+
+                                {% set barClass = '' %}
+                                {% if item.statutClasse starts with 'danger' %}
+                                    {% set barClass = 'progress-bar-danger' %}
+                                {% elseif item.statutClasse == 'warning' %}
+                                    {% set barClass = 'progress-bar-warning' %}
+                                {% endif %}
+
+                                <div class="progress-bar {{ barClass }}" style="width:{{ item.pourcentage }}%;"></div>
+                            </div>
+
+                            {# Libellés sous la barre de progression #}
+                            <div style="display:flex; justify-content:space-between; font-size:12px; color:#6c6c6c; margin-top:5px;">
+
+                                {% set couleurIdeal = couleurStatut %}
+
+                                {% if d.nom == 'Température' %}
+                                    <span>15°C</span>
+                                    <span style="color: {{ couleurIdeal }};">{{ item.labelIdeal }}</span>
+                                    <span>30°C</span>
+                                {% elseif d.nom == 'CO2' %}
+                                    <span>400 ppm</span>
+                                    <span style="color: {{ couleurIdeal }};">Idéal: 440-1000 ppm</span>
+                                    <span>2000 ppm</span>
+                                {% elseif d.nom == 'Humidité' %}
+                                    {# Bornes de la barre: 20% à 75% (Hiver) ou 20% à 80% (Été) #}
+                                    <span>20%</span>
+                                    <span style="color: {{ couleurIdeal }};">{{ item.labelIdeal }}</span>
+                                    {# Correction syntaxe Twig #}
+                                    <span>{% if '(Été)' in item.labelIdeal %}80%{% else %}75%{% endif %}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% elseif idSalleChoisie %}
+            <p>Aucune donnée trouvée pour cette salle.</p>
+        {% endif %}
+    </div>
+
+    {# SCRIPT JAVASCRIPT POUR LE FILTRAGE DYNAMIQUE DES SALLES #}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const batimentSelect = document.getElementById('id_batiment');
+            const salleSelect = document.getElementById('id_salle');
+            // Récupérer l'ID de la salle précédemment choisie
+            const idSalleChoisie = "{{ idSalleChoisie }}";
+
+            const chargerSalles = async (batimentId) => {
+                salleSelect.innerHTML = '<option value="">-- Chargement... --</option>';
+                salleSelect.disabled = true;
+
+                if (!batimentId) {
+                    salleSelect.innerHTML = '<option value="">-- Choisir une salle --</option>';
+                    return;
+                }
+
+                try {
+                    const url = `{{ path('app_salles_par_batiment', {'idBatiment': 'PLACEHOLDER'}) }}`.replace('PLACEHOLDER', batimentId);
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        throw new Error(`Erreur HTTP: ${response.status} lors du chargement des salles.`);
+                    }
+                    const salles = await response.json();
+
+                    salleSelect.innerHTML = '<option value="">-- Choisir une salle --</option>';
+
+                    if (salles.length === 0) {
+                        salleSelect.innerHTML = '<option value="">-- Aucune salle trouvée dans ce bâtiment --</option>';
+                    } else {
+                        salles.forEach(salle => {
+                            const option = document.createElement('option');
+                            option.value = salle.id;
+                            option.textContent = salle.nom;
+
+                            // Si une salle était déjà sélectionnée (avant le rechargement), la marquer comme telle
+                            if (salle.id == idSalleChoisie) {
+                                option.selected = true;
+                            }
+
+                            salleSelect.appendChild(option);
+                        });
+                        salleSelect.disabled = false;
+                    }
+                } catch (error) {
+                    console.error("Erreur lors du chargement des salles (via fetch):", error);
+                    salleSelect.innerHTML = '<option value="">-- Erreur de chargement --</option>';
+                }
+            };
+
+            batimentSelect.addEventListener('change', (e) => {
+                const batimentId = e.target.value;
+                chargerSalles(batimentId);
+            });
+
+            // Charge les salles si un bâtiment est déjà sélectionné (après soumission)
+            const initialBatimentId = batimentSelect.value;
+            if (initialBatimentId) {
+                chargerSalles(initialBatimentId);
+            }
+        });
+    </script>
+{% endblock %}

@@ -177,7 +177,7 @@ class AppFixtures extends Fixture
         // Créer des données de capteurs
         $donnee1 = new Donnees();
         $donnee1->setNom("Température");
-        $donnee1->setValeur("22.5");
+        $donnee1->setValeur("20");
         $donnee1->setDateCapture(new \DateTime('2024-12-03 10:00:00'));
         $donnee1->setDescription("Température ambiante de la salle A101");
         $donnee1->setSalle($salle1);
@@ -195,7 +195,7 @@ class AppFixtures extends Fixture
 
         $donnee3 = new Donnees();
         $donnee3->setNom("CO2");
-        $donnee3->setValeur("650");
+        $donnee3->setValeur("500");
         $donnee3->setDateCapture(new \DateTime('2024-12-03 10:00:00'));
         $donnee3->setDescription("Niveau de CO2 en ppm");
         $donnee3->setSalle($salle1);
@@ -204,7 +204,7 @@ class AppFixtures extends Fixture
 
         $donnee4 = new Donnees();
         $donnee4->setNom("Température");
-        $donnee4->setValeur("21.8");
+        $donnee4->setValeur("21.5");
         $donnee4->setDateCapture(new \DateTime('2024-12-03 10:05:00'));
         $donnee4->setDescription("Température ambiante de la salle A102");
         $donnee4->setSalle($salle2);
@@ -229,6 +229,24 @@ class AppFixtures extends Fixture
         $donnee6->setSystemeAcquisition($sa4);
         $manager->persist($donnee6);
 
+        $donnee11 = new Donnees();
+        $donnee11->setNom("Humidité");
+        $donnee11->setValeur("72");
+        $donnee11->setDateCapture(new \DateTime('2024-12-03 10:00:00'));
+        $donnee11->setDescription("Taux d'humidité de la salle A101");
+        $donnee11->setSalle($salle5);
+        $donnee11->setSystemeAcquisition($sa4);
+        $manager->persist($donnee11);
+
+        $donnee10 = new Donnees();
+        $donnee10->setNom("CO2");
+        $donnee10->setValeur("1231");
+        $donnee10->setDateCapture(new \DateTime('2024-12-03 10:00:00'));
+        $donnee10->setDescription("Niveau de CO2 en ppm");
+        $donnee10->setSalle($salle5);
+        $donnee10->setSystemeAcquisition($sa4);
+        $manager->persist($donnee10);
+
         $donnee7 = new Donnees();
         $donnee7->setNom("Occupation");
         $donnee7->setValeur("15");
@@ -240,12 +258,30 @@ class AppFixtures extends Fixture
 
         $donnee8 = new Donnees();
         $donnee8->setNom("Température");
-        $donnee8->setValeur("20.5");
+        $donnee8->setValeur("10");
         $donnee8->setDateCapture(new \DateTime('2024-12-03 10:15:00'));
         $donnee8->setDescription("Température ambiante de la salle B102");
         $donnee8->setSalle($salle6);
         $donnee8->setSystemeAcquisition($sa5);
         $manager->persist($donnee8);
+
+        $donnee12 = new Donnees();
+        $donnee12->setNom("Humidité");
+        $donnee12->setValeur("80");
+        $donnee12->setDateCapture(new \DateTime('2024-12-03 10:00:00'));
+        $donnee12->setDescription("Taux d'humidité de la salle A101");
+        $donnee12->setSalle($salle6);
+        $donnee12->setSystemeAcquisition($sa5);
+        $manager->persist($donnee12);
+
+        $donnee9 = new Donnees();
+        $donnee9->setNom("CO2");
+        $donnee9->setValeur("1700");
+        $donnee9->setDateCapture(new \DateTime('2024-12-03 10:00:00'));
+        $donnee9->setDescription("Niveau de CO2 en ppm");
+        $donnee9->setSalle($salle6);
+        $donnee9->setSystemeAcquisition($sa5);
+        $manager->persist($donnee9);
 
         $manager->flush();
     }

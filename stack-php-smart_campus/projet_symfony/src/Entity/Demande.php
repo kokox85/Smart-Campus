@@ -28,7 +28,7 @@ class Demande
     private ?Salle $salle = null;
 
     #[ORM\ManyToOne(targetEntity: SystemeAcquisition::class, inversedBy: 'demandes')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     private ?SystemeAcquisition $systemeAcquisition = null;
 
     public function getId(): ?int

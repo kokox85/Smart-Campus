@@ -31,12 +31,22 @@ final class InfoSalleController extends AbstractController
             throw $this->createNotFoundException('La salle "' . $nomSalle . '" n\'existe pas !');
         }
 
-        // Vérifier s'il y a une demande en cours pour cette salle
-        $demandeEnCours = null;
+        // Récupérer toutes les demandes en cours pour cette salle
+        $demandeInstallationEnCours = null;
+        $demandeDesinstallationEnCours = null;
+        $demandeEnCours = null; // Pour la compatibilité avec l'annulation
+        
         foreach ($salle->getDemandes() as $demande) {
             if ($demande->getStatut() === 'En cours') {
-                $demandeEnCours = $demande;
-                break;
+                if ($demande->getTypeDemande() === 'installation') {
+                    $demandeInstallationEnCours = $demande;
+                } elseif ($demande->getTypeDemande() === 'désinstallation') {
+                    $demandeDesinstallationEnCours = $demande;
+                }
+                // Pour l'annulation, on garde la première demande trouvée
+                if (!$demandeEnCours) {
+                    $demandeEnCours = $demande;
+                }
             }
         }
 
@@ -99,14 +109,13 @@ final class InfoSalleController extends AbstractController
                 return $this->redirectToRoute('app_info_salle', ['nomSalle' => $nomSalle]);
             }
 
-            // Si une demande est déjà en cours, on ne peut pas en créer une nouvelle
-            if ($demandeEnCours) {
-                $this->addFlash('error', 'Une demande est déjà en cours pour cette salle.');
-                return $this->redirectToRoute('app_info_salle', ['nomSalle' => $nomSalle]);
-            }
-
             // Créer une demande d'installation
             if ($action === 'installer') {
+                // Vérifier s'il y a déjà une demande d'installation en cours
+                if ($demandeInstallationEnCours) {
+                    $this->addFlash('error', 'Une demande d\'installation est déjà en cours pour cette salle.');
+                    return $this->redirectToRoute('app_info_salle', ['nomSalle' => $nomSalle]);
+                }
                 // Vérifier qu'aucun SA actif n'est déjà installé
                 $hasActiveSA = false;
                 foreach ($salle->getSystemesAcquisition() as $sa) {
@@ -121,11 +130,40 @@ final class InfoSalleController extends AbstractController
                     return $this->redirectToRoute('app_info_salle', ['nomSalle' => $nomSalle]);
                 }
 
-                // Chercher un SA inactif disponible
-                $saInactif = $systemeAcquisitionRepository->findOneBy(['statut' => 'Inactif']);
+                // Chercher un SA inactif disponible ET en état fonctionnel
+                $saInactif = $systemeAcquisitionRepository->findOneBy([
+                    'statut' => 'Inactif',
+                    'statut_maintenance' => 'fonctionnel'
+                ]);
                 
                 if (!$saInactif) {
-                    $this->addFlash('error', 'Aucun système d\'acquisition inactif disponible.');
+                    // Vérifier s'il y a des demandes de désinstallation en cours (SA bientôt disponibles)
+                    $demandeRepository = $manager->getRepository(Demande::class);
+                    $demandesDesinstallation = $demandeRepository->createQueryBuilder('d')
+                        ->where('d.typeDemande = :type')
+                        ->andWhere('d.statut = :statut')
+                        ->setParameter('type', 'désinstallation')
+                        ->setParameter('statut', 'En cours')
+                        ->getQuery()
+                        ->getResult();
+                    
+                    if (empty($demandesDesinstallation)) {
+                        $this->addFlash('error', 'Aucun système d\'acquisition disponible et aucune désinstallation en cours.');
+                        return $this->redirectToRoute('app_info_salle', ['nomSalle' => $nomSalle]);
+                    }
+                    
+                    // Créer une demande en attente (sans SA assigné pour le moment)
+                    $demande = new Demande();
+                    $demande->setTypeDemande('installation');
+                    $demande->setDateDemande(new \DateTime());
+                    $demande->setStatut('En cours');
+                    $demande->setSalle($salle);
+                    // Le SA sera assigné plus tard quand une désinstallation sera validée
+                    
+                    $manager->persist($demande);
+                    $manager->flush();
+                    
+                    $this->addFlash('success', 'Demande d\'installation créée avec succès (en attente d\'un SA disponible).');
                     return $this->redirectToRoute('app_info_salle', ['nomSalle' => $nomSalle]);
                 }
 
@@ -150,6 +188,12 @@ final class InfoSalleController extends AbstractController
 
             // Créer une demande de désinstallation
             if ($action === 'desinstaller') {
+                // Vérifier s'il y a déjà une demande de désinstallation en cours
+                if ($demandeDesinstallationEnCours) {
+                    $this->addFlash('error', 'Une demande de désinstallation est déjà en cours pour cette salle.');
+                    return $this->redirectToRoute('app_info_salle', ['nomSalle' => $nomSalle]);
+                }
+                
                 // Chercher un SA actif dans cette salle
                 $saInstalle = null;
                 foreach ($salle->getSystemesAcquisition() as $sa) {
@@ -188,15 +232,32 @@ final class InfoSalleController extends AbstractController
             }
         }
 
-        // Compter le nombre de SA disponibles (statut "Inactif")
-        $nbSaDisponibles = $systemeAcquisitionRepository->count(['statut' => 'Inactif']);
+        // Compter le nombre de SA disponibles (statut "Inactif" ET en état fonctionnel)
+        $nbSaDisponibles = $systemeAcquisitionRepository->count([
+            'statut' => 'Inactif',
+            'statut_maintenance' => 'fonctionnel'
+        ]);
+        
+        // Compter le nombre de SA qui seront bientôt disponibles (demandes de désinstallation en cours)
+        $demandeRepository = $manager->getRepository(Demande::class);
+        $nbSaBientotDisponibles = $demandeRepository->createQueryBuilder('d')
+            ->select('COUNT(d.id)')
+            ->where('d.typeDemande = :type')
+            ->andWhere('d.statut = :statut')
+            ->setParameter('type', 'désinstallation')
+            ->setParameter('statut', 'En cours')
+            ->getQuery()
+            ->getSingleScalarResult();
 
         return $this->render('info_salle/index.html.twig', [
             'controller_name' => 'InfoSalleController',
             'salle' => $salle,
             'demandeEnCours' => $demandeEnCours,
+            'demandeInstallationEnCours' => $demandeInstallationEnCours,
+            'demandeDesinstallationEnCours' => $demandeDesinstallationEnCours,
             'saInstalle' => $saInstalle,
             'nbSaDisponibles' => $nbSaDisponibles,
+            'nbSaBientotDisponibles' => $nbSaBientotDisponibles,
         ]);
     }
 }

@@ -84,14 +84,37 @@ final class ConsultationDemandesController extends AbstractController
                 // Mettre le SA comme Inactif
                 $sa->setStatut('Inactif');
                 
-                // Pour détacher le SA de la salle, on peut soit:
-                // 1. Supprimer le SA de la collection (recommandé)
+                // Pour détacher le SA de la salle
                 $salle->removeSystemeAcquisition($sa);
-                // 2. Ou mettre setSalle(null) sur le SA
                 $sa->setSalle(null);
                 
                 $em->persist($sa);
                 $em->persist($salle);
+                
+                // Chercher une demande d'installation en attente (sans SA assigné)
+                $demandeEnAttente = $em->getRepository(Demande::class)
+                    ->createQueryBuilder('d')
+                    ->where('d.typeDemande = :type')
+                    ->andWhere('d.statut = :statut')
+                    ->andWhere('d.systemeAcquisition IS NULL')
+                    ->setParameter('type', 'installation')
+                    ->setParameter('statut', 'En cours')
+                    ->orderBy('d.dateDemande', 'ASC')
+                    ->setMaxResults(1)
+                    ->getQuery()
+                    ->getOneOrNullResult();
+                
+                if ($demandeEnAttente) {
+                    // Assigner le SA libéré à la demande en attente
+                    $demandeEnAttente->setSystemeAcquisition($sa);
+                    $sa->setStatut('En test');
+                    $sa->setSalle($demandeEnAttente->getSalle());
+                    
+                    $em->persist($demandeEnAttente);
+                    $em->persist($sa);
+                    
+                    $this->addFlash('info', 'Le SA libéré a été automatiquement assigné à une demande d\'installation en attente.');
+                }
             }
             
             $em->persist($demande);

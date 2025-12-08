@@ -123,6 +123,13 @@ class InfoSalleControllerTest extends WebTestCase
         $demande->setSalle($salle);
         if ($sa !== null) {
             $demande->setSystemeAcquisition($sa);
+            
+            // Simuler le comportement du contrôleur
+            if ($type === 'installation') {
+                $sa->setSalle($salle);
+                $sa->setStatut('En test');
+                $this->entityManager->persist($sa);
+            }
         }
 
         $this->entityManager->persist($demande);
@@ -716,5 +723,41 @@ class InfoSalleControllerTest extends WebTestCase
         $demandes = $em->getRepository(Demande::class)->findBy(['salle' => $salleRefresh]);
         
         $this->assertCount(0, $demandes, 'Aucune demande ne devrait être créée avec un SA non fonctionnel');
+    }
+
+    /**
+     * Test qu'on NE PEUT PAS créer deux demandes d'installation simultanées pour la même salle
+     */
+    public function testDeuxDemandesInstallation(): void
+    {
+        // Créer une salle avec un seul SA disponible
+        $salle = $this->createSalle('D401');
+        $sa1 = $this->createSa('Inactif', 'fonctionnel');
+
+        // Créer une première demande d'installation
+        $demande1 = $this->createDemande($salle, $sa1, 'installation', 'En cours');
+
+        // Clear pour forcer le rechargement depuis la BD
+        $this->entityManager->clear();
+
+        // Tenter de créer une deuxième demande d'installation
+        $this->client->request('POST', '/info-salle/D401', [
+            'action' => 'installer'
+        ]);
+
+        // Vérifier la redirection
+        $this->assertResponseRedirects('/info-salle/D401');
+        $this->client->followRedirect();
+
+        // Vérifier le message d'erreur
+        $this->assertSelectorExists('.alert.alert-error');
+        $this->assertSelectorTextContains('.alert.alert-error', 'Une demande d\'installation est déjà en cours');
+
+        // Vérifier qu'il n'y a toujours qu'une seule demande
+        $em = $this->client->getContainer()->get('doctrine')->getManager();
+        $salleRefresh = $em->getRepository(Salle::class)->findOneBy(['nomSalle' => 'D401']);
+        $demandes = $em->getRepository(Demande::class)->findBy(['salle' => $salleRefresh]);
+        
+        $this->assertCount(1, $demandes, 'Une seule demande d\'installation doit exister');
     }
 }

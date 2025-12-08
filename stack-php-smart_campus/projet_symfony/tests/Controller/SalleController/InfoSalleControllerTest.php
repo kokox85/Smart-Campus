@@ -687,4 +687,34 @@ class InfoSalleControllerTest extends WebTestCase
         
         $this->assertCount(0, $demandes, 'Aucune demande ne devrait être créée sans SA disponible');
     }
+
+    /**
+     * Test qu'on NE PEUT PAS installer un SA avec statut_maintenance non fonctionnel
+     */
+    public function testInstallationSaNonFonctionnel(): void
+    {
+        // Créer une salle et un SA inactif mais NON fonctionnel
+        $salle = $this->createSalle('C301');
+        $sa = $this->createSa('Inactif', 'en panne');
+
+        // Tenter de créer une demande d'installation
+        $this->client->request('POST', '/info-salle/C301', [
+            'action' => 'installer'
+        ]);
+
+        // Vérifier la redirection
+        $this->assertResponseRedirects('/info-salle/C301');
+        $this->client->followRedirect();
+
+        // Vérifier le message d'erreur
+        $this->assertSelectorExists('.alert.alert-error');
+        $this->assertSelectorTextContains('.alert.alert-error', 'Aucun système d\'acquisition disponible');
+
+        // Vérifier qu'aucune demande n'a été créée
+        $em = $this->client->getContainer()->get('doctrine')->getManager();
+        $salleRefresh = $em->getRepository(Salle::class)->findOneBy(['nomSalle' => 'C301']);
+        $demandes = $em->getRepository(Demande::class)->findBy(['salle' => $salleRefresh]);
+        
+        $this->assertCount(0, $demandes, 'Aucune demande ne devrait être créée avec un SA non fonctionnel');
+    }
 }

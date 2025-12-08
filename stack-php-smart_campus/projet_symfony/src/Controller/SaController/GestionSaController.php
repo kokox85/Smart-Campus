@@ -144,8 +144,11 @@ final class GestionSaController extends AbstractController
         // Récupérer tous les SA pour affichage
         $sas = $em->getRepository(SystemeAcquisition::class)->findAll();
 
-        // Compter le nombre de SA disponibles en stock (statut Inactif)
-        $nbSaDisponibles = $em->getRepository(SystemeAcquisition::class)->count(['statut' => 'Inactif']);
+        // Compter le nombre de SA disponibles en stock (statut Inactif ET état fonctionnel)
+        $nbSaDisponibles = $em->getRepository(SystemeAcquisition::class)->count([
+            'statut' => 'Inactif',
+            'statut_maintenance' => 'fonctionnel'
+        ]);
         
         // Compter le nombre de SA utilisés (statut Actif)
         $nbSaUtilises = $em->getRepository(SystemeAcquisition::class)->count(['statut' => 'Actif']);

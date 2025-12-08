@@ -194,5 +194,6 @@ C'est ici que vous insérez les liens vers vos scripts JavaScript (JS).
 #}
 
 {% block javascripts %}{% endblock %}
+            {% block importmap %}{{ importmap('app') }}{% endblock %}
 </body>
 </html>

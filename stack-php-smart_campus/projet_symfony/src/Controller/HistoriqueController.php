@@ -1,0 +1,257 @@
+<?php
+
+namespace App\Controller;
+
+use App\Repository\DonneesRepository;
+use App\Repository\SalleRepository;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\UX\Chartjs\Builder\ChartBuilderInterface;
+use Symfony\UX\Chartjs\Model\Chart;
+
+final class HistoriqueController extends AbstractController
+{
+    #[Route('/historique', name: 'app_historique')]
+    public function index(
+        Request $request, 
+        ChartBuilderInterface $chartBuilder,
+        DonneesRepository $donneesRepository, 
+        SalleRepository $salleRepository
+    ): Response
+    {
+        // Récupérer toutes les salles pour le formulaire de sélection
+        $salles = $salleRepository->findAll();
+        
+        // Récupérer les paramètres de filtrage
+        $salleId = $request->query->get('salle');
+        $dateDebut = $request->query->get('date_debut');
+        $dateFin = $request->query->get('date_fin');
+        
+        $chartTemperature = null;
+        $chartCO2 = null;
+        $chartHumidite = null;
+        $salle = null;
+        
+        // Si des filtres sont appliqués
+        if ($salleId && $dateDebut && $dateFin) {
+            $salle = $salleRepository->find($salleId);
+            
+            // Vérifier que la salle existe
+            if (!$salle) {
+                return $this->render('historique/index.html.twig', [
+                    'salles' => $salles,
+                    'chartTemperature' => null,
+                    'chartCO2' => null,
+                    'chartHumidite' => null,
+                    'salleSelectionnee' => $salleId,
+                    'dateDebut' => $dateDebut,
+                    'dateFin' => $dateFin,
+                    'salle' => null,
+                ]);
+            }
+            
+            // Convertir les dates en objets DateTime
+            $dateDebutObj = \DateTime::createFromFormat('Y-m-d\TH:i', $dateDebut);
+            $dateFinObj = \DateTime::createFromFormat('Y-m-d\TH:i', $dateFin);
+            
+            // Récupérer les données filtrées
+            $donneesEntities = $donneesRepository->createQueryBuilder('d')
+                ->where('d.salle = :salle')
+                ->andWhere('d.dateCapture BETWEEN :debut AND :fin')
+                ->setParameter('salle', $salle)
+                ->setParameter('debut', $dateDebutObj)
+                ->setParameter('fin', $dateFinObj)
+                ->orderBy('d.dateCapture', 'ASC')
+                ->getQuery()
+                ->getResult();
+            
+            // Préparer les données pour le graphique
+            $labels = [];
+            $dataByNom = [];
+            
+            foreach ($donneesEntities as $donnee) {
+                $dateLabel = $donnee->getDateCapture()->format('d/m H:i');
+                $nom = $donnee->getNom();
+                $valeur = floatval($donnee->getValeur());
+                
+                if (!in_array($dateLabel, $labels)) {
+                    $labels[] = $dateLabel;
+                }
+                
+                if (!isset($dataByNom[$nom])) {
+                    $dataByNom[$nom] = [];
+                }
+                
+                $dataByNom[$nom][] = $valeur;
+            }
+            
+            // Debug: vérifier si on a des données
+            if (empty($donneesEntities)) {
+                // Pas de données trouvées, afficher un message
+                $this->addFlash('warning', 'Aucune donnée trouvée pour cette période.');
+            }
+            
+            // Créer un graphique pour la température
+            if (isset($dataByNom['temperature'])) {
+                $chartTemperature = $chartBuilder->createChart(Chart::TYPE_LINE);
+                $chartTemperature->setData([
+                    'labels' => $labels,
+                    'datasets' => [
+                        [
+                            'label' => 'Température (°C)',
+                            'backgroundColor' => 'rgb(255, 99, 132)',
+                            'borderColor' => 'rgb(255, 99, 132)',
+                            'data' => $dataByNom['temperature'],
+                            'tension' => 0.4,
+                            'fill' => false,
+                        ],
+                    ],
+                ]);
+                $chartTemperature->setOptions([
+                    'responsive' => true,
+                    'maintainAspectRatio' => false,
+                    'scales' => [
+                        'y' => [
+                            'beginAtZero' => false,
+                            'title' => [
+                                'display' => true,
+                                'text' => 'Température (°C)',
+                            ],
+                        ],
+                        'x' => [
+                            'title' => [
+                                'display' => true,
+                                'text' => 'Heure',
+                            ],
+                        ],
+                    ],
+                    'plugins' => [
+                        'title' => [
+                            'display' => true,
+                            'text' => '🌡️ Évolution de la température - Salle ' . $salle->getNomSalle(),
+                            'font' => [
+                                'size' => 16,
+                            ],
+                        ],
+                        'legend' => [
+                            'display' => false,
+                        ],
+                    ],
+                ]);
+            }
+            
+            // Créer un graphique pour le CO2
+            if (isset($dataByNom['co2'])) {
+                $chartCO2 = $chartBuilder->createChart(Chart::TYPE_LINE);
+                $chartCO2->setData([
+                    'labels' => $labels,
+                    'datasets' => [
+                        [
+                            'label' => 'CO2 (ppm)',
+                            'backgroundColor' => 'rgb(255, 206, 86)',
+                            'borderColor' => 'rgb(255, 206, 86)',
+                            'data' => $dataByNom['co2'],
+                            'tension' => 0.4,
+                            'fill' => false,
+                        ],
+                    ],
+                ]);
+                $chartCO2->setOptions([
+                    'responsive' => true,
+                    'maintainAspectRatio' => false,
+                    'scales' => [
+                        'y' => [
+                            'beginAtZero' => false,
+                            'title' => [
+                                'display' => true,
+                                'text' => 'Concentration (ppm)',
+                            ],
+                        ],
+                        'x' => [
+                            'title' => [
+                                'display' => true,
+                                'text' => 'Heure',
+                            ],
+                        ],
+                    ],
+                    'plugins' => [
+                        'title' => [
+                            'display' => true,
+                            'text' => '🌫️ Niveau de CO2 - Salle ' . $salle->getNomSalle(),
+                            'font' => [
+                                'size' => 16,
+                            ],
+                        ],
+                        'legend' => [
+                            'display' => false,
+                        ],
+                    ],
+                ]);
+            }
+            
+            // Créer un graphique pour l'humidité
+            if (isset($dataByNom['humidite'])) {
+                $chartHumidite = $chartBuilder->createChart(Chart::TYPE_LINE);
+                $chartHumidite->setData([
+                    'labels' => $labels,
+                    'datasets' => [
+                        [
+                            'label' => 'Humidité (%)',
+                            'backgroundColor' => 'rgb(54, 162, 235)',
+                            'borderColor' => 'rgb(54, 162, 235)',
+                            'data' => $dataByNom['humidite'],
+                            'tension' => 0.4,
+                            'fill' => false,
+                        ],
+                    ],
+                ]);
+                $chartHumidite->setOptions([
+                    'responsive' => true,
+                    'maintainAspectRatio' => false,
+                    'scales' => [
+                        'y' => [
+                            'beginAtZero' => false,
+                            'min' => 0,
+                            'max' => 100,
+                            'title' => [
+                                'display' => true,
+                                'text' => 'Humidité (%)',
+                            ],
+                        ],
+                        'x' => [
+                            'title' => [
+                                'display' => true,
+                                'text' => 'Heure',
+                            ],
+                        ],
+                    ],
+                    'plugins' => [
+                        'title' => [
+                            'display' => true,
+                            'text' => '💧 Taux d\'humidité - Salle ' . $salle->getNomSalle(),
+                            'font' => [
+                                'size' => 16,
+                            ],
+                        ],
+                        'legend' => [
+                            'display' => false,
+                        ],
+                    ],
+                ]);
+            }
+        }
+        
+        return $this->render('historique/index.html.twig', [
+            'salles' => $salles,
+            'chartTemperature' => $chartTemperature,
+            'chartCO2' => $chartCO2,
+            'chartHumidite' => $chartHumidite,
+            'salleSelectionnee' => $salleId,
+            'dateDebut' => $dateDebut,
+            'dateFin' => $dateFin,
+            'salle' => $salle,
+        ]);
+    }
+}

@@ -18,6 +18,9 @@ final class DonneesSalleController extends AbstractController
      */
     private function calculerPourcentageEtStatut(string $nom, float $valeur): array
     {
+        // Normaliser le nom en minuscules pour la comparaison (ex: 'temperature', 'co2').
+        $nomNormalise = strtolower($nom);
+
         $statutClasse = 'optimal';
         $statutLabel = 'Optimal';
         $labelIdeal = '';
@@ -26,18 +29,19 @@ final class DonneesSalleController extends AbstractController
 
         // --- 1. Définition des bornes et du statut (Couleur) ---
 
-        if ($nom === 'Température') {
+        if ($nomNormalise === 'temperature') {
+            // La logique saisonnière de la Température est conservée
+
             // Hiver (Novembre (11) à Mai (5))
             if ($mois >= 11 || $mois <= 5) {
                 $min = 10.0; $max = 30.0;
                 $vertMin = 17.0; $vertMax = 21.0;
 
-                // CORRECTION Température (Hiver): Rouge > 24.0
                 $jauneFroidMin = 14.0;
                 $jauneChaudMax = 24.0;
                 $labelIdeal = "Idéal: 17-21°C";
             }
-            // Été (Juin (6) à Septembre (9) et Automne/Hors saison par défaut)
+            // Été (Juin (6) à Octobre (10))
             else {
                 $min = 15.0; $max = 30.0;
                 $vertMin = 24.0; $vertMax = 28.0;
@@ -58,7 +62,7 @@ final class DonneesSalleController extends AbstractController
                 $statutLabel = 'Optimal';
             }
 
-        } elseif ($nom === 'CO2') {
+        } elseif ($nomNormalise === 'co2') {
             $min = 400.0; $max = 2000.0;
             $labelIdeal = "Idéal: 440-1000 ppm";
 
@@ -73,31 +77,26 @@ final class DonneesSalleController extends AbstractController
                 $statutLabel = 'Optimal';
             }
 
-        } elseif ($nom === 'Humidité') {
-            // --- Logique saisonnière pour l'Humidité ---
+        } elseif ($nomNormalise === 'humidite') {
+            // --- Logique SIMPLIFIÉE pour l'Humidité : Application des règles Hiver pour tous les mois ---
 
-            // Hiver (Novembre (11) à Mai (5))
-            if ($mois >= 11 || $mois <= 5) {
-                $min = 20.0; $max = 75.0;
-                $vertMin = 40.0; $vertMax = 60.0;
+            $min = 20.0;
+            // NOTE: La valeur maximale pour le pourcentage reste l'ancienne borne 80.0 ou 75.0,
+            // mais nous ajustons les bornes pour le statut (Jaune/Rouge).
+            $max = 80.0;
 
-                // CORRECTION Humidité (Hiver): Rouge > 75.0
-                $jauneMin = 35.0;
-                $jauneMax = 75.0;
-                $labelIdeal = "Idéal: 40-60% (Hiver)";
-            }
-            // Été (Juin (6) à Septembre (9) et Automne/Hors saison par défaut)
-            else {
-                $min = 20.0; $max = 80.0;
-                $vertMin = 50.0; $vertMax = 70.0;
+            $vertMin = 40.0;
+            $vertMax = 60.0;
 
-                $jauneMin = 45.0;
-                $jauneMax = 75.0;
-                $labelIdeal = "Idéal: 50-70% (Été)";
-            }
+            $jauneMin = 35.0;
+            // MODIFICATION MAJEURE: Réduction de la borne supérieure jaune de 75.0 à 65.0
+            $jauneMax = 65.0;
 
-            // Logique du statut pour l'Humidité (commun aux deux saisons)
-            if ($valeur < $jauneMin || $valeur > $jauneMax) {
+            $labelIdeal = "Idéal: 40-60%";
+
+            // Logique du statut pour l'Humidité
+            // La plage Critique (Rouge) commence maintenant si < 35% OU >= 65%
+            if ($valeur < $jauneMin || $valeur >= $jauneMax) {
                 $statutClasse = 'danger-haut';
                 $statutLabel = 'Critique';
             } elseif ($valeur < $vertMin || $valeur > $vertMax) {
@@ -128,7 +127,8 @@ final class DonneesSalleController extends AbstractController
             }
         }
 
-        if ($pourcentage < 1 && $valeur < $max) {
+        // Garder au moins 5% si la valeur est supérieure à min (pour la visibilité de la barre)
+        if ($pourcentage < 1 && $valeur > $min) {
             $pourcentage = 5;
         }
 
@@ -149,7 +149,6 @@ final class DonneesSalleController extends AbstractController
     ): Response
     {
         $batiments = $batimentRepository->findAll();
-        // Persistance du bâtiment sélectionné
         $idBatimentChoisi = $request->request->get('batiment');
         $idSalleChoisie = $request->request->get('salle');
 
@@ -163,10 +162,14 @@ final class DonneesSalleController extends AbstractController
             $salleChoisie = $salleRepository->find($idSalleChoisie);
 
             if ($salleChoisie) {
+                // 1. Récupération des 100 dernières données pour s'assurer d'avoir les 3 types récents
                 $donnees = $donneesRepository->findBy(
                     ['salle' => $salleChoisie],
-                    ['dateCapture' => 'DESC']
+                    ['dateCapture' => 'DESC'],
+                    100
                 );
+
+                $typesTraites = [];
 
                 if (!empty($donnees)) {
                     $derniereDate = $donnees[0]->getDateCapture();
@@ -178,16 +181,19 @@ final class DonneesSalleController extends AbstractController
                     }
                 }
 
-                // Filtrage des données indésirables (Occupation et Lumière)
+                // 2. Traitement des données, en ne gardant que la lecture la plus récente pour chaque type
                 foreach ($donnees as $donnee) {
-                    $nomDonnee = $donnee->getNom();
+                    $nomDonnee = strtolower($donnee->getNom());
 
-                    if ($nomDonnee === 'Occupation' || $nomDonnee === 'Lumière') {
+                    if (in_array($nomDonnee, ['occupation', 'lumière'])) {
+                        continue;
+                    }
+                    if (in_array($nomDonnee, $typesTraites)) {
                         continue;
                     }
 
                     $resultat = $this->calculerPourcentageEtStatut(
-                        $nomDonnee,
+                        $donnee->getNom(),
                         (float) $donnee->getValeur()
                     );
 
@@ -198,19 +204,20 @@ final class DonneesSalleController extends AbstractController
                         'statutLabel' => $resultat['statutLabel'],
                         'labelIdeal' => $resultat['labelIdeal'],
                     ];
+
+                    $typesTraites[] = $nomDonnee;
                 }
             }
         }
 
         return $this->render('donnees_salle/index.html.twig', [
-            'batiments'      => $batiments,
+            'batiments'      => $batimentRepository->findAll(),
             'donnees'        => $donneesAvecPourcentage,
             'idSalleChoisie' => $idSalleChoisie,
             'salleChoisie'   => $salleChoisie,
             'derniereDate'   => $derniereDate,
             'capteur'        => $capteur,
             'dateCreationCapteur' => $dateCreationCapteur,
-            // Transmission de l'ID du bâtiment sélectionné
             'idBatimentChoisi' => $idBatimentChoisi,
         ]);
     }
@@ -222,9 +229,11 @@ final class DonneesSalleController extends AbstractController
 
         $data = [];
         foreach ($salles as $salle) {
+            $nomSalle = $salle->getNomSalle() ?? 'Salle sans nom';
+
             $data[] = [
                 'id' => $salle->getId(),
-                'nom' => $salle->getNomSalle(),
+                'nom' => $nomSalle,
             ];
         }
 

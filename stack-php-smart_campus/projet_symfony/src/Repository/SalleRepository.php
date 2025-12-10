@@ -6,6 +6,14 @@ use App\Entity\Salle;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<Salle>
+ *
+ * @method Salle|null find($id, $lockMode = null, $lockVersion = null)
+ * @method Salle|null findOneBy(array $criteria, array $orderBy = null)
+ * @method Salle[]    findAll()
+ * @method Salle[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ */
 class SalleRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -14,28 +22,20 @@ class SalleRepository extends ServiceEntityRepository
     }
 
     /**
-     * Récupère les Salles en filtrant par l'ID du Bâtiment auquel appartient l'Étage.
-     * * @param int $batimentId L'ID du Batiment.
-     * @return \App\Entity\Salle[] Returns an array of Salle objects
+     * Récupère toutes les Salles pour un Batiment donné via l'Etage.
+     *
+     * @return Salle[]
      */
     public function findByBatiment(int $batimentId): array
     {
-        // 's' est l'alias pour l'entité Salle
         return $this->createQueryBuilder('s')
-
-            // 1. Jointure de Salle ('s') vers Etage ('e') via la propriété 'etage' de la Salle
+            // Joindre l'étage (relation manyToOne dans Salle)
             ->join('s.etage', 'e')
-
-            // 2. Filtre : la propriété 'batiment' de l'Etage ('e') doit correspondre à l'ID
-            // La propriété 'batiment' existe bien dans votre Entité Etage.
+            // Filtrer sur l'ID du bâtiment (relation manyToOne dans Etage)
             ->andWhere('e.batiment = :batimentId')
             ->setParameter('batimentId', $batimentId)
-
-            // 3. Tri par le nom de la salle
-            ->orderBy('s.nom_salle', 'ASC')
-
+            ->orderBy('s.nomSalle', 'ASC')
             ->getQuery()
-            ->getResult()
-            ;
+            ->getResult();
     }
 }

@@ -196,24 +196,6 @@ class AppFixtures extends Fixture
             }
         }
 
-        $donnee12 = new Donnees();
-        $donnee12->setNom("Humidité");
-        $donnee12->setValeur("80");
-        $donnee12->setDateCapture(new \DateTime('2024-12-03 10:00:00'));
-        $donnee12->setDescription("Taux d'humidité de la salle A101");
-        $donnee12->setSalle($salle6);
-        $donnee12->setSystemeAcquisition($sa5);
-        $manager->persist($donnee12);
-
-        $donnee9 = new Donnees();
-        $donnee9->setNom("CO2");
-        $donnee9->setValeur("1700");
-        $donnee9->setDateCapture(new \DateTime('2024-12-03 10:00:00'));
-        $donnee9->setDescription("Niveau de CO2 en ppm");
-        $donnee9->setSalle($salle6);
-        $donnee9->setSystemeAcquisition($sa5);
-        $manager->persist($donnee9);
-
         $manager->flush();
     }
 }

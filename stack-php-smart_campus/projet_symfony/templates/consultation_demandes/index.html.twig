@@ -51,6 +51,74 @@
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
         }
 
+        .page-container .stock-info {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: nowrap;
+        }
+
+        .page-container .stock-card {
+            background-color: white;
+            padding: 20px 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            width: 200px;
+            flex: 0 0 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .page-container .stock-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .page-container .stock-card.installation svg {
+            background-color: rgba(255, 152, 0, 0.1);
+        }
+
+        .page-container .stock-card.desinstallation svg {
+            background-color: rgba(244, 67, 54, 0.1);
+        }
+
+        .page-container .stock-card svg {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .page-container .stock-card .label {
+            font-size: 1em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .page-container .stock-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .page-container .stock-card.installation .value {
+            color: #ff9800;
+        }
+
+        .page-container .stock-card.desinstallation .value {
+            color: #f44336;
+        }
+
+        .page-container .stock-card .value.empty {
+            color: #ccc;
+        }
+
         .page-container .filter-container {
             margin-bottom: 20px;
             text-align: left;
@@ -210,6 +278,24 @@
 {% block body %}
 <div class="page-container">
     <h1>Consultation des demandes</h1>
+
+    {# Stock-cards pour les demandes #}
+    <div class="stock-info">
+        <div class="stock-card installation">
+            <div class="label">En Installation</div>
+            <div class="value{{ nbDemandesInstallation == 0 ? ' empty' : '' }}">{{ nbDemandesInstallation }}</div>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" stroke="#ff9800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <div class="stock-card desinstallation">
+            <div class="label">En Désinstallation</div>
+            <div class="value{{ nbDemandesDesinstallation == 0 ? ' empty' : '' }}">{{ nbDemandesDesinstallation }}</div>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 5v14M19 12l-7 7-7-7" stroke="#f44336" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+    </div>
 
     {% for message in app.flashes('success') %}
         <div class="alert alert-success">{{ message }}</div>

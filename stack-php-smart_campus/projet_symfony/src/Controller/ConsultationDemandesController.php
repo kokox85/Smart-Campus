@@ -35,9 +35,30 @@ final class ConsultationDemandesController extends AbstractController
         
         $demandes = $queryBuilder->getQuery()->getResult();
 
+        // Compter les demandes par type
+        $nbDemandesInstallation = $demandeRepository->createQueryBuilder('d')
+            ->select('COUNT(d.id)')
+            ->where('d.statut != :statut')
+            ->andWhere('d.typeDemande = :type')
+            ->setParameter('statut', 'Terminé')
+            ->setParameter('type', 'installation')
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $nbDemandesDesinstallation = $demandeRepository->createQueryBuilder('d')
+            ->select('COUNT(d.id)')
+            ->where('d.statut != :statut')
+            ->andWhere('d.typeDemande = :type')
+            ->setParameter('statut', 'Terminé')
+            ->setParameter('type', 'désinstallation')
+            ->getQuery()
+            ->getSingleScalarResult();
+
         return $this->render('consultation_demandes/index.html.twig', [
             'demandes' => $demandes,
             'filtre' => $filtre,
+            'nbDemandesInstallation' => $nbDemandesInstallation,
+            'nbDemandesDesinstallation' => $nbDemandesDesinstallation,
         ]);
     }
 

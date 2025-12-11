@@ -302,6 +302,99 @@ class AppFixtures extends Fixture
         $demandeDesinstall2->setSystemeAcquisition($saDesinstaller2);
         $manager->persist($demandeDesinstall2);
 
+        // ========================================
+        // GÉNÉRATION DE DONNÉES SIMULÉES
+        // ========================================
+        
+        // On sauvegarde d'abord tout ce qui a été créé (Bâtiments, Salles, SA, Demandes)
         $manager->flush();
+
+        // On récupère les IDs des SA pour pouvoir libérer la mémoire ensuite
+        $saIds = [];
+        foreach ($this->systemesAcquisition as $sa) {
+            if ($sa->getSalle()) {
+                $saIds[] = $sa->getId();
+            }
+        }
+        
+        // On libère la mémoire
+        $manager->clear();
+
+        // Génération sur un mois (30 derniers jours)
+        $jours = [];
+        $dateDebut = new \DateTime('-30 days');
+        for ($i = 0; $i < 30; $i++) {
+            $jours[] = (clone $dateDebut)->modify("+$i days")->format('Y-m-d');
+        }
+        
+        $heures = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
+
+        foreach ($saIds as $saId) {
+            // On recharge le SA et sa Salle pour éviter les problèmes de "Detached Entity"
+            $sa = $manager->find(SystemeAcquisition::class, $saId);
+            $salle = $sa->getSalle();
+
+            foreach ($jours as $jour) {
+                // Pattern de température réaliste pour une journée de cours
+                $tempBase = rand(18, 20);
+                $humiditeBase = rand(45, 55);
+                $co2Base = rand(400, 450);
+
+                foreach ($heures as $idx => $heure) {
+                    $dateCapture = new \DateTime("{$jour} {$heure}:00");
+
+                    // Température
+                    $tempVar = ($idx / count($heures)) * 4 + (rand(-3, 3) / 10);
+                    $temp = $tempBase + $tempVar;
+
+                    $donnee = new Donnees();
+                    $donnee->setNom("temperature");
+                    $donnee->setValeur(number_format($temp, 1, '.', ''));
+                    $donnee->setDateCapture($dateCapture);
+                    $donnee->setDescription("Température ambiante");
+                    $donnee->setSalle($salle);
+                    $donnee->setSystemeAcquisition($sa);
+                    $manager->persist($donnee);
+
+                    // Humidité
+                    $humidite = max(30, min(70, $humiditeBase - ($tempVar * 2) + rand(-2, 2)));
+
+                    $donnee = new Donnees();
+                    $donnee->setNom("humidite");
+                    $donnee->setValeur((string)round($humidite));
+                    $donnee->setDateCapture($dateCapture);
+                    $donnee->setDescription("Taux d'humidité");
+                    $donnee->setSalle($salle);
+                    $donnee->setSystemeAcquisition($sa);
+                    $manager->persist($donnee);
+
+                    // CO2
+                    $heureNum = (int)explode(':', $heure)[0];
+                    $co2Variation = 0;
+                    if ($heureNum >= 10 && $heureNum <= 12) {
+                        $co2Variation = rand(250, 400);
+                    } elseif ($heureNum >= 14 && $heureNum <= 16) {
+                        $co2Variation = rand(200, 350);
+                    } else {
+                        $co2Variation = rand(0, 150);
+                    }
+
+                    $co2 = $co2Base + $co2Variation + rand(-30, 30);
+
+                    $donnee = new Donnees();
+                    $donnee->setNom("co2");
+                    $donnee->setValeur((string)$co2);
+                    $donnee->setDateCapture($dateCapture);
+                    $donnee->setDescription("Niveau de CO2 en ppm");
+                    $donnee->setSalle($salle);
+                    $donnee->setSystemeAcquisition($sa);
+                    $manager->persist($donnee);
+                }
+            }
+            
+            // On flush et on clear à chaque SA pour éviter la saturation mémoire
+            $manager->flush();
+            $manager->clear();
+        }
     }
 }

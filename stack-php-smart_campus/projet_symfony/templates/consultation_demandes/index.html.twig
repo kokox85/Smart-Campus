@@ -22,7 +22,7 @@
         }
 
         .page-container .alert {
-            max-width: 800px;
+            max-width: 1200px;
             margin: 0 auto 20px;
             padding: 15px;
             border-radius: 5px;
@@ -45,49 +45,92 @@
             background-color: #8ecae6;
             padding: 40px;
             border-radius: 20px;
-            max-width: 1000px;
+            width: 1200px;
+            max-width: 100%;
             margin: 0 auto;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
         }
 
-        .page-container .filter-container {
-            margin-bottom: 20px;
-            text-align: left;
+        .page-container .stock-info {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: nowrap;
+        }
+
+        .page-container .stock-card {
             background-color: white;
-            padding: 15px 20px;
+            padding: 20px 40px;
             border-radius: 10px;
-            display: inline-block;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            width: 200px;
+            flex: 0 0 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
         }
 
-        .page-container .filter-container label {
+        .page-container .stock-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .page-container .stock-card.active {
+            border: 2px solid;
+        }
+
+        .page-container .stock-card.installation.active {
+            border-color: #ff9800;
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.3);
+        }
+
+        .page-container .stock-card.desinstallation.active {
+            border-color: #f44336;
+            box-shadow: 0 4px 15px rgba(244, 67, 54, 0.3);
+        }
+
+        .page-container .stock-card.installation svg {
+            background-color: rgba(255, 152, 0, 0.1);
+        }
+
+        .page-container .stock-card.desinstallation svg {
+            background-color: rgba(244, 67, 54, 0.1);
+        }
+
+        .page-container .stock-card svg {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .page-container .stock-card .label {
+            font-size: 1em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .page-container .stock-card .value {
+            font-size: 2em;
             font-weight: bold;
-            margin-right: 10px;
+            color: #2c3e50;
         }
 
-        .page-container .filter-list {
-            list-style: none;
-            display: inline-flex;
-            gap: 10px;
-            margin: 0;
-            padding: 0;
+        .page-container .stock-card.installation .value {
+            color: #ff9800;
         }
 
-        .page-container .filter-list li a {
-            text-decoration: none;
-            color: #333;
-            padding: 5px 10px;
-            border-radius: 5px;
-            transition: background-color 0.3s;
+        .page-container .stock-card.desinstallation .value {
+            color: #f44336;
         }
 
-        .page-container .filter-list li a:hover {
-            background-color: #e0e0e0;
-        }
-
-        .page-container .filter-list li a.active {
-            background-color: #4caf50;
-            color: white;
-            font-weight: bold;
+        .page-container .stock-card .value.empty {
+            color: #ccc;
         }
 
         .page-container .search-container {
@@ -166,12 +209,67 @@
             background-color: #6ba6b6;
             border-radius: 5px;
         }
+
+        /* Couleurs pour la colonne Type */
+        .demande-installation {
+            color: #ff9800;
+        }
+
+        .demande-desinstallation {
+            color: #f44336;
+        }
+
+        /* Styles pour le tri */
+        .page-container th.sortable {
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            transition: background-color 0.2s;
+        }
+
+        .page-container th.sortable:hover {
+            background-color: #c0c0c0;
+        }
+
+        .page-container th.sortable::after {
+            content: ' ↕';
+            opacity: 0.3;
+            font-size: 0.8em;
+        }
+
+        .page-container th.sort-asc::after {
+            content: ' ↑';
+            opacity: 1;
+        }
+
+        .page-container th.sort-desc::after {
+            content: ' ↓';
+            opacity: 1;
+        }
     </style>
 {% endblock %}
 
 {% block body %}
 <div class="page-container">
     <h1>Consultation des demandes</h1>
+
+    {# Stock-cards pour les demandes #}
+    <div class="stock-info">
+        <div class="stock-card installation" data-type="installation" onclick="filterByType('installation')">
+            <div class="label">En Installation</div>
+            <div class="value{{ nbDemandesInstallation == 0 ? ' empty' : '' }}">{{ nbDemandesInstallation }}</div>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" stroke="#ff9800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <div class="stock-card desinstallation" data-type="désinstallation" onclick="filterByType('désinstallation')">
+            <div class="label">En Désinstallation</div>
+            <div class="value{{ nbDemandesDesinstallation == 0 ? ' empty' : '' }}">{{ nbDemandesDesinstallation }}</div>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 5v14M19 12l-7 7-7-7" stroke="#f44336" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+    </div>
 
     {% for message in app.flashes('success') %}
         <div class="alert alert-success">{{ message }}</div>
@@ -181,14 +279,6 @@
     {% endfor %}
 
     <div class="card">
-        <div class="filter-container">
-            <ul class="filter-list">
-                <li><a href="{{ path('app_consultation_demandes', {'filtre': 'tout'}) }}" class="{{ filtre == 'tout' ? 'active' : '' }}">tout</a></li>
-                <li><a href="{{ path('app_consultation_demandes', {'filtre': 'installation'}) }}" class="{{ filtre == 'installation' ? 'active' : '' }}">installation</a></li>
-                <li><a href="{{ path('app_consultation_demandes', {'filtre': 'désinstallation'}) }}" class="{{ filtre == 'désinstallation' ? 'active' : '' }}">désinstallation</a></li>
-            </ul>
-        </div>
-
         <div class="search-container">
             <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Rechercher avec le nom de la salle (ex: D004)">
         </div>
@@ -197,10 +287,10 @@
             <table id="demandesTable">
                 <thead>
                 <tr>
-                    <th>Salle</th>
-                    <th>Type</th>
-                    <th>SA</th>
-                    <th>Date</th>
+                    <th class="sortable" data-column="0" data-type="alpha">Salle</th>
+                    <th class="sortable" data-column="1" data-type="alpha">Type</th>
+                    <th class="sortable" data-column="2" data-type="alpha">SA</th>
+                    <th class="sortable" data-column="3" data-type="date">Date</th>
                     <th>Confirmer</th>
                 </tr>
                 </thead>
@@ -208,7 +298,7 @@
                 {% for demande in demandes %}
                     <tr>
                         <td>{{ demande.getSalle() ? demande.getSalle().getNomSalle() : '—' }}</td>
-                        <td>{{ demande.getTypeDemande()|capitalize }}</td>
+                        <td class="{% if demande.getTypeDemande() == 'installation' %}demande-installation{% else %}demande-desinstallation{% endif %}">{{ demande.getTypeDemande()|capitalize }}</td>
                         <td>
                             {% if demande.getSystemeAcquisition() %}
                                 #{{ demande.getSystemeAcquisition().getId() }}
@@ -250,23 +340,168 @@
     </div>
 
     <script>
+        // Variable pour le filtre actif
+        let activeFilter = null;
+
+        // Fonction pour filtrer par type de demande
+        function filterByType(type) {
+            const cards = document.querySelectorAll('.stock-card');
+            const table = document.getElementById('demandesTable');
+            const rows = table.querySelectorAll('tbody tr');
+            
+            // Si on clique sur la même carte, on désactive le filtre
+            if (activeFilter === type) {
+                activeFilter = null;
+                cards.forEach(card => card.classList.remove('active'));
+                rows.forEach(row => row.removeAttribute('data-hidden-by-filter'));
+            } else {
+                // Activer le nouveau filtre
+                activeFilter = type;
+                
+                // Mettre à jour l'état visuel des cartes
+                cards.forEach(card => {
+                    if (card.getAttribute('data-type') === type) {
+                        card.classList.add('active');
+                    } else {
+                        card.classList.remove('active');
+                    }
+                });
+                
+                // Filtrer les lignes du tableau
+                rows.forEach(row => {
+                    const typeCell = row.cells[1]; // Colonne Type (index 1)
+                    if (typeCell) {
+                        const rowType = typeCell.textContent.trim().toLowerCase();
+                        
+                        if (rowType === type) {
+                            row.removeAttribute('data-hidden-by-filter');
+                        } else {
+                            row.setAttribute('data-hidden-by-filter', 'true');
+                        }
+                    }
+                });
+            }
+            
+            updateDisplay();
+        }
+
+        // Fonction pour mettre à jour l'affichage
+        function updateDisplay() {
+            const table = document.getElementById('demandesTable');
+            const rows = table.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const isHiddenByFilter = row.getAttribute('data-hidden-by-filter') === 'true';
+                const isHiddenBySearch = row.getAttribute('data-hidden-by-search') === 'true';
+                row.style.display = (isHiddenByFilter || isHiddenBySearch) ? 'none' : '';
+            });
+        }
+
+        // Tri de tableau
+        let sortDirection = {};
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const sortableHeaders = document.querySelectorAll('th.sortable');
+            
+            sortableHeaders.forEach(header => {
+                const column = header.getAttribute('data-column');
+                sortDirection[column] = 0; // 0 = non trié, 1 = asc, -1 = desc
+                
+                header.addEventListener('click', function() {
+                    sortTable(column, header.getAttribute('data-type'), header);
+                });
+            });
+        });
+        
+        function sortTable(columnIndex, sortType, headerElement) {
+            const table = document.getElementById('demandesTable');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            
+            // Réinitialiser toutes les classes de tri
+            document.querySelectorAll('th.sortable').forEach(th => {
+                th.classList.remove('sort-asc', 'sort-desc');
+            });
+            
+            // Déterminer la direction du tri
+            if (sortDirection[columnIndex] === 0 || sortDirection[columnIndex] === -1) {
+                sortDirection[columnIndex] = 1; // Ascendant
+            } else {
+                sortDirection[columnIndex] = -1; // Descendant
+            }
+            
+            // Ajouter la classe appropriée
+            if (sortDirection[columnIndex] === 1) {
+                headerElement.classList.add('sort-asc');
+            } else {
+                headerElement.classList.add('sort-desc');
+            }
+            
+            // Trier les lignes
+            rows.sort((a, b) => {
+                let aValue = a.cells[columnIndex].textContent.trim();
+                let bValue = b.cells[columnIndex].textContent.trim();
+                
+                // Gestion des valeurs vides
+                if (aValue === '—') aValue = '';
+                if (bValue === '—') bValue = '';
+                
+                let comparison = 0;
+                
+                if (sortType === 'date') {
+                    // Pour les dates au format dd/mm/yy
+                    const dateA = parseDate(aValue);
+                    const dateB = parseDate(bValue);
+                    comparison = dateA - dateB;
+                } else {
+                    // Tri alphabétique/numérique
+                    const numA = parseFloat(aValue);
+                    const numB = parseFloat(bValue);
+                    
+                    if (!isNaN(numA) && !isNaN(numB)) {
+                        comparison = numA - numB;
+                    } else {
+                        comparison = aValue.localeCompare(bValue, 'fr', { numeric: true });
+                    }
+                }
+                
+                return comparison * sortDirection[columnIndex];
+            });
+            
+            // Réinsérer les lignes triées
+            rows.forEach(row => tbody.appendChild(row));
+        }
+        
+        function parseDate(dateStr) {
+            if (!dateStr || dateStr === '') return new Date(0);
+            const parts = dateStr.split('/');
+            if (parts.length === 3) {
+                // Format dd/mm/yy
+                const year = parseInt(parts[2]) + 2000; // Ajouter 2000 pour l'année
+                return new Date(year, parts[1] - 1, parts[0]);
+            }
+            return new Date(0);
+        }
+
         function filterTable() {
             const input = document.getElementById('searchInput');
             const filter = input.value.toUpperCase();
             const table = document.getElementById('demandesTable');
-            const tr = table.getElementsByTagName('tr');
+            const rows = table.querySelectorAll('tbody tr');
 
-            for (let i = 1; i < tr.length; i++) {
-                const td = tr[i].getElementsByTagName('td')[0]; // Colonne Salle
+            rows.forEach(row => {
+                const td = row.getElementsByTagName('td')[0]; // Colonne Salle
                 if (td) {
                     const txtValue = td.textContent || td.innerText;
                     if (txtValue.toUpperCase().indexOf(filter) > -1) {
-                        tr[i].style.display = '';
+                        row.setAttribute('data-hidden-by-search', 'false');
                     } else {
-                        tr[i].style.display = 'none';
+                        row.setAttribute('data-hidden-by-search', 'true');
                     }
                 }
-            }
+            });
+            
+            updateDisplay();
         }
     </script>
 </div>

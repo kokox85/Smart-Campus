@@ -175,6 +175,34 @@
         .demande-desinstallation {
             color: #f44336;
         }
+
+        /* Styles pour le tri */
+        .page-container th.sortable {
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            transition: background-color 0.2s;
+        }
+
+        .page-container th.sortable:hover {
+            background-color: #c0c0c0;
+        }
+
+        .page-container th.sortable::after {
+            content: ' ↕';
+            opacity: 0.3;
+            font-size: 0.8em;
+        }
+
+        .page-container th.sort-asc::after {
+            content: ' ↑';
+            opacity: 1;
+        }
+
+        .page-container th.sort-desc::after {
+            content: ' ↓';
+            opacity: 1;
+        }
     </style>
 {% endblock %}
 
@@ -206,10 +234,10 @@
             <table id="demandesTable">
                 <thead>
                 <tr>
-                    <th>Salle</th>
-                    <th>Type</th>
-                    <th>SA</th>
-                    <th>Date</th>
+                    <th class="sortable" data-column="0" data-type="alpha">Salle</th>
+                    <th class="sortable" data-column="1" data-type="alpha">Type</th>
+                    <th class="sortable" data-column="2" data-type="alpha">SA</th>
+                    <th class="sortable" data-column="3" data-type="date">Date</th>
                     <th>Confirmer</th>
                 </tr>
                 </thead>
@@ -259,6 +287,92 @@
     </div>
 
     <script>
+        // Tri de tableau
+        let sortDirection = {};
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const sortableHeaders = document.querySelectorAll('th.sortable');
+            
+            sortableHeaders.forEach(header => {
+                const column = header.getAttribute('data-column');
+                sortDirection[column] = 0; // 0 = non trié, 1 = asc, -1 = desc
+                
+                header.addEventListener('click', function() {
+                    sortTable(column, header.getAttribute('data-type'), header);
+                });
+            });
+        });
+        
+        function sortTable(columnIndex, sortType, headerElement) {
+            const table = document.getElementById('demandesTable');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            
+            // Réinitialiser toutes les classes de tri
+            document.querySelectorAll('th.sortable').forEach(th => {
+                th.classList.remove('sort-asc', 'sort-desc');
+            });
+            
+            // Déterminer la direction du tri
+            if (sortDirection[columnIndex] === 0 || sortDirection[columnIndex] === -1) {
+                sortDirection[columnIndex] = 1; // Ascendant
+            } else {
+                sortDirection[columnIndex] = -1; // Descendant
+            }
+            
+            // Ajouter la classe appropriée
+            if (sortDirection[columnIndex] === 1) {
+                headerElement.classList.add('sort-asc');
+            } else {
+                headerElement.classList.add('sort-desc');
+            }
+            
+            // Trier les lignes
+            rows.sort((a, b) => {
+                let aValue = a.cells[columnIndex].textContent.trim();
+                let bValue = b.cells[columnIndex].textContent.trim();
+                
+                // Gestion des valeurs vides
+                if (aValue === '—') aValue = '';
+                if (bValue === '—') bValue = '';
+                
+                let comparison = 0;
+                
+                if (sortType === 'date') {
+                    // Pour les dates au format dd/mm/yy
+                    const dateA = parseDate(aValue);
+                    const dateB = parseDate(bValue);
+                    comparison = dateA - dateB;
+                } else {
+                    // Tri alphabétique/numérique
+                    const numA = parseFloat(aValue);
+                    const numB = parseFloat(bValue);
+                    
+                    if (!isNaN(numA) && !isNaN(numB)) {
+                        comparison = numA - numB;
+                    } else {
+                        comparison = aValue.localeCompare(bValue, 'fr', { numeric: true });
+                    }
+                }
+                
+                return comparison * sortDirection[columnIndex];
+            });
+            
+            // Réinsérer les lignes triées
+            rows.forEach(row => tbody.appendChild(row));
+        }
+        
+        function parseDate(dateStr) {
+            if (!dateStr || dateStr === '') return new Date(0);
+            const parts = dateStr.split('/');
+            if (parts.length === 3) {
+                // Format dd/mm/yy
+                const year = parseInt(parts[2]) + 2000; // Ajouter 2000 pour l'année
+                return new Date(year, parts[1] - 1, parts[0]);
+            }
+            return new Date(0);
+        }
+
         function filterTable() {
             const input = document.getElementById('searchInput');
             const filter = input.value.toUpperCase();

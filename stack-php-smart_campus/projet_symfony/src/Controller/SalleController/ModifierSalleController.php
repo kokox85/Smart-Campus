@@ -15,7 +15,7 @@ final class ModifierSalleController extends AbstractController
     #[Route('/modifier-salle/{nom_salle}', name: 'app_modifier_salle')]
     public function modifier(string $nom_salle, Request $request, EntityManagerInterface $em): Response
     {
-        $salle = $em->getRepository(Salle::class)->findOneBy(['nom_salle' => $nom_salle]);
+        $salle = $em->getRepository(Salle::class)->findOneBy(['nomSalle' => $nom_salle]);
 
         if (!$salle) {
             throw $this->createNotFoundException("Salle '$nom_salle' introuvable !");
@@ -24,20 +24,8 @@ final class ModifierSalleController extends AbstractController
 
         if ($request->isMethod('POST')) {
             $nouveauNom = strtoupper($request->request->get('nom_salle'));
+            $numeroEtage = (int)$request->request->get('etage');
 
-            // Extraction automatique de l'étage à partir du nom de la salle
-            if (!preg_match('/^[A-Z](\d)\d{2}$/', $nouveauNom, $matches)) {
-                $this->addFlash('error',
-                    'Le nom de la salle doit respecter le format : 
-                    une lettre suivie de 3 chiffres (ex: D207, C101)'
-                );
-                return $this->render('modifier_salle/index.html.twig', [
-                    'salle' => $salle,
-                ]);
-            }
-
-            $numeroEtage = (int)$matches[1];
-            
             // Récupérer l'objet Etage correspondant
             $etage = $em->getRepository(Etage::class)->findOneBy(['numero_etage' => $numeroEtage]);
             
@@ -45,16 +33,18 @@ final class ModifierSalleController extends AbstractController
                 $this->addFlash('error', 'L\'étage ' . $numeroEtage . ' n\'existe pas.');
                 return $this->render('modifier_salle/index.html.twig', [
                     'salle' => $salle,
+                    'etages' => $em->getRepository(Etage::class)->findAll(),
                 ]);
             }
 
-            $salleExistante = $em->getRepository(Salle::class)->findOneBy(['nom_salle' => $nouveauNom]);
+            $salleExistante = $em->getRepository(Salle::class)->findOneBy(['nomSalle' => $nouveauNom]);
 
             if ($salleExistante && $salleExistante->getId() !== $salle->getId()) {
                 $this->addFlash('error', 'Ce nom de salle est déjà utilisé !');
 
                 return $this->render('modifier_salle/index.html.twig', [
                     'salle' => $salle,
+                    'etages' => $em->getRepository(Etage::class)->findAll(),
                 ]);
             }
 
@@ -65,7 +55,7 @@ final class ModifierSalleController extends AbstractController
 
             $em->flush();
 
-            $this->addFlash('success', "Salle modifiée avec succès ! (Étage détecté : $numeroEtage)");
+            $this->addFlash('success', "Salle modifiée avec succès !");
 
             return $this->redirectToRoute('app_modifier_salle', [
                 'nom_salle' => $salle->getNomSalle(),
@@ -74,6 +64,7 @@ final class ModifierSalleController extends AbstractController
 
         return $this->render('modifier_salle/index.html.twig', [
             'salle' => $salle,
+            'etages' => $em->getRepository(Etage::class)->findAll(),
         ]);
     }
 }

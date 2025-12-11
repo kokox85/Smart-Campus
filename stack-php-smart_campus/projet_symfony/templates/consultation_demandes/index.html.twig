@@ -392,7 +392,8 @@
             
             rows.forEach(row => {
                 const isHiddenByFilter = row.getAttribute('data-hidden-by-filter') === 'true';
-                row.style.display = isHiddenByFilter ? 'none' : '';
+                const isHiddenBySearch = row.getAttribute('data-hidden-by-search') === 'true';
+                row.style.display = (isHiddenByFilter || isHiddenBySearch) ? 'none' : '';
             });
         }
 
@@ -486,19 +487,21 @@
             const input = document.getElementById('searchInput');
             const filter = input.value.toUpperCase();
             const table = document.getElementById('demandesTable');
-            const tr = table.getElementsByTagName('tr');
+            const rows = table.querySelectorAll('tbody tr');
 
-            for (let i = 1; i < tr.length; i++) {
-                const td = tr[i].getElementsByTagName('td')[0]; // Colonne Salle
+            rows.forEach(row => {
+                const td = row.getElementsByTagName('td')[0]; // Colonne Salle
                 if (td) {
                     const txtValue = td.textContent || td.innerText;
                     if (txtValue.toUpperCase().indexOf(filter) > -1) {
-                        tr[i].style.display = '';
+                        row.setAttribute('data-hidden-by-search', 'false');
                     } else {
-                        tr[i].style.display = 'none';
+                        row.setAttribute('data-hidden-by-search', 'true');
                     }
                 }
-            }
+            });
+            
+            updateDisplay();
         }
     </script>
 </div>

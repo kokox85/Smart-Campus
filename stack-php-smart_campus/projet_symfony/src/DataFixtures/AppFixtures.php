@@ -202,7 +202,7 @@ class AppFixtures extends Fixture
         $saActif3 = new SystemeAcquisition();
         $saActif3->setStatut('Actif');
         $saActif3->setDateCreation(new \DateTime('-2 months'));
-        $saActif3->setStatutMaintenance('Maintenance');
+        $saActif3->setStatutMaintenance('Fonctionnel');
         $saActif3->setSalle($this->sallesCreees[2]); // D003
         $manager->persist($saActif3);
         $this->systemesAcquisition[] = $saActif3;
@@ -219,7 +219,7 @@ class AppFixtures extends Fixture
         $saDesinstaller1 = new SystemeAcquisition();
         $saDesinstaller1->setStatut('Désinstaller');
         $saDesinstaller1->setDateCreation(new \DateTime('-4 months'));
-        $saDesinstaller1->setStatutMaintenance('Défaillant');
+        $saDesinstaller1->setStatutMaintenance('Fonctionnel');
         $saDesinstaller1->setSalle($this->sallesCreees[10]); // D201
         $manager->persist($saDesinstaller1);
         $this->systemesAcquisition[] = $saDesinstaller1;
@@ -227,7 +227,7 @@ class AppFixtures extends Fixture
         $saDesinstaller2 = new SystemeAcquisition();
         $saDesinstaller2->setStatut('Désinstaller');
         $saDesinstaller2->setDateCreation(new \DateTime('-1 year'));
-        $saDesinstaller2->setStatutMaintenance('Hors service');
+        $saDesinstaller2->setStatutMaintenance('Fonctionnel');
         $saDesinstaller2->setSalle($this->sallesCreees[11]); // D202
         $manager->persist($saDesinstaller2);
         $this->systemesAcquisition[] = $saDesinstaller2;

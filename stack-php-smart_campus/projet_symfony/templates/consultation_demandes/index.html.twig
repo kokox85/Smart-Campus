@@ -193,6 +193,24 @@
             background-color: #388e3c;
         }
 
+        .page-container .btn-sa,
+        .page-container .btn-salle {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 20px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .page-container .btn-sa:hover,
+        .page-container .btn-salle:hover {
+            background-color: #388e3c;
+        }
+
         .page-container .table-container {
             max-height: 400px;
             overflow-y: auto;
@@ -280,7 +298,7 @@
 
     <div class="card">
         <div class="search-container">
-            <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Rechercher avec le nom de la salle (ex: D004)">
+            <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Rechercher une salle...>
         </div>
 
         <div class="table-container">
@@ -297,11 +315,21 @@
                 <tbody>
                 {% for demande in demandes %}
                     <tr>
-                        <td>{{ demande.getSalle() ? demande.getSalle().getNomSalle() : '—' }}</td>
+                        <td>
+                            {% if demande.getSalle() %}
+                                <a href="{{ path('app_info_salle', {'nomSalle': demande.getSalle().getNomSalle()}) }}" class="btn btn-salle">
+                                    {{ demande.getSalle().getNomSalle() }}
+                                </a>
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
                         <td class="{% if demande.getTypeDemande() == 'installation' %}demande-installation{% else %}demande-desinstallation{% endif %}">{{ demande.getTypeDemande()|capitalize }}</td>
                         <td>
                             {% if demande.getSystemeAcquisition() %}
-                                #{{ demande.getSystemeAcquisition().getId() }}
+                                <a href="{{ path('app_info_sa', {'id': demande.getSystemeAcquisition().getId()}) }}" class="btn-sa">
+                                    #{{ demande.getSystemeAcquisition().getId() }}
+                                </a>
                             {% else %}
                                 <span style="color: orange; font-style: italic; display: inline-flex; align-items: center; gap: 5px;">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

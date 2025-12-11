@@ -272,11 +272,11 @@ class AppFixtures extends Fixture
         $demandeInstall1->setSystemeAcquisition($saInstaller1);
         $manager->persist($demandeInstall1);
 
-        // Pour saInstaller2 - Demande validée (en attente de confirmation technicien)
+        // Pour saInstaller2 - Demande en cours
         $demandeInstall2 = new Demande();
         $demandeInstall2->setTypeDemande('installation');
         $demandeInstall2->setDateDemande(new \DateTime('-1 month'));
-        $demandeInstall2->setStatut('Validée');
+        $demandeInstall2->setStatut('En cours');
         $demandeInstall2->setSalle($saInstaller2->getSalle());
         $demandeInstall2->setSystemeAcquisition($saInstaller2);
         $manager->persist($demandeInstall2);
@@ -293,11 +293,11 @@ class AppFixtures extends Fixture
         $demandeDesinstall1->setSystemeAcquisition($saDesinstaller1);
         $manager->persist($demandeDesinstall1);
 
-        // Pour saDesinstaller2 - Demande validée (en attente de confirmation technicien)
+        // Pour saDesinstaller2 - Demande en cours
         $demandeDesinstall2 = new Demande();
         $demandeDesinstall2->setTypeDemande('désinstallation');
         $demandeDesinstall2->setDateDemande(new \DateTime('-2 weeks'));
-        $demandeDesinstall2->setStatut('Validée');
+        $demandeDesinstall2->setStatut('En cours');
         $demandeDesinstall2->setSalle($saDesinstaller2->getSalle());
         $demandeDesinstall2->setSystemeAcquisition($saDesinstaller2);
         $manager->persist($demandeDesinstall2);

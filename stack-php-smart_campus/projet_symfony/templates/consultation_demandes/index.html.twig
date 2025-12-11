@@ -133,46 +133,6 @@
             color: #ccc;
         }
 
-        .page-container .filter-container {
-            margin-bottom: 20px;
-            text-align: left;
-            background-color: white;
-            padding: 15px 20px;
-            border-radius: 10px;
-            display: inline-block;
-        }
-
-        .page-container .filter-container label {
-            font-weight: bold;
-            margin-right: 10px;
-        }
-
-        .page-container .filter-list {
-            list-style: none;
-            display: inline-flex;
-            gap: 10px;
-            margin: 0;
-            padding: 0;
-        }
-
-        .page-container .filter-list li a {
-            text-decoration: none;
-            color: #333;
-            padding: 5px 10px;
-            border-radius: 5px;
-            transition: background-color 0.3s;
-        }
-
-        .page-container .filter-list li a:hover {
-            background-color: #e0e0e0;
-        }
-
-        .page-container .filter-list li a.active {
-            background-color: #4caf50;
-            color: white;
-            font-weight: bold;
-        }
-
         .page-container .search-container {
             margin-bottom: 20px;
         }
@@ -319,14 +279,6 @@
     {% endfor %}
 
     <div class="card">
-        <div class="filter-container">
-            <ul class="filter-list">
-                <li><a href="{{ path('app_consultation_demandes', {'filtre': 'tout'}) }}" class="{{ filtre == 'tout' ? 'active' : '' }}">tout</a></li>
-                <li><a href="{{ path('app_consultation_demandes', {'filtre': 'installation'}) }}" class="{{ filtre == 'installation' ? 'active' : '' }}">installation</a></li>
-                <li><a href="{{ path('app_consultation_demandes', {'filtre': 'désinstallation'}) }}" class="{{ filtre == 'désinstallation' ? 'active' : '' }}">désinstallation</a></li>
-            </ul>
-        </div>
-
         <div class="search-container">
             <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Rechercher avec le nom de la salle (ex: D004)">
         </div>

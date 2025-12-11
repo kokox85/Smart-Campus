@@ -166,6 +166,15 @@
             background-color: #6ba6b6;
             border-radius: 5px;
         }
+
+        /* Couleurs pour la colonne Type */
+        .demande-installation {
+            color: #ff9800;
+        }
+
+        .demande-desinstallation {
+            color: #f44336;
+        }
     </style>
 {% endblock %}
 
@@ -208,7 +217,7 @@
                 {% for demande in demandes %}
                     <tr>
                         <td>{{ demande.getSalle() ? demande.getSalle().getNomSalle() : '—' }}</td>
-                        <td>{{ demande.getTypeDemande()|capitalize }}</td>
+                        <td class="{% if demande.getTypeDemande() == 'installation' %}demande-installation{% else %}demande-desinstallation{% endif %}">{{ demande.getTypeDemande()|capitalize }}</td>
                         <td>
                             {% if demande.getSystemeAcquisition() %}
                                 #{{ demande.getSystemeAcquisition().getId() }}

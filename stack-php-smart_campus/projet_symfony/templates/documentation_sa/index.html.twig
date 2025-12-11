@@ -1,0 +1,264 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Documentation Système d'Acquisition{% endblock %}
+
+{% block user_role %}TECHNICIEN{% endblock %}
+
+{% block body %}
+<style>
+    .documentation-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 20px;
+        background: white;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border-radius: 8px;
+    }
+    
+    .doc-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #e0e0e0;
+    }
+    
+    .doc-header h1 {
+        color: #2c3e50;
+        margin: 0;
+    }
+    
+    .back-button {
+        background: #6c757d;
+        color: white;
+        padding: 10px 20px;
+        text-decoration: none;
+        border-radius: 5px;
+        transition: background 0.3s;
+    }
+    
+    .back-button:hover {
+        background: #5a6268;
+    }
+    
+    .pdf-links {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+    
+    .pdf-links h3 {
+        color: #2c3e50;
+        margin-top: 0;
+        margin-bottom: 15px;
+    }
+    
+    .pdf-link {
+        display: inline-block;
+        background: #dc3545;
+        color: white;
+        padding: 10px 20px;
+        text-decoration: none;
+        border-radius: 5px;
+        margin-right: 10px;
+        margin-bottom: 10px;
+        transition: background 0.3s;
+    }
+    
+    .pdf-link:hover {
+        background: #c82333;
+    }
+    
+    .pdf-link::before {
+        content: "";
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        margin-right: 8px;
+        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>');
+        background-size: contain;
+        background-repeat: no-repeat;
+        vertical-align: middle;
+    }
+    
+    .code-link {
+        display: inline-block;
+        background: #28a745;
+        color: white;
+        padding: 10px 20px;
+        text-decoration: none;
+        border-radius: 5px;
+        margin-right: 10px;
+        margin-bottom: 10px;
+        transition: background 0.3s;
+        font-weight: bold;
+    }
+    
+    .code-link:hover {
+        background: #218838;
+    }
+    
+    .markdown-content {
+        line-height: 1.6;
+        color: #333;
+    }
+    
+    .markdown-content h1,
+    .markdown-content h2,
+    .markdown-content h3 {
+        color: #2c3e50;
+        margin-top: 1.5em;
+        margin-bottom: 0.5em;
+    }
+    
+    .markdown-content h1 {
+        font-size: 2em;
+        border-bottom: 2px solid #e0e0e0;
+        padding-bottom: 10px;
+    }
+    
+    .markdown-content h2 {
+        font-size: 1.5em;
+        border-bottom: 1px solid #e0e0e0;
+        padding-bottom: 8px;
+    }
+    
+    .markdown-content h3 {
+        font-size: 1.2em;
+    }
+    
+    .markdown-content img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 5px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        margin: 20px 0;
+    }
+    
+    .markdown-content code {
+        background: #f4f4f4;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-family: 'Courier New', monospace;
+        color: #c7254e;
+    }
+    
+    .markdown-content pre {
+        background: #f4f4f4;
+        padding: 15px;
+        border-radius: 5px;
+        overflow-x: auto;
+        border-left: 4px solid #007bff;
+    }
+    
+    .markdown-content pre code {
+        background: none;
+        padding: 0;
+        color: inherit;
+    }
+    
+    .markdown-content ul,
+    .markdown-content ol {
+        margin-left: 20px;
+    }
+    
+    .markdown-content li {
+        margin-bottom: 8px;
+    }
+    
+    .markdown-content blockquote {
+        border-left: 4px solid #007bff;
+        padding-left: 15px;
+        color: #666;
+        font-style: italic;
+        margin: 20px 0;
+    }
+    
+    .markdown-content table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 20px 0;
+    }
+    
+    .markdown-content table th,
+    .markdown-content table td {
+        border: 1px solid #ddd;
+        padding: 12px;
+        text-align: left;
+    }
+    
+    .markdown-content table th {
+        background-color: #f8f9fa;
+        font-weight: bold;
+    }
+    
+    .markdown-content a {
+        color: #007bff;
+        text-decoration: none;
+    }
+    
+    .markdown-content a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="documentation-container">
+    <div class="doc-header">
+        <h1>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 10px;">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="#2c3e50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke="#2c3e50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8 7h8M8 11h5" stroke="#2c3e50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Documentation Système d'Acquisition
+        </h1>
+        <a href="{{ path('app_gestion_sa') }}" class="back-button">← Retour à Gestion des SA</a>
+    </div>
+    
+    <div class="pdf-links">
+        <h3>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 8px;">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke="#2c3e50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Documents et Ressources à télécharger
+        </h3>
+        <a href="/docs/GUIDE-INSTALLATION-SA.pdf" class="pdf-link" target="_blank">Guide d'Installation SA</a>
+        <a href="/docs/Présentation technique — Système d'Acquisition (SA).pdf" class="pdf-link" target="_blank">Présentation Technique SA</a>
+        <a href="/sa-documentation/code_sa_complet.zip" class="code-link" download>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 8px;">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M3 10h3v4H3zM18 10h3v4h-3z" fill="white"/>
+            </svg>
+            Code Complet du SA (ZIP)
+        </a>
+    </div>
+    
+    <div class="markdown-content" id="markdown-render">
+        <!-- Le contenu Markdown sera rendu ici par JavaScript -->
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+    // Récupérer le contenu Markdown depuis Twig
+    const markdownContent = {{ markdown_content|json_encode|raw }};
+    
+    // Configurer marked pour gérer les images avec le bon chemin
+    marked.setOptions({
+        breaks: true,
+        gfm: true
+    });
+    
+    // Convertir le Markdown en HTML
+    let htmlContent = marked.parse(markdownContent);
+    
+    // Remplacer les chemins des images pour qu'elles pointent vers le bon dossier
+    htmlContent = htmlContent.replace(/src="images\//g, 'src="/sa-documentation/images/');
+    htmlContent = htmlContent.replace(/src="\.\/images\//g, 'src="/sa-documentation/images/');
+    
+    // Injecter le HTML dans la page
+    document.getElementById('markdown-render').innerHTML = htmlContent;
+</script>
+{% endblock %}

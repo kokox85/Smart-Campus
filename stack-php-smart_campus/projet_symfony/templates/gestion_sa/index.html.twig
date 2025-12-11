@@ -232,13 +232,9 @@
         .page-container .stock-info {
             display: flex;
             justify-content: center;
-            gap: 30px;
+            gap: 20px;
             margin-bottom: 30px;
             flex-wrap: nowrap;
-            width: 1200px;
-            max-width: 100%;
-            margin-left: auto;
-            margin-right: auto;
         }
 
         .page-container .stock-card {
@@ -620,6 +616,10 @@
         .toast-close:hover {
             color: #333;
         }
+
+        /* ===================================== */
+        /* RESPONSIVE DESIGN                     */
+        /* ===================================== */
     </style>
 {% endblock %}
 
@@ -645,6 +645,17 @@
 
 <div class="page-container">
     <h1>Gestion des SA</h1>
+    
+    <div style="margin-bottom: 30px;">
+        <a href="{{ path('app_documentation_sa') }}" style="display: inline-flex; align-items: center; background: #007bff; color: white; padding: 12px 30px; text-decoration: none; border-radius: 8px; font-weight: bold; transition: background 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin-right: 10px;">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8 7h8M8 11h5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Consulter la Documentation SA
+        </a>
+    </div>
 
     {% for message in app.flashes('success') %}
         <script>document.addEventListener('DOMContentLoaded', () => showToast('{{ message|e('js') }}', 'success'));</script>

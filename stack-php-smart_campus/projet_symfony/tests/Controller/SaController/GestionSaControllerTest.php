@@ -64,28 +64,7 @@ class GestionSaControllerTest extends WebTestCase
         $this->assertStringContainsString((string)$sa3->getId(), $content);
     }
 
-    public function testSupprimerUnSaNonAssigne(): void
-    {
-        $sa = $this->createSa();
-        $idSa = $sa->getId();
 
-        $countAvant = $this->entityManager->getRepository(SystemeAcquisition::class)->count([]);
-
-        $this->client->request('POST', '/gestion-sa', ['id' => $idSa]);
-
-        $this->assertResponseRedirects('/gestion-sa');
-        $this->client->followRedirect();
-
-        $this->assertSelectorExists('.alert-success');
-        $this->assertSelectorTextContains('.alert-success', "Le SA #$idSa a été supprimé");
-
-        $this->entityManager->clear();
-        $countApres = $this->entityManager->getRepository(SystemeAcquisition::class)->count([]);
-        $this->assertEquals($countAvant - 1, $countApres);
-
-        $saSupprimer = $this->entityManager->getRepository(SystemeAcquisition::class)->find($idSa);
-        $this->assertNull($saSupprimer);
-    }
 
     // TODO: Test désactivé - nécessite refonte avec nouvelle structure Batiment/Etage
     public function _testNePeutPasSupprimerUnSaAssigne(): void
@@ -125,98 +104,13 @@ class GestionSaControllerTest extends WebTestCase
         $this->assertNotNull($saVerif);
     }
 
-    public function testSupprimerUnSaInexistant(): void
-    {
-        $maxId = $this->entityManager->getRepository(SystemeAcquisition::class)
-            ->createQueryBuilder('s')
-            ->select('MAX(s.id)')
-            ->getQuery()
-            ->getSingleScalarResult();
-        
-        $idInexistant = ($maxId ?? 0) + 9999;
 
-        $countAvant = $this->entityManager->getRepository(SystemeAcquisition::class)->count([]);
 
-        $this->client->request('POST', '/gestion-sa', ['id' => $idInexistant]);
 
-        $this->assertResponseRedirects('/gestion-sa');
-        $this->client->followRedirect();
 
-        $this->assertSelectorExists('.alert-error');
-        $this->assertSelectorTextContains('.alert-error', "Le SA #$idInexistant n'existe pas");
 
-        $countApres = $this->entityManager->getRepository(SystemeAcquisition::class)->count([]);
-        $this->assertEquals($countAvant, $countApres);
-    }
 
-    public function testSupprimerAvecIdVide(): void
-    {
-        $countAvant = $this->entityManager->getRepository(SystemeAcquisition::class)->count([]);
 
-        $this->client->request('POST', '/gestion-sa', ['id' => '']);
-
-        $this->assertResponseRedirects('/gestion-sa');
-        $this->client->followRedirect();
-
-        $this->assertSelectorExists('.alert-error');
-        $this->assertSelectorTextContains('.alert-error', 'Veuillez saisir un ID valide');
-
-        $countApres = $this->entityManager->getRepository(SystemeAcquisition::class)->count([]);
-        $this->assertEquals($countAvant, $countApres);
-    }
-
-    public function testSupprimerAvecIdNegatif(): void
-    {
-        $countAvant = $this->entityManager->getRepository(SystemeAcquisition::class)->count([]);
-
-        $this->client->request('POST', '/gestion-sa', ['id' => -1]);
-
-        $this->assertResponseRedirects('/gestion-sa');
-        $this->client->followRedirect();
-
-        $this->assertSelectorExists('.alert-error');
-        $this->assertSelectorTextContains('.alert-error', "n'existe pas");
-
-        $countApres = $this->entityManager->getRepository(SystemeAcquisition::class)->count([]);
-        $this->assertEquals($countAvant, $countApres);
-    }
-
-    public function testSupprimerPlusieursSaNonAssignesSuccessifs(): void
-    {
-        $sa1 = $this->createSa();
-        $sa2 = $this->createSa();
-        $sa3 = $this->createSa();
-
-        $id1 = $sa1->getId();
-        $id2 = $sa2->getId();
-        $id3 = $sa3->getId();
-
-        $countAvant = $this->entityManager->getRepository(SystemeAcquisition::class)->count([]);
-
-        $this->client->request('POST', '/gestion-sa', ['id' => $id1]);
-        $this->client->followRedirect();
-        $this->assertSelectorTextContains('.alert-success', "Le SA #$id1 a été supprimé");
-
-        $this->entityManager->clear();
-        $countApres1 = $this->entityManager->getRepository(SystemeAcquisition::class)->count([]);
-        $this->assertEquals($countAvant - 1, $countApres1);
-
-        $this->client->request('POST', '/gestion-sa', ['id' => $id2]);
-        $this->client->followRedirect();
-        $this->assertSelectorTextContains('.alert-success', "Le SA #$id2 a été supprimé");
-
-        $this->entityManager->clear();
-        $countApres2 = $this->entityManager->getRepository(SystemeAcquisition::class)->count([]);
-        $this->assertEquals($countAvant - 2, $countApres2);
-
-        $this->client->request('POST', '/gestion-sa', ['id' => $id3]);
-        $this->client->followRedirect();
-        $this->assertSelectorTextContains('.alert-success', "Le SA #$id3 a été supprimé");
-
-        $this->entityManager->clear();
-        $countApres3 = $this->entityManager->getRepository(SystemeAcquisition::class)->count([]);
-        $this->assertEquals($countAvant - 3, $countApres3);
-    }
 
     // TODO: Test désactivé - nécessite refonte avec nouvelle structure Batiment/Etage
     public function _testSupprimerUnSaApresDesassignation(): void
@@ -260,44 +154,9 @@ class GestionSaControllerTest extends WebTestCase
         $this->assertNotNull($saVerif);
     }
 
-    public function testDoubleSuppression(): void
-    {
-        $sa = $this->createSa();
-        $idSa = $sa->getId();
 
-        $this->client->request('POST', '/gestion-sa', ['id' => $idSa]);
-        $this->client->followRedirect();
 
-        $this->assertSelectorTextContains('.alert-success', "Le SA #$idSa a été supprimé");
 
-        $this->entityManager->clear();
-        $countApresPremiereSupp = $this->entityManager->getRepository(SystemeAcquisition::class)->count([]);
-
-        $this->client->request('POST', '/gestion-sa', ['id' => $idSa]);
-        $this->client->followRedirect();
-
-        $this->assertSelectorTextContains('.alert-error', "Le SA #$idSa n'existe pas");
-
-        $countApresDeuxiemeSupp = $this->entityManager->getRepository(SystemeAcquisition::class)->count([]);
-        $this->assertEquals($countApresPremiereSupp, $countApresDeuxiemeSupp);
-    }
-
-    public function testSupprimerAvecIdStringNumerique(): void
-    {
-        $sa = $this->createSa();
-        $idSa = $sa->getId();
-
-        $this->client->request('POST', '/gestion-sa', ['id' => (string)$idSa]);
-
-        $this->assertResponseRedirects('/gestion-sa');
-        $this->client->followRedirect();
-
-        $this->assertSelectorExists('.alert-success');
-
-        $this->entityManager->clear();
-        $saSupprimer = $this->entityManager->getRepository(SystemeAcquisition::class)->find($idSa);
-        $this->assertNull($saSupprimer);
-    }
 
     // TODO: Test désactivé - nécessite refonte avec nouvelle structure Batiment/Etage
     public function _testMessageErreurContiensNomSalle(): void

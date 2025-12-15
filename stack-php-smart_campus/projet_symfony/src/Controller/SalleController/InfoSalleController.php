@@ -225,7 +225,9 @@ final class InfoSalleController extends AbstractController
 
         // Déterminer si un SA est installé (statut Actif)
         $saInstalle = null;
+        $hasAnySA = false; // Nouveau: vérifier si la salle a un SA (quel que soit le statut)
         foreach ($salle->getSystemesAcquisition() as $sa) {
+            $hasAnySA = true; // La salle a au moins un SA
             if ($sa->getStatut() === 'Actif') {
                 $saInstalle = $sa;
                 break;
@@ -256,6 +258,7 @@ final class InfoSalleController extends AbstractController
             'demandeInstallationEnCours' => $demandeInstallationEnCours,
             'demandeDesinstallationEnCours' => $demandeDesinstallationEnCours,
             'saInstalle' => $saInstalle,
+            'hasAnySA' => $hasAnySA,
             'nbSaDisponibles' => $nbSaDisponibles,
             'nbSaBientotDisponibles' => $nbSaBientotDisponibles,
         ]);

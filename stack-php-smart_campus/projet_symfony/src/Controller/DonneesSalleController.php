@@ -37,8 +37,8 @@ final class DonneesSalleController extends AbstractController
                 $min = 0.0; $max = 40.0;
                 $vertMin = 17.0; $vertMax = 21.0;
 
-                $jauneFroidMin = 15.0;
-                $jauneChaudMax = 23.9;
+                $jauneFroidMin = 14.0;
+                $jauneChaudMax = 23.0;
                 $labelIdeal = "Idéal: 17-21°C";
             }
             // Été (Juin (6) à Octobre (10))

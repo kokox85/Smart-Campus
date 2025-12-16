@@ -1,0 +1,139 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil CM - Smart Campus{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .dashboard-container {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            min-height: calc(100vh - 60px);
+            padding: 60px;
+        }
+
+        .dashboard-container h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .welcome-message {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin-bottom: 50px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .dashboard-card svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-card h2 {
+            color: #2c3e50;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .dashboard-card p {
+            color: #7f8c8d;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .card-primary {
+            border-top: 4px solid #3498db;
+        }
+
+        .card-success {
+            border-top: 4px solid #2ecc71;
+        }
+
+        .card-warning {
+            border-top: 4px solid #f39c12;
+        }
+
+        .card-danger {
+            border-top: 4px solid #e74c3c;
+        }
+
+        .card-info {
+            border-top: 4px solid #6ba6b6;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="dashboard-container">
+    <h1>Tableau de bord - Chargé de Mission</h1>
+    <p class="welcome-message">Bienvenue {{ app.user.prenom }} {{ app.user.nom }}</p>
+
+    <div class="dashboard-grid">
+        <a href="{{ path('app_selectionner_salle') }}" class="dashboard-card card-primary">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="3" width="18" height="18" rx="2" stroke="#3498db" stroke-width="2"/>
+                <line x1="3" y1="9" x2="21" y2="9" stroke="#3498db" stroke-width="2"/>
+                <line x1="9" y1="9" x2="9" y2="21" stroke="#3498db" stroke-width="2"/>
+            </svg>
+            <h2>Gestion des salles</h2>
+            <p>Gérer les salles, leurs caractéristiques et équipements</p>
+        </a>
+
+        <a href="{{ path('app_historique') }}" class="dashboard-card card-info">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" stroke="#6ba6b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h2>Historique des données</h2>
+            <p>Consulter l'historique des données environnementales</p>
+        </a>
+
+        <a href="{{ path('app_donnees_salle') }}" class="dashboard-card card-success">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3 3v18h18" stroke="#2ecc71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M18 17l-5-5-4 4-4-4" stroke="#2ecc71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h2>Données en temps réel</h2>
+            <p>Visualiser les données simulées des salles</p>
+        </a>
+
+        <a href="{{ path('app_change_password') }}" class="dashboard-card card-warning">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" stroke="#f39c12" stroke-width="2" fill="none"/>
+                <circle cx="12" cy="12" r="3" stroke="#f39c12" stroke-width="2" fill="none"/>
+            </svg>
+            <h2>Mon compte</h2>
+            <p>Modifier mon mot de passe et gérer mon profil</p>
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -8,13 +8,19 @@ use App\Entity\Salle;
 use App\Entity\SystemeAcquisition;
 use App\Entity\Demande;
 use App\Entity\Donnees;
+use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class AppFixtures extends Fixture
 {
     private array $sallesCreees = [];
     private array $systemesAcquisition = [];
+    
+    public function __construct(private UserPasswordHasherInterface $passwordHasher)
+    {
+    }
 
     public function load(ObjectManager $manager): void
     {
@@ -195,6 +201,28 @@ class AppFixtures extends Fixture
                 }
             }
         }
+
+        // ========================================
+        // UTILISATEURS
+        // ========================================
+        
+        // Chargé de Mission
+        $userCM = new User();
+        $userCM->setEmail('cm@smartcampus.fr');
+        $userCM->setNom('Martin');
+        $userCM->setPrenom('Sophie');
+        $userCM->setRoles(['ROLE_CM']);
+        $userCM->setPassword($this->passwordHasher->hashPassword($userCM, 'password123'));
+        $manager->persist($userCM);
+
+        // Technicien
+        $userTech = new User();
+        $userTech->setEmail('tech@smartcampus.fr');
+        $userTech->setNom('Dubois');
+        $userTech->setPrenom('Pierre');
+        $userTech->setRoles(['ROLE_TECHNICIEN']);
+        $userTech->setPassword($this->passwordHasher->hashPassword($userTech, 'password123'));
+        $manager->persist($userTech);
 
         $manager->flush();
     }

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - Smart Campus</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #6ba6b6 0%, #4a8a9a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 450px;
+            padding: 50px 40px;
+            text-align: center;
+        }
+
+        .logo {
+            margin-bottom: 30px;
+        }
+
+        .logo svg {
+            width: 80px;
+            height: 80px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 0.95em;
+        }
+
+        .alert {
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            text-align: left;
+            font-size: 0.9em;
+        }
+
+        .alert-danger {
+            background-color: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #6ba6b6;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: #6ba6b6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            background: #5a95a5;
+        }
+
+        .info-box {
+            margin-top: 40px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #6ba6b6;
+        }
+
+        .info-box h3 {
+            color: #6ba6b6;
+            font-size: 1em;
+            margin-bottom: 15px;
+        }
+
+        .credentials {
+            text-align: left;
+            font-size: 0.9em;
+            line-height: 1.8;
+        }
+
+        .credentials strong {
+            color: #333;
+        }
+
+        .credentials code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="3" width="7" height="7" rx="1" stroke="#6ba6b6" stroke-width="2" fill="none"/>
+                <rect x="14" y="3" width="7" height="7" rx="1" stroke="#6ba6b6" stroke-width="2" fill="none"/>
+                <rect x="3" y="14" width="7" height="7" rx="1" stroke="#6ba6b6" stroke-width="2" fill="none"/>
+                <rect x="14" y="14" width="7" height="7" rx="1" stroke="#6ba6b6" stroke-width="2" fill="none"/>
+                <circle cx="6.5" cy="6.5" r="1.5" fill="#6ba6b6"/>
+                <circle cx="17.5" cy="6.5" r="1.5" fill="#6ba6b6"/>
+                <circle cx="6.5" cy="17.5" r="1.5" fill="#6ba6b6"/>
+                <circle cx="17.5" cy="17.5" r="1.5" fill="#6ba6b6"/>
+            </svg>
+        </div>
+
+        <h1>Smart Campus</h1>
+        <p class="subtitle">Connectez-vous à votre espace</p>
+
+        {% if error %}
+            <div class="alert alert-danger">
+                {% if error.messageKey == 'Invalid credentials.' %}
+                    Email ou mot de passe incorrect
+                {% else %}
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <form method="post">
+            <div class="form-group">
+                <label for="username">Email</label>
+                <input type="email" 
+                       id="username" 
+                       name="_username" 
+                       value="{{ last_username }}" 
+                       required 
+                       autofocus
+                       placeholder="votre.email@smartcampus.fr">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" 
+                       id="password" 
+                       name="_password" 
+                       required
+                       placeholder="••••••••">
+            </div>
+
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+            <button type="submit" class="btn-login">Se connecter</button>
+        </form>
+
+        <div class="info-box">
+            <h3>Comptes de test disponibles</h3>
+            <div class="credentials">
+                <strong>Chargé de Mission (CM):</strong><br>
+                Email: <code>cm@smartcampus.fr</code><br>
+                Mot de passe: <code>password123</code>
+                <br><br>
+                <strong>Technicien:</strong><br>
+                Email: <code>tech@smartcampus.fr</code><br>
+                Mot de passe: <code>password123</code>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

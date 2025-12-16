@@ -235,7 +235,17 @@
             </ul>
         </nav>
         <div class="user-info">
-            <span>Connecté : <span class="user-role">{% block user_role %}Visiteur{% endblock %}</span></span>
+            {% if app.user %}
+                <span>Connecté : <span class="user-role">
+                    {% if 'ROLE_CM' in app.user.roles %}CM
+                    {% elseif 'ROLE_TECHNICIEN' in app.user.roles %}TECHNICIEN
+                    {% else %}Utilisateur{% endif %}
+                </span></span>
+                <span style="margin: 0 8px; color: #7f8c8d;">|</span>
+                <a href="{{ path('app_logout') }}" style="color: #e74c3c; text-decoration: none; font-weight: bold;">Déconnexion</a>
+            {% else %}
+                <a href="{{ path('app_login') }}" style="color: white; text-decoration: none; font-weight: bold;">Se connecter</a>
+            {% endif %}
         </div>
     </div>
 </header>

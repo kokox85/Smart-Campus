@@ -144,6 +144,40 @@
             font-family: 'Courier New', monospace;
             color: #495057;
         }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input[type="password"],
+        .password-wrapper input[type="text"] {
+            padding-right: 50px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.5;
+        }
+
+        .toggle-password:hover {
+            opacity: 0.8;
+        }
+
+        .toggle-password svg {
+            width: 20px;
+            height: 20px;
+            stroke: #666;
+        }
     </style>
 </head>
 <body>
@@ -188,11 +222,19 @@
 
             <div class="form-group">
                 <label for="password">Mot de passe</label>
-                <input type="password" 
-                       id="password" 
-                       name="_password" 
-                       required
-                       placeholder="••••••••">
+                <div class="password-wrapper">
+                    <input type="password" 
+                           id="password" 
+                           name="_password" 
+                           required
+                           placeholder="••••••••">
+                    <button type="button" class="toggle-password" onclick="togglePassword('password')">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="12" cy="12" r="3" stroke-width="2"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
@@ -200,18 +242,49 @@
             <button type="submit" class="btn-login">Se connecter</button>
         </form>
 
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="{{ path('app_forgot_password') }}" style="color: #6ba6b6; text-decoration: none; font-size: 0.95em;">
+                Mot de passe oublié ?
+            </a>
+        </div>
+
         <div class="info-box">
             <h3>Comptes de test disponibles</h3>
             <div class="credentials">
                 <strong>Chargé de Mission (CM):</strong><br>
-                Email: <code>cm@smartcampus.fr</code><br>
+                Email: <code>chargerdemission@yahoo.com</code><br>
                 Mot de passe: <code>password123</code>
                 <br><br>
                 <strong>Technicien:</strong><br>
-                Email: <code>tech@smartcampus.fr</code><br>
+                Email: <code>technicien.smartcampus@yahoo.com</code><br>
                 Mot de passe: <code>password123</code>
+            </div>
+            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #dee2e6;">
+                <small style="color: #666; display: block; margin-bottom: 10px;">
+                    Mot de passe modifié ? Réinitialisez les comptes :
+                </small>
+                <a href="{{ path('app_reset_default_passwords') }}" 
+                   style="display: inline-block; padding: 8px 16px; background: #f39c12; color: white; text-decoration: none; border-radius: 6px; font-size: 0.85em; font-weight: bold;"
+                   onclick="return confirm('Réinitialiser les mots de passe des comptes de test à \'password123\' ?');">
+                    🔄 Réinitialiser les mots de passe
+                </a>
             </div>
         </div>
     </div>
+
+    <script>
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const button = input.nextElementSibling;
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke-width="2"/><line x1="1" y1="1" x2="23" y2="23" stroke-width="2" stroke-linecap="round"/></svg>';
+            } else {
+                input.type = 'password';
+                button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke-width="2"/></svg>';
+            }
+        }
+    </script>
 </body>
 </html>

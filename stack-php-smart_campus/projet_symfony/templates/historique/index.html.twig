@@ -7,7 +7,7 @@
 {% block body %}
 <style>
     .container {
-        max-width: 1200px;
+        max-width: 1400px;
         margin: 2em auto;
         padding: 20px;
     }
@@ -86,7 +86,27 @@
         border-radius: 10px;
         padding: 25px;
         box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        min-height: 500px;
+        margin-bottom: 30px;
+    }
+    
+    .chart-title {
+        font-size: 1.5em;
+        font-weight: bold;
+        margin-bottom: 10px;
+        text-align: center;
+        color: #333;
+    }
+    
+    .chart-info {
+        text-align: center;
+        color: #666;
+        font-size: 0.9em;
+        margin-bottom: 15px;
+    }
+    
+    .chart-wrapper {
+        height: 400px;
+        position: relative;
     }
     
     .no-data {
@@ -112,6 +132,31 @@
     .info-box p {
         margin: 0;
         color: #004085;
+    }
+    
+    .charts-grid {
+        display: grid;
+        gap: 30px;
+    }
+    
+    .zoom-controls {
+        text-align: center;
+        margin-bottom: 15px;
+    }
+    
+    .zoom-btn {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        margin: 0 5px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+    
+    .zoom-btn:hover {
+        background: #5a6268;
     }
 </style>
 
@@ -146,90 +191,348 @@
                 </div>
                 
                 <div class="form-group">
-                    <label for="date_debut">Date et heure de début</label>
+                    <label for="date_debut">📅 Date et heure de début</label>
                     <input type="datetime-local" 
                            name="date_debut" 
                            id="date_debut" 
                            class="form-control" 
                            value="{{ dateDebut }}"
                            required>
-                    <small style="color: #666;">Ex: 03/12/2025 à 09:00</small>
                 </div>
                 
                 <div class="form-group">
-                    <label for="date_fin">Date et heure de fin</label>
+                    <label for="date_fin">📅 Date et heure de fin</label>
                     <input type="datetime-local" 
                            name="date_fin" 
                            id="date_fin" 
                            class="form-control" 
                            value="{{ dateFin }}"
                            required>
-                    <small style="color: #666;">Ex: 03/12/2025 à 14:00</small>
                 </div>
             </div>
             
             <button type="submit" class="btn btn-center">
-                🔍 Afficher le graphique
+                🔍 Afficher les graphiques
             </button>
         </form>
     </div>
     
     {% if salle %}
-        <div class="info-box">
-            <p>
-                <strong>📍 Salle sélectionnée :</strong> {{ salle.nomSalle }} | 
-                <strong>📅 Période :</strong> {{ dateDebut|date('d/m/Y H:i') }} - {{ dateFin|date('d/m/Y H:i') }}
-            </p>
-        </div>
+    <div class="info-box">
+        <p>
+            <strong>📍 Salle sélectionnée :</strong> {{ salle.nomSalle }} |
+            <strong>📅 Période :</strong> {{ dateDebut|date('d/m/Y H:i') }} - {{ dateFin|date('d/m/Y H:i') }}
+        </p>
+        <p style="margin-top: 8px;">
+            <strong>💡 Astuce :</strong> Utilisez la molette de la souris pour zoomer/dézoomer. Cliquez-glissez pour vous déplacer dans le graphique.
+        </p>
+    </div>
     {% endif %}
     
-    {% if chartTemperature or chartCO2 or chartHumidite %}
-        <div style="display: grid; grid-template-columns: 1fr; gap: 30px;">
-            {% if chartTemperature %}
-                <div class="chart-container">
-                    <div style="height: 400px;">
-                        {{ render_chart(chartTemperature, {'class': 'chart-temperature'}) }}
-                    </div>
-                </div>
-            {% endif %}
-            
-            {% if chartCO2 %}
-                <div class="chart-container">
-                    <div style="height: 400px;">
-                        {{ render_chart(chartCO2, {'class': 'chart-co2'}) }}
-                    </div>
-                </div>
-            {% endif %}
-            
-            {% if chartHumidite %}
-                <div class="chart-container">
-                    <div style="height: 400px;">
-                        {{ render_chart(chartHumidite, {'class': 'chart-humidite'}) }}
-                    </div>
-                </div>
-            {% endif %}
-        </div>
-    {% else %}
+    {% set hasData = (donneesTemperature|length > 2) or (donneesCO2|length > 2) or (donneesHumidite|length > 2) %}
+    
+    {% if hasData %}
+    <div class="charts-grid">
+        {% if donneesTemperature|length > 2 %}
         <div class="chart-container">
-            <div class="no-data">
-                <div style="font-size: 48px; margin-bottom: 20px;">📈</div>
-                <h3>Aucune donnée à afficher</h3>
-                <p>Veuillez sélectionner une salle et une période de temps pour visualiser les données.</p>
+            <h2 class="chart-title">🌡️ Température (°C)</h2>
+            <div class="chart-info" id="infoTemp">{{ donneesTemperature|length }} points de données</div>
+            <div class="zoom-controls">
+                <button class="zoom-btn" onclick="resetZoom('chartTemperature')">↺ Réinitialiser le zoom</button>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="chartTemperature"></canvas>
             </div>
         </div>
+        {% endif %}
+        
+        {% if donneesCO2|length > 2 %}
+        <div class="chart-container">
+            <h2 class="chart-title">💨 CO2 (ppm)</h2>
+            <div class="chart-info" id="infoCO2">{{ donneesCO2|length }} points de données</div>
+            <div class="zoom-controls">
+                <button class="zoom-btn" onclick="resetZoom('chartCO2')">↺ Réinitialiser le zoom</button>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="chartCO2"></canvas>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if donneesHumidite|length > 2 %}
+        <div class="chart-container">
+            <h2 class="chart-title">💧 Humidité (%)</h2>
+            <div class="chart-info" id="infoHumidite">{{ donneesHumidite|length }} points de données</div>
+            <div class="zoom-controls">
+                <button class="zoom-btn" onclick="resetZoom('chartHumidite')">↺ Réinitialiser le zoom</button>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="chartHumidite"></canvas>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+    <script>
+        // Données brutes
+        const donneesTemperatureRaw = {{ donneesTemperature|raw }};
+        const donneesCO2Raw = {{ donneesCO2|raw }};
+        const donneesHumiditeRaw = {{ donneesHumidite|raw }};
+        
+        // Stocker les instances des charts
+        const charts = {};
+        
+        // Configuration commune
+        function getCommonOptions(chartId) {
+            return {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' + context.parsed.y.toFixed(2);
+                            }
+                        }
+                    },
+                    zoom: {
+                        zoom: {
+                            wheel: {
+                                enabled: true,
+                                speed: 0.1
+                            },
+                            pinch: {
+                                enabled: true
+                            },
+                            mode: 'x'
+                        },
+                        pan: {
+                            enabled: true,
+                            mode: 'x'
+                        },
+                        limits: {
+                            x: {min: 'original', max: 'original'}
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        type: 'time',
+                        time: {
+                            displayFormats: {
+                                minute: 'HH:mm',
+                                hour: 'dd/MM HH:mm',
+                                day: 'dd/MM'
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Date et heure'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: chartId === 'chartTemperature' ? 'Température (°C)' : 
+                                  chartId === 'chartCO2' ? 'CO2 (ppm)' : 'Humidité (%)'
+                        }
+                    }
+                }
+            };
+        }
+        
+        // Fonction de reset du zoom
+        function resetZoom(chartId) {
+            if (charts[chartId]) {
+                charts[chartId].resetZoom();
+            }
+        }
+        
+        {% if donneesTemperature|length > 2 %}
+        // Graphique Température
+        (function() {
+            try {
+                const minTime = Math.min(...donneesTemperatureRaw.map(d => d.x));
+                const maxTime = Math.max(...donneesTemperatureRaw.map(d => d.x));
+                
+                const ctx = document.getElementById('chartTemperature').getContext('2d');
+                charts.chartTemperature = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        datasets: [
+                            {
+                                label: 'Température',
+                                data: donneesTemperatureRaw,
+                                borderColor: 'rgba(54, 162, 235, 1)',
+                                backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                                borderWidth: 2,
+                                pointRadius: 2,
+                                tension: 0.4,
+                                fill: false
+                            },
+                            {
+                                label: 'Seuil optimal (19°C)',
+                                data: [{x: minTime, y: 19}, {x: maxTime, y: 19}],
+                                borderColor: 'rgba(76, 175, 80, 1)',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                pointRadius: 0,
+                                fill: false
+                            },
+                            {
+                                label: 'Seuil min (17°C)',
+                                data: [{x: minTime, y: 17}, {x: maxTime, y: 17}],
+                                borderColor: 'rgba(255, 152, 0, 1)',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                pointRadius: 0,
+                                fill: false
+                            },
+                            {
+                                label: 'Seuil max (21°C)',
+                                data: [{x: minTime, y: 21}, {x: maxTime, y: 21}],
+                                borderColor: 'rgba(244, 67, 54, 1)',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                pointRadius: 0,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: getCommonOptions('chartTemperature')
+                });
+                
+                console.log('Chart Température créé avec succès');
+            } catch(e) {
+                console.error('Erreur création chart Température:', e);
+            }
+        })();
+        {% endif %}
+        
+        {% if donneesCO2|length > 2 %}
+        // Graphique CO2
+        (function() {
+            try {
+                const minTime = Math.min(...donneesCO2Raw.map(d => d.x));
+                const maxTime = Math.max(...donneesCO2Raw.map(d => d.x));
+                
+                const ctx = document.getElementById('chartCO2').getContext('2d');
+                charts.chartCO2 = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        datasets: [
+                            {
+                                label: 'CO2',
+                                data: donneesCO2Raw,
+                                borderColor: 'rgba(54, 162, 235, 1)',
+                                backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                                borderWidth: 2,
+                                pointRadius: 2,
+                                tension: 0.4,
+                                fill: false
+                            },
+                            {
+                                label: 'Zone verte (1000 ppm)',
+                                data: [{x: minTime, y: 1000}, {x: maxTime, y: 1000}],
+                                borderColor: 'rgba(76, 175, 80, 1)',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                pointRadius: 0,
+                                fill: false
+                            },
+                            {
+                                label: 'Zone orange (1500 ppm)',
+                                data: [{x: minTime, y: 1500}, {x: maxTime, y: 1500}],
+                                borderColor: 'rgba(255, 152, 0, 1)',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                pointRadius: 0,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: getCommonOptions('chartCO2')
+                });
+                
+                console.log('Chart CO2 créé avec succès');
+            } catch(e) {
+                console.error('Erreur création chart CO2:', e);
+            }
+        })();
+        {% endif %}
+        
+        {% if donneesHumidite|length > 2 %}
+        // Graphique Humidité
+        (function() {
+            try {
+                const minTime = Math.min(...donneesHumiditeRaw.map(d => d.x));
+                const maxTime = Math.max(...donneesHumiditeRaw.map(d => d.x));
+                
+                const ctx = document.getElementById('chartHumidite').getContext('2d');
+                charts.chartHumidite = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        datasets: [
+                            {
+                                label: 'Humidité',
+                                data: donneesHumiditeRaw,
+                                borderColor: 'rgba(54, 162, 235, 1)',
+                                backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                                borderWidth: 2,
+                                pointRadius: 2,
+                                tension: 0.4,
+                                fill: false
+                            },
+                            {
+                                label: 'Seuil critique (70%)',
+                                data: [{x: minTime, y: 70}, {x: maxTime, y: 70}],
+                                borderColor: 'rgba(244, 67, 54, 1)',
+                                borderWidth: 2,
+                                borderDash: [5, 5],
+                                pointRadius: 0,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: getCommonOptions('chartHumidite')
+                });
+                
+                console.log('Chart Humidité créé avec succès');
+            } catch(e) {
+                console.error('Erreur création chart Humidité:', e);
+            }
+        })();
+        {% endif %}
+    </script>
+    {% else %}
+    <div class="no-data">
+        <i class="fas fa-chart-line"></i>
+        <p>Aucune donnée à afficher. Veuillez sélectionner un bâtiment, une salle et une période.</p>
+    </div>
     {% endif %}
+
 </div>
 
 <script>
-    // Définir une date par défaut (aujourd'hui)
     document.addEventListener('DOMContentLoaded', function() {
         const dateDebutInput = document.getElementById('date_debut');
         const dateFinInput = document.getElementById('date_fin');
         
-        // Si les champs sont vides, mettre une valeur par défaut
         if (!dateDebutInput.value) {
             const now = new Date();
             const debut = new Date(now);
+            debut.setDate(debut.getDate() - 7);
             debut.setHours(9, 0, 0, 0);
             dateDebutInput.value = formatDateTimeLocal(debut);
         }

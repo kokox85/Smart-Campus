@@ -36,6 +36,7 @@ security:
         - { path: ^/admin/reset-default-passwords, roles: PUBLIC_ACCESS }
         - { path: ^/$, roles: PUBLIC_ACCESS }
         - { path: ^/page-de-liens, roles: PUBLIC_ACCESS }
+        - { path: ^/gestion-salle$, roles: PUBLIC_ACCESS }
         - { path: ^/debug-user, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/accueil-technicien, roles: ROLE_TECHNICIEN }
         - { path: ^/accueil-cm, roles: ROLE_CM }
@@ -43,7 +44,6 @@ security:
         - { path: ^/gestion-sa, roles: ROLE_TECHNICIEN }
         - { path: ^/consultation-demandes, roles: ROLE_TECHNICIEN }
         - { path: ^/documentation-sa, roles: ROLE_TECHNICIEN }
-        - { path: ^/gestion-salle, roles: ROLE_CM }
         - { path: ^/info-salle, roles: ROLE_CM }
         - { path: ^/modifier-salle, roles: ROLE_CM }
         - { path: ^/ajouter-salle, roles: ROLE_CM }

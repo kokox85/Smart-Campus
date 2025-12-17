@@ -16,6 +16,13 @@ final class GestionSalleController extends AbstractController
     #[Route('/gestion-salle', name: 'app_gestion_salle', methods: ['GET', 'POST'])]
     public function index(Request $request, EntityManagerInterface $em): Response
     {
+        // Vérifier que l'utilisateur est connecté et a le rôle CM
+        $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
+        
+        if (!$this->isGranted('ROLE_CM')) {
+            throw $this->createAccessDeniedException('Accès réservé aux Chargés de Mission uniquement.');
+        }
+        
         // Traitement du formulaire d'ajout de salle (POST)
         if ($request->isMethod('POST')) {
             $nomSalle = $request->request->get('nom_salle');

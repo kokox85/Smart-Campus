@@ -208,7 +208,7 @@ class AppFixtures extends Fixture
         
         // Chargé de Mission
         $userCM = new User();
-        $userCM->setEmail('cm@smartcampus.fr');
+        $userCM->setEmail('chargerdemission@yahoo.com');
         $userCM->setNom('Martin');
         $userCM->setPrenom('Sophie');
         $userCM->setRoles(['ROLE_CM']);
@@ -217,7 +217,7 @@ class AppFixtures extends Fixture
 
         // Technicien
         $userTech = new User();
-        $userTech->setEmail('tech@smartcampus.fr');
+        $userTech->setEmail('technicien.smartcampus@yahoo.com');
         $userTech->setNom('Dubois');
         $userTech->setPrenom('Pierre');
         $userTech->setRoles(['ROLE_TECHNICIEN']);

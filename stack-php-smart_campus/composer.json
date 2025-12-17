@@ -1,5 +1,12 @@
 {
     "require": {
-        "symfony/security-bundle": "^7.3"
+        "symfony/security-bundle": "^7.3",
+        "symfony/mailer": "^7.4",
+        "symfony/flex": "^2.10"
+    },
+    "config": {
+        "allow-plugins": {
+            "symfony/flex": true
+        }
     }
 }

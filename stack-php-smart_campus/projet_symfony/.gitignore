@@ -12,6 +12,7 @@
 ###> phpunit/phpunit ###
 /phpunit.xml
 /.phpunit.cache/
+.phpunit.result.cache
 ###< phpunit/phpunit ###
 
 ###> symfony/asset-mapper ###
@@ -19,6 +20,6 @@
 /assets/vendor/
 ###< symfony/asset-mapper ###
 
-
-Kolan Le Plus belle Homme de France, je suis amoureux de lui <3, je l'aime de tout mon coeur.
-je suis l'etre supreme qui a creez les Hommes avec des gros bazouzouzou et des grosses fesses rebondies
+###> OS files ###
+.DS_Store
+###< OS files ###

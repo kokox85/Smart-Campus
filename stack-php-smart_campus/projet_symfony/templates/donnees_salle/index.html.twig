@@ -1,0 +1,402 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Données Salle{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+
+        /* ------- CONTENEUR & TITRES ------- */
+        .page-container {
+            width: 90%;
+            margin: auto;
+            padding-top: 20px;
+            font-family: "Inter", sans-serif;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #2d2d2d;
+        }
+
+        /* ------- SELECTEURS & BOUTONS ------- */
+        select {
+            width: 350px;
+            padding: 12px 15px;
+            margin: 10px 0 20px 0;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+            background: #fff;
+            transition: 0.25s;
+        }
+
+        select:focus {
+            border-color: #4ca6ff;
+            box-shadow: 0 0 0 3px rgba(76,166,255,0.2);
+            outline: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #4ca6ff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-left: 5px;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #1d8dff;
+        }
+
+        /* ------- CARTE D’INFORMATION SALLE ------- */
+        .info-card {
+            background: #fff;
+            border-radius: 15px;
+            padding: 20px 25px;
+            margin-top: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+        }
+
+        .info-card h2 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        /* ------- GRILLE DES INDICATEURS ------- */
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        .info-item {
+            background: #fff;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+            /* Vert par défaut pour optimal */
+            border-left: 5px solid #35c759;
+        }
+
+        /* Styles conditionnels pour les items en danger (Rouge) et Alerte (Jaune) */
+        .info-item.danger-bas, .info-item.danger-haut {
+            border-left: 5px solid #ff4c4c; /* Rouge */
+        }
+        .info-item.warning {
+            border-left: 5px solid #ffb300; /* Jaune/Orange */
+        }
+
+        /* STYLES CORRIGÉS POUR L'AFFICHAGE NOM + STATUT */
+        .info-item .label-name {
+            font-size: 15px;
+            color: #6c6c6c;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        /* CORRECTION: Ajout d'une div parent pour aligner Nom et Statut si nécessaire */
+        .info-header {
+            display: flex;
+            justify-content: space-between; /* Pour mettre le nom à gauche et le statut à droite (facultatif) */
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .status-label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 8px; /* Espace avant la valeur principale (Value) */
+            line-height: 1.2;
+        }
+
+        .info-item .value {
+            font-size: 30px;
+            font-weight: 600;
+            /* CORRECTION: Ajout d'une marge pour l'écart */
+            margin-top: 5px;
+            margin-bottom: 15px; /* Augmenté l'espacement pour l'écart désiré */
+            color: #333;
+        }
+
+        /* ------- BARRES DE PROGRESSION ------- */
+
+        .progress-container {
+            margin-top: 15px;
+            background: #e6e6e6;
+            border-radius: 8px;
+            height: 14px;
+            overflow: hidden;
+        }
+
+        /* La classe de base ne définit plus de couleur pour éviter les conflits */
+        .progress-bar {
+            height: 100%;
+            transition: width 0.3s;
+        }
+
+        /* Classes spécifiques pour forcer la couleur de la barre */
+        .progress-bar-optimal {
+            background: #35c759 !important; /* Vert */
+        }
+
+        .progress-bar-danger {
+            background: #ff4c4c !important; /* Rouge */
+        }
+        .progress-bar-warning {
+            background: #ffb300 !important; /* Jaune */
+        }
+
+        /* Ancienne classe .label si elle est utilisée ailleurs */
+        .info-item .label {
+            font-size: 15px;
+            color: #6c6c6c;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="page-container">
+        <h1>Données de la salle</h1>
+
+        <form method="POST">
+            <select id="id_batiment" name="batiment">
+                <option value="">-- Choisir un bâtiment --</option>
+                {% for batiment in batiments %}
+                    <option value="{{ batiment.id }}"
+                            {% if batiment.id == idBatimentChoisi %}selected{% endif %}
+                    >
+                        {{ batiment.nomBatiment }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select id="id_salle" name="salle" required
+                    {% if not salleChoisie %}disabled{% endif %}
+            >
+                <option value="">-- Choisir une salle --</option>
+                {% if idBatimentChoisi and not salleChoisie %}
+                    {# Ce cas sera géré par le JavaScript à l'initialisation #}
+                {% elseif salleChoisie %}
+                    <option value="{{ salleChoisie.id }}" selected>
+                        {{ salleChoisie.nomSalle }}
+                    </option>
+                {% endif %}
+            </select>
+
+            <button type="submit" style="display:none;">Afficher les données</button>
+        </form>
+
+        <hr>
+
+        {# Affichage informations salle #}
+        {% if salleChoisie is defined and salleChoisie %}
+            <div class="info-card">
+                <h2>{{ salleChoisie.nomSalle }}</h2>
+
+                <p>
+                    <span style="font-weight: 600;">Statut capteur :</span>
+                    {{ capteur is defined and capteur ? capteur : '—' }}
+                </p>
+
+                {% if dateCreationCapteur is defined and dateCreationCapteur %}
+                    <p style="margin-top: -10px;">
+                        <span style="font-weight: 600;">Créé le :</span>
+                        {{ dateCreationCapteur|date('d/m/Y') }}
+                    </p>
+                {% endif %}
+
+                <p>
+                    <span style="font-weight: 600;">Dernière mise à jour :</span>
+                    {{ derniereDate is defined and derniereDate ? (derniereDate|date('d/m/Y H:i:s')) : '—' }}
+                </p>
+            </div>
+        {% endif %}
+
+        {# Cartes pour les indicateurs environnementaux filtrés (Température, CO2, Humidité) #}
+        {% if donnees is not empty %}
+            <div class="info-grid">
+                {% for item in donnees %}
+                    {% set d = item.donnee %}
+
+                    {# Déterminer le nom à afficher et l'unité en normalisant le nom de la donnée #}
+                    {% set nomOriginal = d.nom|lower %}
+                    {% set nomAffichage = '' %}
+                    {% set unite = '' %}
+                    {% set minAffichage = '' %}
+                    {% set maxAffichage = '' %}
+
+
+                    {# Vérification du type de donnée et définition du nom, de l'unité et des bornes pour l'affichage #}
+                    {% if nomOriginal == 'co2' %}
+                        {% set nomAffichage = 'CO2' %}
+                        {% set unite = ' ppm' %}
+                        {% set minAffichage = '400 ppm' %}
+                        {% set maxAffichage = '2000 ppm' %}
+                    {% elseif nomOriginal == 'temperature' %}
+                        {% set nomAffichage = 'Température' %}
+                        {% set unite = '°C' %}
+                        {% set minAffichage = '0°C' %}
+                        {% set maxAffichage = '40°C' %}
+                    {% elseif nomOriginal == 'humidite' %}
+                        {% set nomAffichage = 'Humidité' %}
+                        {% set unite = ' %' %}
+                        {% set minAffichage = '20%' %}
+                        {% set maxAffichage = '80%' %}
+                    {% endif %}
+
+                    {# On affiche la carte UNIQUEMENT si le nom a été défini #}
+                    {% if nomAffichage is not empty %}
+                        {% set itemClass = item.statutClasse ?: 'optimal' %}
+                        <div class="info-item {{ itemClass }}">
+
+                            {# Définition de la couleur du statut (pour le texte) en fonction de la classe #}
+                            {% set couleurStatut = '#35c759' %}
+                            {% if item.statutClasse starts with 'danger' %}
+                                {% set couleurStatut = '#ff4c4c' %}
+                            {% elseif item.statutClasse == 'warning' %}
+                                {% set couleurStatut = '#ffb300' %}
+                            {% endif %}
+
+                            <div class="info-header">
+                                {# NOM DE LA DONNÉE #}
+                                <div class="label-name">{{ nomAffichage }}</div>
+
+                                {# STATUT (Optimal, Élevé, etc.) #}
+                                <div class="status-label" style="color: {{ couleurStatut }};">
+                                    {{ item.statutLabel }}
+                                </div>
+                            </div>
+
+                            {# VALEUR PRINCIPALE (Ajustement de la marge dans le CSS) #}
+                            <div class="value">
+                                {{ d.valeur }}{{ unite }}
+                            </div>
+
+                            {# DESCRIPTION (par exemple : 'Température ambiante') #}
+                            {% if d.description %}
+                                <div class="label" style="margin-top:-5px; font-size:0.9em; color:#888;">
+                                    {{ d.description }}
+                                </div>
+                            {% endif %}
+
+                            {# Affichage de la barre de progression #}
+                            <div class="progress-container" aria-hidden="true">
+
+                                {% set barClass = 'progress-bar-optimal' %}
+                                {% if item.statutClasse starts with 'danger' %}
+                                    {% set barClass = 'progress-bar-danger' %}
+                                {% elseif item.statutClasse == 'warning' %}
+                                    {% set barClass = 'progress-bar-warning' %}
+                                {% endif %}
+
+                                <div class="progress-bar {{ barClass }}" style="width:{{ item.pourcentage }}%;"></div>
+                            </div>
+
+                            {# Libellés sous la barre de progression : Min, Idéal, Max #}
+                            <div style="display:flex; justify-content:space-between; font-size:12px; color:#6c6c6c; margin-top:5px;">
+
+                                {% set couleurIdeal = couleurStatut %}
+
+                                <span>{{ minAffichage }}</span>
+                                <span style="color: {{ couleurIdeal }};">{{ item.labelIdeal }}</span>
+                                <span>{{ maxAffichage }}</span>
+
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% elseif idSalleChoisie %}
+            <p>Aucune donnée de capteur pertinente trouvée pour cette salle.</p>
+        {% endif %}
+    </div>
+
+    {# SCRIPT JAVASCRIPT POUR LE FILTRAGE DYNAMIQUE ET LA SOUMISSION AUTO #}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const batimentSelect = document.getElementById('id_batiment');
+            const salleSelect = document.getElementById('id_salle');
+            const form = document.querySelector('form');
+            const idSalleChoisie = "{{ idSalleChoisie }}";
+
+            const chargerSalles = async (batimentId) => {
+                salleSelect.innerHTML = '<option value="">-- Chargement... --</option>';
+                salleSelect.disabled = true;
+
+                if (!batimentId) {
+                    salleSelect.innerHTML = '<option value="">-- Choisir une salle --</option>';
+                    return;
+                }
+
+                try {
+                    const url = `{{ path('app_salles_par_batiment', {'idBatiment': 'PLACEHOLDER'}) }}`.replace('PLACEHOLDER', batimentId);
+                    const response = await fetch(url);
+
+                    if (!response.ok) {
+                        const errorBody = await response.text();
+                        console.error(`Erreur HTTP: ${response.status} lors du chargement des salles. Réponse du serveur:`, errorBody);
+                        throw new Error(`Erreur HTTP: ${response.status} lors du chargement des salles.`);
+                    }
+
+                    const salles = await response.json();
+
+                    salleSelect.innerHTML = '<option value="">-- Choisir une salle --</option>';
+
+                    if (salles.length === 0) {
+                        salleSelect.innerHTML = '<option value="">-- Aucune salle trouvée dans ce bâtiment --</option>';
+                    } else {
+                        salles.forEach(salle => {
+                            const option = document.createElement('option');
+                            option.value = salle.id;
+                            option.textContent = salle.nom;
+
+                            if (salle.id == idSalleChoisie) {
+                                option.selected = true;
+                            }
+
+                            salleSelect.appendChild(option);
+                        });
+                        salleSelect.disabled = false;
+                    }
+                } catch (error) {
+                    console.error("Erreur lors du chargement des salles (via fetch):", error);
+                    salleSelect.innerHTML = '<option value="">-- Erreur de chargement --</option>';
+                }
+            };
+
+            batimentSelect.addEventListener('change', (e) => {
+                const batimentId = e.target.value;
+                // Important : Réinitialiser la salle sélectionnée lors du changement de bâtiment
+                salleSelect.value = "";
+                chargerSalles(batimentId);
+            });
+
+            salleSelect.addEventListener('change', () => {
+                if (salleSelect.value) {
+                    // La sélection d'une salle soumet le formulaire automatiquement
+                    form.submit();
+                }
+            });
+
+            // Gère le cas où un bâtiment était sélectionné initialement (après une soumission)
+            const initialBatimentId = batimentSelect.value;
+            // On s'assure de recharger la liste des salles SEULEMENT si une salle n'est pas déjà chargée et que le bâtiment est défini
+            const salleOptions = Array.from(salleSelect.options).filter(opt => opt.value !== "");
+            if (initialBatimentId && salleOptions.length <= 1) {
+                chargerSalles(initialBatimentId);
+            }
+        });
+    </script>
+{% endblock %}

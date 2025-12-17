@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20251203141854 extends AbstractMigration
+final class Version20251211094628 extends AbstractMigration
 {
     public function getDescription(): string
     {
@@ -21,11 +21,11 @@ final class Version20251203141854 extends AbstractMigration
     {
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql('CREATE TABLE batiment (id INT AUTO_INCREMENT NOT NULL, nom_batiment VARCHAR(255) NOT NULL, nombre_etage INT NOT NULL, nombre_salle INT NOT NULL, adresse VARCHAR(255) NOT NULL, ville VARCHAR(255) NOT NULL, code_postal VARCHAR(10) NOT NULL, PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
-        $this->addSql('CREATE TABLE demande (id INT AUTO_INCREMENT NOT NULL, salle_id INT NOT NULL, systeme_acquisition_id INT NOT NULL, type_demande VARCHAR(255) NOT NULL, date_demande DATETIME NOT NULL, statut VARCHAR(255) NOT NULL, INDEX IDX_2694D7A5DC304035 (salle_id), INDEX IDX_2694D7A53572D180 (systeme_acquisition_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
+        $this->addSql('CREATE TABLE demande (id INT AUTO_INCREMENT NOT NULL, salle_id INT NOT NULL, systeme_acquisition_id INT DEFAULT NULL, type_demande VARCHAR(255) NOT NULL, date_demande DATETIME NOT NULL, statut VARCHAR(255) NOT NULL, INDEX IDX_2694D7A5DC304035 (salle_id), INDEX IDX_2694D7A53572D180 (systeme_acquisition_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
         $this->addSql('CREATE TABLE donnees (id INT AUTO_INCREMENT NOT NULL, salle_id INT NOT NULL, systeme_acquisition_id INT NOT NULL, nom VARCHAR(255) NOT NULL, valeur VARCHAR(255) NOT NULL, date_capture DATETIME NOT NULL, description LONGTEXT DEFAULT NULL, INDEX IDX_7956F5B4DC304035 (salle_id), INDEX IDX_7956F5B43572D180 (systeme_acquisition_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
         $this->addSql('CREATE TABLE etage (id INT AUTO_INCREMENT NOT NULL, batiment_id INT NOT NULL, numero_etage INT NOT NULL, nombre_salle INT NOT NULL, INDEX IDX_2DDCF14BD6F6891B (batiment_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
         $this->addSql('CREATE TABLE salle (id INT AUTO_INCREMENT NOT NULL, etage_id INT NOT NULL, nom_salle VARCHAR(255) NOT NULL, nombre_fenetre INT NOT NULL, exposition VARCHAR(255) NOT NULL, INDEX IDX_4E977E5C984CE93F (etage_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
-        $this->addSql('CREATE TABLE systeme_acquisition (id INT AUTO_INCREMENT NOT NULL, salle_id INT NOT NULL, statut VARCHAR(255) NOT NULL, date_creation DATETIME NOT NULL, statut_maintenance VARCHAR(255) NOT NULL, INDEX IDX_5F4381C9DC304035 (salle_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
+        $this->addSql('CREATE TABLE systeme_acquisition (id INT AUTO_INCREMENT NOT NULL, salle_id INT DEFAULT NULL, statut VARCHAR(255) NOT NULL, date_creation DATETIME NOT NULL, statut_maintenance VARCHAR(255) NOT NULL, INDEX IDX_5F4381C9DC304035 (salle_id), PRIMARY KEY(id)) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB');
         $this->addSql('ALTER TABLE demande ADD CONSTRAINT FK_2694D7A5DC304035 FOREIGN KEY (salle_id) REFERENCES salle (id)');
         $this->addSql('ALTER TABLE demande ADD CONSTRAINT FK_2694D7A53572D180 FOREIGN KEY (systeme_acquisition_id) REFERENCES systeme_acquisition (id)');
         $this->addSql('ALTER TABLE donnees ADD CONSTRAINT FK_7956F5B4DC304035 FOREIGN KEY (salle_id) REFERENCES salle (id)');

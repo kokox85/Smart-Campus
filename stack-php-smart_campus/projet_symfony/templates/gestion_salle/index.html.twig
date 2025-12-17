@@ -106,6 +106,55 @@
             border-radius: 5px;
         }
 
+        /* Couleurs pour les colonnes SA installé et Demande */
+        .sa-installe-oui {
+            color: #4caf50;
+        }
+
+        .sa-installe-non {
+            color: #f44336;
+        }
+
+        .demande-installation {
+            color: #ff9800;
+        }
+
+        .demande-desinstallation {
+            color: #f44336;
+        }
+
+        .demande-aucune {
+            color: #2196F3;
+        }
+
+        /* Styles pour le tri */
+        .page-container th.sortable {
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            transition: background-color 0.2s;
+        }
+
+        .page-container th.sortable:hover {
+            background-color: #c0c0c0;
+        }
+
+        .page-container th.sortable::after {
+            content: ' ↕';
+            opacity: 0.3;
+            font-size: 0.8em;
+        }
+
+        .page-container th.sort-asc::after {
+            content: ' ↑';
+            opacity: 1;
+        }
+
+        .page-container th.sort-desc::after {
+            content: ' ↓';
+            opacity: 1;
+        }
+
         /* Modal de confirmation */
         .modal-overlay {
             display: none;
@@ -312,9 +361,10 @@
             <table id="sallesTable">
                 <thead>
                 <tr>
-                    <th>Salle</th>
-                    <th>SA installé</th>
-                    <th>Demande</th>
+                    <th class="sortable" data-column="0" data-type="alpha">Salle</th>
+                    <th class="sortable" data-column="1" data-type="alpha">Bâtiment</th>
+                    <th class="sortable" data-column="2" data-type="alpha">SA installé</th>
+                    <th class="sortable" data-column="3" data-type="alpha">Demande</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -332,19 +382,16 @@
                             </a>
                         </td>
                         <td>
-                            {% set hasActiveSA = false %}
-                            {% for sa in salle.systemesAcquisition %}
-                                {% if sa.statut == 'Actif' %}
-                                    {% set hasActiveSA = true %}
-                                {% endif %}
-                            {% endfor %}
-                            {% if hasActiveSA %}
+                            {{ salle.etage.batiment.nomBatiment }}
+                        </td>
+                        <td class="{% if salle.systemesAcquisition|length > 0 %}sa-installe-oui{% else %}sa-installe-non{% endif %}">
+                            {% if salle.systemesAcquisition|length > 0 %}
                                 Oui
                             {% else %}
                                 Non
                             {% endif %}
                         </td>
-                        <td>
+                        <td class="{% if demandesEnCours|length > 0 %}{% if 'installation' in demandesEnCours|join(',') %}demande-installation{% else %}demande-desinstallation{% endif %}{% else %}demande-aucune{% endif %}">
                             {% if demandesEnCours|length > 0 %}
                                 {{ demandesEnCours|join(', ')|capitalize }}
                             {% else %}
@@ -363,7 +410,7 @@
 
         {# Formulaire d'ajout de salle en ligne #}
         <h2 style="margin-top: 30px;">Ajouter une nouvelle salle</h2>
-        <form method="post" action="{{ path('app_selectionner_salle') }}" id="ajoutSalleForm" style="margin-top: 20px;">
+        <form method="post" action="{{ path('app_gestion_salle') }}" id="ajoutSalleForm" style="margin-top: 20px;">
             <div style="display: grid; grid-template-columns: repeat(5, 1fr) auto; gap: 10px; align-items: end; max-width: 100%;">
                 <div>
                     <label for="nom_salle" style="display: block; font-size: 0.95em; font-weight: bold; margin-bottom: 5px; text-align: center;">Nom de la salle</label>
@@ -491,6 +538,70 @@
                     etageSelect.appendChild(option);
                 });
             }
+        }
+
+        // Tri de tableau
+        let sortDirection = {};
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const sortableHeaders = document.querySelectorAll('th.sortable');
+            
+            sortableHeaders.forEach(header => {
+                const column = header.getAttribute('data-column');
+                sortDirection[column] = 0; // 0 = non trié, 1 = asc, -1 = desc
+                
+                header.addEventListener('click', function() {
+                    sortTable(column, header.getAttribute('data-type'), header);
+                });
+            });
+        });
+        
+        function sortTable(columnIndex, sortType, headerElement) {
+            const table = document.getElementById('sallesTable');
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            
+            // Réinitialiser toutes les classes de tri
+            document.querySelectorAll('th.sortable').forEach(th => {
+                th.classList.remove('sort-asc', 'sort-desc');
+            });
+            
+            // Déterminer la direction du tri
+            if (sortDirection[columnIndex] === 0 || sortDirection[columnIndex] === -1) {
+                sortDirection[columnIndex] = 1; // Ascendant
+            } else {
+                sortDirection[columnIndex] = -1; // Descendant
+            }
+            
+            // Ajouter la classe appropriée
+            if (sortDirection[columnIndex] === 1) {
+                headerElement.classList.add('sort-asc');
+            } else {
+                headerElement.classList.add('sort-desc');
+            }
+            
+            // Trier les lignes
+            rows.sort((a, b) => {
+                let aValue = a.cells[columnIndex].textContent.trim();
+                let bValue = b.cells[columnIndex].textContent.trim();
+                
+                let comparison = 0;
+                
+                // Tri alphabétique/numérique
+                const numA = parseFloat(aValue);
+                const numB = parseFloat(bValue);
+                
+                if (!isNaN(numA) && !isNaN(numB)) {
+                    comparison = numA - numB;
+                } else {
+                    comparison = aValue.localeCompare(bValue, 'fr', { numeric: true });
+                }
+                
+                return comparison * sortDirection[columnIndex];
+            });
+            
+            // Réinsérer les lignes triées
+            rows.forEach(row => tbody.appendChild(row));
         }
 
         function filterTable() {

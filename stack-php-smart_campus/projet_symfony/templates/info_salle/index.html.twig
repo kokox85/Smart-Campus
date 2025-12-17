@@ -235,7 +235,7 @@
     {% endif %}
 
     {# Bouton d'installation si aucun SA n'est installé et aucune demande d'installation en cours #}
-    {% if saInstalle is null and not demandeInstallationEnCours %}
+    {% if not hasAnySA and not demandeInstallationEnCours %}
         <div class="card">
             <p>Aucun SA n'est installé dans la salle {{ salle.getNomSalle() }}.</p>
             <p>Pour installer un système d'acquisition, cliquer sur le bouton ci-dessous :</p>

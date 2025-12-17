@@ -2,6 +2,53 @@
 
 {% block title %}Gestion des SA V2{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .action-menu {
+            position: absolute;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 1000;
+            min-width: 150px;
+        }
+
+        .action-menu.show {
+            display: block;
+        }
+
+        .action-menu-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+
+        .action-menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .action-menu-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .action-menu-item.delete {
+            color: #f44336;
+        }
+
+        .action-menu-item.delete:hover {
+            background-color: #ffebee;
+        }
+
+        td {
+            position: relative;
+        }
+    </style>
+{% endblock %}
+
 {% block body %}
 <div>
     <h1>Gestion des SA V2</h1>
@@ -10,6 +57,15 @@
         <button onclick="changeView('installes')">Installés</button>
         <button onclick="changeView('stock')">Stock & Atelier</button>
         <button onclick="changeView('afaire')">À faire</button>
+    </div>
+    
+    <div id="stockForm" style="display: none; margin: 20px 0;">
+        <form method="post" action="{{ path('app_gestion_sa_v2') }}">
+            <input type="hidden" name="current_view" value="stock">
+            <label for="quantite">Quantité à ajouter :</label>
+            <input type="number" id="quantite" name="quantite" value="1" min="1" max="100" required>
+            <button type="submit">Ajouter au stock</button>
+        </form>
     </div>
     
     <div>
@@ -25,21 +81,26 @@
             </thead>
             <tbody id="tableBody">
                 {% for sa in sas %}
-                    <tr>
+                    <tr data-etat="{{ sa.getEtat() ? sa.getEtat() : '' }}" onclick="goToSaInfo({{ sa.id }})" style="cursor: pointer;">
                         <td>#{{ sa.id }}</td>
                         <td>{{ sa.getSalle() and sa.getSalle().getEtage() and sa.getSalle().getEtage().getBatiment() ? sa.getSalle().getEtage().getBatiment().getNomBatiment() : '—' }}</td>
                         <td class="column-salle">{{ sa.getSalle() ? sa.getSalle().getNomSalle() : '—' }}</td>
                         <td>
                             {{ sa.getEtat() ? sa.getEtat() : '—' }}
                         </td>
-                        <td>
-                            <button onclick="showActions({{ sa.id }})" style="cursor: pointer; border: none; background: none;">
+                        <td style="position: relative;" onclick="event.stopPropagation();">
+                            <button onclick="showActions(event, {{ sa.id }})" style="cursor: pointer; border: none; background: none;">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <circle cx="12" cy="5" r="2" fill="currentColor"/>
                                     <circle cx="12" cy="12" r="2" fill="currentColor"/>
                                     <circle cx="12" cy="19" r="2" fill="currentColor"/>
                                 </svg>
                             </button>
+                            <div class="action-menu" id="menu-{{ sa.id }}" style="position: absolute; top: 100%; right: 0;">
+                                <div class="action-menu-item" onclick="viewInformations({{ sa.id }})">Informations</div>
+                                <div class="action-menu-item" onclick="viewDemande({{ sa.id }})">Voir demande</div>
+                                <div class="action-menu-item delete" onclick="deleteSa({{ sa.id }})">Supprimer</div>
+                            </div>
                         </td>
                     </tr>
                 {% else %}
@@ -53,10 +114,21 @@
 </div>
 
 <script>
-    let currentView = 'installes';
+    let currentView = '{{ view|default("installes") }}';
 
     function changeView(view) {
         currentView = view;
+        
+        // Sauvegarder la vue dans sessionStorage
+        sessionStorage.setItem('gestionSaView', view);
+        
+        // Gérer l'affichage du formulaire pour la vue stock
+        const stockForm = document.getElementById('stockForm');
+        if (view === 'stock') {
+            stockForm.style.display = 'block';
+        } else {
+            stockForm.style.display = 'none';
+        }
         
         // Gérer l'affichage de la colonne Salle
         const salleColumns = document.querySelectorAll('.column-salle');
@@ -68,12 +140,90 @@
             salleColumns.forEach(col => col.style.display = '');
         }
         
+        // Filtrer les lignes selon la vue
+        const rows = document.querySelectorAll('#tableBody tr[data-etat]');
+        rows.forEach(row => {
+            const etat = row.getAttribute('data-etat');
+            
+            if (view === 'installes') {
+                // Afficher uniquement les SA avec etat "parc-opérationnel" ou "parc-hs"
+                if (etat === 'parc-opérationnel' || etat === 'parc-hs') {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            } else if (view === 'stock') {
+                // Afficher uniquement les SA avec etat "stock-hs" ou "stock-disponible"
+                if (etat === 'stock-hs' || etat === 'stock-disponible') {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            } else if (view === 'afaire') {
+                // Afficher uniquement les SA avec etat "à-installer", "à-désinstaller" ou "à-réparer"
+                if (etat === 'à-installer' || etat === 'à-désinstaller' || etat === 'à-réparer') {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            } else {
+                // Pour les autres vues, afficher toutes les lignes
+                row.style.display = '';
+            }
+        });
+        
         console.log('Vue changée vers:', view);
     }
 
-    function showActions(saId) {
-        // TODO: Afficher le menu d'actions pour le SA
-        console.log('Actions pour SA #' + saId);
+    function showActions(event, saId) {
+        event.stopPropagation();
+        
+        // Fermer tous les menus ouverts
+        document.querySelectorAll('.action-menu').forEach(menu => {
+            menu.classList.remove('show');
+        });
+        
+        // Afficher le menu pour ce SA
+        const menu = document.getElementById('menu-' + saId);
+        menu.classList.add('show');
     }
+
+    function goToSaInfo(saId) {
+        window.location.href = '/info-sa/' + saId;
+    }
+
+    function viewInformations(saId) {
+        window.location.href = '/info-sa/' + saId;
+    }
+
+    function viewDemande(saId) {
+        console.log('Voir demande du SA #' + saId);
+        // TODO: Rediriger vers la page de la demande
+        closeAllMenus();
+    }
+
+    function deleteSa(saId) {
+        console.log('Supprimer le SA #' + saId);
+        // TODO: Implémenter la suppression
+        closeAllMenus();
+    }
+
+    function closeAllMenus() {
+        document.querySelectorAll('.action-menu').forEach(menu => {
+            menu.classList.remove('show');
+        });
+    }
+
+    // Fermer les menus quand on clique ailleurs
+    document.addEventListener('click', () => {
+        closeAllMenus();
+    });
+
+    // Appliquer le filtre initial au chargement de la page
+    document.addEventListener('DOMContentLoaded', () => {
+        // Récupérer la vue sauvegardée ou utiliser la vue par défaut du serveur
+        const savedView = sessionStorage.getItem('gestionSaView') || currentView;
+        changeView(savedView);
+    });
 </script>
 {% endblock %}

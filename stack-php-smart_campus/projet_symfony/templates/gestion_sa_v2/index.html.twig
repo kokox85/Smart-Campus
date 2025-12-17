@@ -5,6 +5,10 @@
 {% block stylesheets %}
     {{ parent() }}
     <style>
+        td {
+            position: relative;
+        }
+
         .action-menu {
             position: absolute;
             background: white;
@@ -14,6 +18,8 @@
             display: none;
             z-index: 1000;
             min-width: 150px;
+            top: 100%;
+            right: 0;
         }
 
         .action-menu.show {
@@ -42,10 +48,6 @@
         .action-menu-item.delete:hover {
             background-color: #ffebee;
         }
-
-        td {
-            position: relative;
-        }
     </style>
 {% endblock %}
 
@@ -54,12 +56,31 @@
     <h1>Gestion des SA V2</h1>
     
     <div>
-        <button onclick="changeView('installes')">Installés</button>
-        <button onclick="changeView('stock')">Stock & Atelier</button>
-        <button onclick="changeView('afaire')">À faire</button>
+        <div>
+            <h3>SA installés</h3>
+            <div id="statInstalles">0</div>
+        </div>
+        <div>
+            <h3>Stock</h3>
+            <div id="statStock">0</div>
+        </div>
+        <div>
+            <h3>Interventions</h3>
+            <div id="statInterventions">0</div>
+        </div>
     </div>
     
-    <div id="stockForm" style="display: none; margin: 20px 0;">
+    <div>
+        <button onclick="changeView('installes')">SA installés</button>
+        <button onclick="changeView('stock')">Stock & Atelier</button>
+        <button onclick="changeView('interventions')">Interventions</button>
+    </div>
+    
+    <div>
+        <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Rechercher avec le nom de la salle ou l'ID">
+    </div>
+    
+    <div id="stockForm" style="display: none;">
         <form method="post" action="{{ path('app_gestion_sa_v2') }}">
             <input type="hidden" name="current_view" value="stock">
             <label for="quantite">Quantité à ajouter :</label>
@@ -76,27 +97,35 @@
                     <th>Bâtiment</th>
                     <th class="column-salle">Salle</th>
                     <th>État</th>
-                    <th>Action</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody id="tableBody">
                 {% for sa in sas %}
-                    <tr data-etat="{{ sa.getEtat() ? sa.getEtat() : '' }}" onclick="goToSaInfo({{ sa.id }})" style="cursor: pointer;">
+                    <tr data-etat="{{ sa.getEtat() ? sa.getEtat() : '' }}" onclick="goToSaInfo({{ sa.id }})">
                         <td>#{{ sa.id }}</td>
                         <td>{{ sa.getSalle() and sa.getSalle().getEtage() and sa.getSalle().getEtage().getBatiment() ? sa.getSalle().getEtage().getBatiment().getNomBatiment() : '—' }}</td>
                         <td class="column-salle">{{ sa.getSalle() ? sa.getSalle().getNomSalle() : '—' }}</td>
                         <td>
-                            {{ sa.getEtat() ? sa.getEtat() : '—' }}
+                            {% set etat = sa.getEtat() %}
+                            {% if etat == 'installé-opérationnel' %}opérationnel
+                            {% elseif etat == 'installé-hs' %}HS
+                            {% elseif etat == 'stock-hs' %}HS
+                            {% elseif etat == 'stock-disponible' %}disponible
+                            {% elseif etat == 'à-installer' %}à installer
+                            {% elseif etat == 'à-désinstaller' %}à désinstaller
+                            {% elseif etat == 'à-réparer' %}à réparer
+                            {% else %}{{ etat ? etat : '—' }}{% endif %}
                         </td>
-                        <td style="position: relative;" onclick="event.stopPropagation();">
-                            <button onclick="showActions(event, {{ sa.id }})" style="cursor: pointer; border: none; background: none;">
+                        <td onclick="event.stopPropagation();">
+                            <button onclick="showActions(event, {{ sa.id }})">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <circle cx="12" cy="5" r="2" fill="currentColor"/>
                                     <circle cx="12" cy="12" r="2" fill="currentColor"/>
                                     <circle cx="12" cy="19" r="2" fill="currentColor"/>
                                 </svg>
                             </button>
-                            <div class="action-menu" id="menu-{{ sa.id }}" style="position: absolute; top: 100%; right: 0;">
+                            <div class="action-menu" id="menu-{{ sa.id }}">
                                 <div class="action-menu-item" onclick="viewInformations({{ sa.id }})">Informations</div>
                                 <div class="action-menu-item" onclick="viewDemande({{ sa.id }})">Voir demande</div>
                                 <div class="action-menu-item delete" onclick="deleteSa({{ sa.id }})">Supprimer</div>
@@ -110,11 +139,33 @@
                 {% endfor %}
             </tbody>
         </table>
+        
+        <div>
+            <strong>Total : <span id="totalSA">{{ sas|length }}</span> système{{ sas|length > 1 ? 's' : '' }} d'acquisition{{ sas|length > 1 ? 's' : '' }}</strong>
+            <span id="filteredInfo" style="display: none;">(sur <span id="totalFiltered"></span> affichés)</span>
+        </div>
+
+        <div>
+            <button id="prevPage" onclick="changePage(-1)">← Précédent</button>
+            <span>
+                Page <span id="currentPage">1</span> sur <span id="totalPages">1</span>
+                <select id="pageSize" onchange="changePageSize()">
+                    <option value="5">5 par page</option>
+                    <option value="10">10 par page</option>
+                    <option value="20">20 par page</option>
+                    <option value="all">Tout afficher</option>
+                </select>
+            </span>
+            <button id="nextPage" onclick="changePage(1)">Suivant →</button>
+        </div>
     </div>
 </div>
 
 <script>
     let currentView = '{{ view|default("installes") }}';
+    let currentPage = 1;
+    let pageSize = 20;
+    let allRows = [];
 
     function changeView(view) {
         currentView = view;
@@ -140,39 +191,145 @@
             salleColumns.forEach(col => col.style.display = '');
         }
         
-        // Filtrer les lignes selon la vue
+        // Filtrer les lignes selon la vue et mettre à jour la pagination
+        filterRowsByView(view);
+        updatePagination();
+    }
+
+    function filterRowsByView(view) {
         const rows = document.querySelectorAll('#tableBody tr[data-etat]');
         rows.forEach(row => {
             const etat = row.getAttribute('data-etat');
+            let shouldShow = false;
             
             if (view === 'installes') {
-                // Afficher uniquement les SA avec etat "parc-opérationnel" ou "parc-hs"
-                if (etat === 'parc-opérationnel' || etat === 'parc-hs') {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
-                }
+                shouldShow = (etat === 'installé-opérationnel' || etat === 'installé-hs');
             } else if (view === 'stock') {
-                // Afficher uniquement les SA avec etat "stock-hs" ou "stock-disponible"
-                if (etat === 'stock-hs' || etat === 'stock-disponible') {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
-                }
-            } else if (view === 'afaire') {
-                // Afficher uniquement les SA avec etat "à-installer", "à-désinstaller" ou "à-réparer"
-                if (etat === 'à-installer' || etat === 'à-désinstaller' || etat === 'à-réparer') {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
-                }
+                shouldShow = (etat === 'stock-hs' || etat === 'stock-disponible');
+            } else if (view === 'interventions') {
+                shouldShow = (etat === 'à-installer' || etat === 'à-désinstaller' || etat === 'à-réparer');
             } else {
-                // Pour les autres vues, afficher toutes les lignes
-                row.style.display = '';
+                shouldShow = true;
+            }
+            
+            row.setAttribute('data-view-filtered', shouldShow ? 'false' : 'true');
+        });
+    }
+    
+    function filterTable() {
+        const input = document.getElementById('searchInput');
+        const filter = input.value.toUpperCase();
+
+        allRows.forEach(row => {
+            const tdId = row.getElementsByTagName('td')[0];
+            const tdBatiment = row.getElementsByTagName('td')[1];
+            const tdSalle = row.getElementsByTagName('td')[2];
+            let txtValue = '';
+            if (tdId) txtValue += tdId.textContent || tdId.innerText;
+            if (tdBatiment) txtValue += ' ' + (tdBatiment.textContent || tdBatiment.innerText);
+            if (tdSalle) txtValue += ' ' + (tdSalle.textContent || tdSalle.innerText);
+
+            if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                row.setAttribute('data-search-filtered', 'false');
+            } else {
+                row.setAttribute('data-search-filtered', 'true');
             }
         });
         
-        console.log('Vue changée vers:', view);
+        // Mettre à jour la pagination après le filtrage
+        currentPage = 1;
+        updatePagination();
+    }
+
+    function initPagination() {
+        const tbody = document.querySelector('#tableBody');
+        allRows = Array.from(tbody.querySelectorAll('tr')).filter(row => row.cells.length > 1);
+        updateStats();
+        updatePagination();
+    }
+
+    function updateStats() {
+        let installes = 0;
+        let stock = 0;
+        let interventions = 0;
+
+        allRows.forEach(row => {
+            const etat = row.getAttribute('data-etat');
+            
+            if (etat === 'installé-opérationnel' || etat === 'installé-hs') {
+                installes++;
+            } else if (etat === 'stock-hs' || etat === 'stock-disponible') {
+                stock++;
+            } else if (etat === 'à-installer' || etat === 'à-désinstaller' || etat === 'à-réparer') {
+                interventions++;
+            }
+        });
+
+        document.getElementById('statInstalles').textContent = installes;
+        document.getElementById('statStock').textContent = stock;
+        document.getElementById('statInterventions').textContent = interventions;
+    }
+
+    function updatePagination() {
+        // Récupérer toutes les lignes visibles (non filtrées par vue ET par recherche)
+        const allVisibleRows = allRows.filter(row => {
+            const isViewFiltered = row.getAttribute('data-view-filtered') === 'true';
+            const isSearchFiltered = row.getAttribute('data-search-filtered') === 'true';
+            return !isViewFiltered && !isSearchFiltered;
+        });
+        
+        const totalItems = allVisibleRows.length;
+        const itemsPerPage = pageSize === 'all' ? totalItems : parseInt(pageSize);
+        const totalPages = itemsPerPage > 0 ? Math.ceil(totalItems / itemsPerPage) : 1;
+        
+        // Ajuster la page courante si nécessaire
+        if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+        
+        // Masquer toutes les lignes d'abord
+        allRows.forEach(row => {
+            row.style.display = 'none';
+        });
+        
+        // Afficher uniquement les lignes de la page actuelle
+        if (pageSize === 'all') {
+            allVisibleRows.forEach(row => {
+                row.style.display = '';
+            });
+        } else {
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            allVisibleRows.slice(start, end).forEach(row => {
+                row.style.display = '';
+            });
+        }
+        
+        // Mettre à jour l'interface
+        document.getElementById('currentPage').textContent = totalPages > 0 ? currentPage : 0;
+        document.getElementById('totalPages').textContent = totalPages;
+        document.getElementById('prevPage').disabled = currentPage <= 1;
+        document.getElementById('nextPage').disabled = currentPage >= totalPages;
+        
+        // Info filtre
+        const totalSA = {{ sas|length }};
+        const filteredInfo = document.getElementById('filteredInfo');
+        if (totalItems < totalSA) {
+            filteredInfo.style.display = 'inline';
+            document.getElementById('totalFiltered').textContent = totalItems;
+        } else {
+            filteredInfo.style.display = 'none';
+        }
+    }
+
+    function changePage(direction) {
+        currentPage += direction;
+        updatePagination();
+    }
+
+    function changePageSize() {
+        pageSize = document.getElementById('pageSize').value;
+        currentPage = 1;
+        updatePagination();
     }
 
     function showActions(event, saId) {
@@ -223,6 +380,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         // Récupérer la vue sauvegardée ou utiliser la vue par défaut du serveur
         const savedView = sessionStorage.getItem('gestionSaView') || currentView;
+        initPagination();
         changeView(savedView);
     });
 </script>

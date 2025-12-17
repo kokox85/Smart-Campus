@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des SA V2{% endblock %}
+
+{% block body %}
+<div>
+    <h1>Gestion des SA V2</h1>
+    
+    <div>
+        <button onclick="changeView('installes')">Installés</button>
+        <button onclick="changeView('stock')">Stock & Atelier</button>
+        <button onclick="changeView('afaire')">À faire</button>
+    </div>
+    
+    <div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Bâtiment</th>
+                    <th class="column-salle">Salle</th>
+                    <th>État</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                {% for sa in sas %}
+                    <tr>
+                        <td>#{{ sa.id }}</td>
+                        <td>{{ sa.getSalle() and sa.getSalle().getEtage() and sa.getSalle().getEtage().getBatiment() ? sa.getSalle().getEtage().getBatiment().getNomBatiment() : '—' }}</td>
+                        <td class="column-salle">{{ sa.getSalle() ? sa.getSalle().getNomSalle() : '—' }}</td>
+                        <td></td>
+                        <td>
+                            <button onclick="showActions({{ sa.id }})" style="cursor: pointer; border: none; background: none;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="12" cy="5" r="2" fill="currentColor"/>
+                                    <circle cx="12" cy="12" r="2" fill="currentColor"/>
+                                    <circle cx="12" cy="19" r="2" fill="currentColor"/>
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5">Aucun SA trouvé.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    let currentView = 'installes';
+
+    function changeView(view) {
+        currentView = view;
+        
+        // Gérer l'affichage de la colonne Salle
+        const salleColumns = document.querySelectorAll('.column-salle');
+        if (view === 'stock') {
+            // Masquer la colonne Salle pour le stock
+            salleColumns.forEach(col => col.style.display = 'none');
+        } else {
+            // Afficher la colonne Salle pour les autres vues
+            salleColumns.forEach(col => col.style.display = '');
+        }
+        
+        console.log('Vue changée vers:', view);
+    }
+
+    function showActions(saId) {
+        // TODO: Afficher le menu d'actions pour le SA
+        console.log('Actions pour SA #' + saId);
+    }
+</script>
+{% endblock %}

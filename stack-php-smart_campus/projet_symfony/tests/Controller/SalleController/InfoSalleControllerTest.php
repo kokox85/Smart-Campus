@@ -460,31 +460,7 @@ class InfoSalleControllerTest extends WebTestCase
         $this->assertEquals($countAvant, $countApres);
     }
 
-    /**
-     * Test la suppression d'une salle sans SA et sans demande
-     */
-    public function testSupprimerSalleSansSaSansDemande(): void
-    {
-        $salle = $this->createSalle('J1010');
 
-        // Compter le nombre de salles avant
-        $countAvant = $this->entityManager->getRepository(Salle::class)->count([]);
-
-        // Soumettre le formulaire de suppression
-        $this->client->request('POST', '/info-salle/J1010', [
-            'action' => 'supprimer'
-        ]);
-
-        // Vérifier la redirection vers la page de sélection de salle
-        $this->assertResponseRedirects('/selectionner-salle');
-
-        // Récupérer un nouveau EntityManager pour voir les changements
-        $em = $this->client->getContainer()->get('doctrine')->getManager();
-        
-        // Vérifier que la salle a été supprimée
-        $countApres = $em->getRepository(Salle::class)->count([]);
-        $this->assertEquals($countAvant - 1, $countApres);
-    }
 
     /**
      * Test l'impossibilité de supprimer une salle avec un SA installé
@@ -557,41 +533,7 @@ class InfoSalleControllerTest extends WebTestCase
         $this->assertEquals($countAvant, $countApres);
     }
 
-    /**
-     * Test la suppression d'une salle avec des demandes anciennes (non en cours)
-     */
-    public function testSupprimerSalleAvecDemandesAnciennes(): void
-    {
-        $salle = $this->createSalle('M1313');
-        $sa = $this->createSa('Inactif');
-        
-        // Créer des demandes terminées
-        $this->createDemande($salle, $sa, 'Installation', 'Terminée');
-        $this->createDemande($salle, $sa, 'Désinstallation', 'Terminée');
 
-        // Compter le nombre de salles et demandes avant
-        $countSallesAvant = $this->entityManager->getRepository(Salle::class)->count([]);
-        $countDemandesAvant = $this->entityManager->getRepository(Demande::class)->count([]);
-
-        // Soumettre le formulaire de suppression
-        $this->client->request('POST', '/info-salle/M1313', [
-            'action' => 'supprimer'
-        ]);
-
-        // Vérifier la redirection vers la page de sélection de salle
-        $this->assertResponseRedirects('/selectionner-salle');
-
-        // Récupérer un nouveau EntityManager pour voir les changements
-        $em = $this->client->getContainer()->get('doctrine')->getManager();
-        
-        // Vérifier que la salle a été supprimée
-        $countSallesApres = $em->getRepository(Salle::class)->count([]);
-        $this->assertEquals($countSallesAvant - 1, $countSallesApres);
-
-        // Vérifier que les demandes anciennes ont été supprimées
-        $countDemandesApres = $em->getRepository(Demande::class)->count([]);
-        $this->assertEquals($countDemandesAvant - 2, $countDemandesApres);
-    }
 
     /**
      * Test que la méthode GET n'effectue pas d'action

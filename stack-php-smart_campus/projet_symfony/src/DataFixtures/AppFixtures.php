@@ -316,6 +316,25 @@ class AppFixtures extends Fixture
         $demandeDesinstall2->setSystemeAcquisition($saDesinstaller2);
         $manager->persist($demandeDesinstall2);
 
+        // ====== Demandes d'INSTALLATION ARCHIVÉES (historique) ======
+        // Pour saDesinstaller1 (D201) - Installation précédente qui a été confirmée
+        $demandeInstallArchivee1 = new Demande();
+        $demandeInstallArchivee1->setTypeDemande('installation');
+        $demandeInstallArchivee1->setDateDemande(new \DateTime('-5 months'));
+        $demandeInstallArchivee1->setStatut('Terminé');
+        $demandeInstallArchivee1->setSalle($saDesinstaller1->getSalle());
+        $demandeInstallArchivee1->setSystemeAcquisition($saDesinstaller1);
+        $manager->persist($demandeInstallArchivee1);
+
+        // Pour saDesinstaller2 (D202) - Installation précédente qui a été confirmée
+        $demandeInstallArchivee2 = new Demande();
+        $demandeInstallArchivee2->setTypeDemande('installation');
+        $demandeInstallArchivee2->setDateDemande(new \DateTime('-1 year -1 month'));
+        $demandeInstallArchivee2->setStatut('Terminé');
+        $demandeInstallArchivee2->setSalle($saDesinstaller2->getSalle());
+        $demandeInstallArchivee2->setSystemeAcquisition($saDesinstaller2);
+        $manager->persist($demandeInstallArchivee2);
+
         // ========================================
         // GÉNÉRATION DE DONNÉES SIMULÉES
         // ========================================

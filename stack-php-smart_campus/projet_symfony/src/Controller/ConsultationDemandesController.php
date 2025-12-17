@@ -6,38 +6,45 @@ use App\Entity\Demande;
 use App\Repository\DemandeRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class ConsultationDemandesController extends AbstractController
 {
     #[Route('/consultation-demandes', name: 'app_consultation_demandes')]
-    public function index(Request $request, DemandeRepository $demandeRepository): Response
+    public function index(DemandeRepository $demandeRepository): Response
     {
-        // Récupérer le filtre depuis la requête (par défaut "tout")
-        $filtre = $request->query->get('filtre', 'tout');
-        
-        // Récupérer les demandes non archivées (statut != 'Terminé')
-        $queryBuilder = $demandeRepository->createQueryBuilder('d')
+        // Récupérer toutes les demandes non archivées (statut != 'Terminé')
+        $demandes = $demandeRepository->createQueryBuilder('d')
             ->where('d.statut != :statut')
             ->setParameter('statut', 'Terminé')
-            ->orderBy('d.dateDemande', 'ASC');
-        
-        // Appliquer le filtre si nécessaire
-        if ($filtre === 'installation') {
-            $queryBuilder->andWhere('d.typeDemande = :type')
-                ->setParameter('type', 'installation');
-        } elseif ($filtre === 'désinstallation') {
-            $queryBuilder->andWhere('d.typeDemande = :type')
-                ->setParameter('type', 'désinstallation');
-        }
-        
-        $demandes = $queryBuilder->getQuery()->getResult();
+            ->orderBy('d.dateDemande', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        // Compter les demandes par type
+        $nbDemandesInstallation = $demandeRepository->createQueryBuilder('d')
+            ->select('COUNT(d.id)')
+            ->where('d.statut != :statut')
+            ->andWhere('d.typeDemande = :type')
+            ->setParameter('statut', 'Terminé')
+            ->setParameter('type', 'installation')
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        $nbDemandesDesinstallation = $demandeRepository->createQueryBuilder('d')
+            ->select('COUNT(d.id)')
+            ->where('d.statut != :statut')
+            ->andWhere('d.typeDemande = :type')
+            ->setParameter('statut', 'Terminé')
+            ->setParameter('type', 'désinstallation')
+            ->getQuery()
+            ->getSingleScalarResult();
 
         return $this->render('consultation_demandes/index.html.twig', [
             'demandes' => $demandes,
-            'filtre' => $filtre,
+            'nbDemandesInstallation' => $nbDemandesInstallation,
+            'nbDemandesDesinstallation' => $nbDemandesDesinstallation,
         ]);
     }
 

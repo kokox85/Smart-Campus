@@ -1,0 +1,410 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Smart Campus - Accueil{% endblock %}
+
+{% block user_role %}Visiteur{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        strong {
+            font-weight: bold;
+            color: #000000;
+        }
+
+        .page-container {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            padding: 60px 20px;
+            min-height: calc(100vh - 60px);
+        }
+
+        .page-container .hero {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .page-container .hero h1 {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .page-container .hero p {
+            font-size: 1.3em;
+            color: #555;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .page-container .guide-section {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-container .guide-intro {
+            background-color: #8ecae6;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            /* Activation de Flexbox pour aligner côte à côte */
+            display: flex;
+            align-items: center; /* Centrer verticalement */
+            gap: 30px; /* Espace entre le texte et le logo */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-container .intro-content {
+            /* Permet au contenu de prendre l'espace disponible */
+            flex-grow: 1;
+        }
+
+        .page-container .guide-intro h2 {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .page-container .guide-intro .subtitle {
+            text-align: center;
+        }
+
+        .page-container .guide-intro p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        /* Style pour le titre de section principal */
+        .page-container .section-title {
+            margin-bottom: 30px;
+        }
+
+        .page-container .section-title h2 {
+            font-size: 1.8em;
+            font-weight: bold; /* Assure que le titre est bien en gras */
+            color: #2c3e50; /* Couleur des autres titres (bleu foncé) */
+            text-align: center;
+            margin: 0; /* Réinitialise les marges pour le centrage */
+        }
+
+
+        .page-container .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .page-container .feature-card {
+            background-color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .page-container .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .page-container .feature-card h3 {
+            font-size: 1.4em;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-container .feature-card .icon {
+            font-size: 1.5em;
+        }
+
+        .page-container .feature-card p {
+            font-size: 1em;
+            line-height: 1.5;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .page-container .feature-card ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .page-container .feature-card ul li {
+            padding: 8px 0;
+            color: #666;
+            border-bottom: 1px solid #eee;
+        }
+
+        .page-container .feature-card ul li:last-child {
+            border-bottom: none;
+        }
+
+        .page-container .feature-card ul li::before {
+            content: "✓ ";
+            color: #4caf50;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .page-container .workflow-section {
+            background-color: #98c1d9;
+            padding: 40px;
+            border-radius: 15px;
+            margin-top: 40px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-container .workflow-section h2 {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+
+        .page-container .workflow-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .page-container .workflow-step {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: start;
+            gap: 20px;
+        }
+
+        .page-container .workflow-step .step-number {
+            background-color: #4caf50;
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .page-container .workflow-step .step-content h4 {
+            font-size: 1.2em;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+
+        .page-container .workflow-step .step-content p {
+            font-size: 1em;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        /* --- STYLES DU LOGO FLEXIBLE (Desktop) --- */
+        .page-container .logo {
+            flex-shrink: 0;
+            background-color: transparent;
+            padding-left: 10px;
+            max-width: 300px;
+        }
+
+        .page-container .logo img.site-logo {
+            height: auto;
+            max-height: 150px;
+            max-width: 100%;
+            width: auto;
+            display: block;
+            margin-left: auto;
+        }
+
+        @media (max-width: 992px) {
+            .page-container .guide-intro {
+                /* Passage en colonne sur les petits écrans */
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .page-container .intro-content {
+                min-width: 100%;
+            }
+
+            .page-container .logo {
+                width: 100%;
+                margin-top: 20px;
+                text-align: center;
+                padding-left: 0;
+                max-width: none;
+            }
+
+            .page-container .logo img.site-logo {
+                margin: 0 auto;
+                max-width: 80%; /* Occupe max 80% de la largeur du viewport/conteneur */
+                width: auto;
+                max-height: 180px;
+            }
+
+            .page-container .hero h1 {
+                font-size: 2em;
+            }
+
+            .page-container .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+
+        .page-container .link {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-left: auto;
+            margin-right: auto;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            margin-top: 30px;
+        }
+
+        .page-container .link .button-action {
+            background-color: #5cb85c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            display: inline-block;
+            text-align: center;
+            min-width: 220px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-container .link .button-action:hover {
+            background-color: #4CAF50;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="page-container">
+        <div class="hero">
+            <h1>Bienvenue sur Smart Campus</h1>
+            <p>Plateforme d'acquisition des données des salles pour un campus intelligent et plus vert</p>
+        </div>
+
+        <div class="guide-section">
+            <div class="guide-intro">
+
+                <div class="intro-content">
+                    <div class = "subtitle">
+                        <h2>Présentation du projet</h2>
+                    </div>
+
+                    <p style="margin-top: 15px;">
+                        Bienvenue sur plateforme de gestion énergétique de l'IUT. Cet outil vous permet de suivre en temps réel la consommation
+                        d'énergie de chaque salle, de détecter les anomalies et d'optimiser le confort thermique tout en réduisant l'empreinte
+                        carbone de l'établissement. Grâce à des capteurs intelligents et des tableaux de bord intuitifs, prenez des décisions
+                        éclairées pour atteindre nos objectifs de sobriété énergétique
+                    </p>
+                </div>
+
+                <div class = "logo">
+                    <img src="/img/logo_smart_campus.png" alt="Smart Campus" class="site-logo">
+                </div>
+
+            </div>
+
+            <div class="link">
+                <a href="{{ path('app_donnees_salle') }}" id="LinkDonnées" class="button-action"> Consulter les Données </a>
+                <a id="LinkAlertes" class="button-action"> Consulter les Alertes </a>
+            </div>
+
+            <div class="section-title" style="margin-top: 50px;">
+                <h2>Les bons gestes</h2>
+            </div>
+
+            <div class="features-grid">
+
+                <div class="feature-card">
+                    <h3> Maîtriser la température</h3>
+                    <p>
+                        La température de confort se situe entre <strong>19°C et 21°C en hiver</strong> et entre <strong> 24°C et 28°C en été.</strong>
+                    </p>
+                    <p>
+                        Le respect de ces seuils permet de réduire significativement la consommation énergétique du
+                        bâtiment.
+                    </p>
+                    <p>
+                        En période froide, privilégiez une tenue vestimentaire adaptée avant d'augmenter
+                        le chauffage.
+                    </p>
+                    <p>
+                        En été, fermez les stores pendant les heures les plus chaudes et créez des courants
+                        d'air naturels.
+                    </p>
+                    <p>
+                        Ces gestes simples contribuent à une réduction de <strong>25% des coûts énergétiques</strong>
+                        liés au chauffage et à la climatisation.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <h3> Aérer intelligemment</h3>
+                    <p>
+                        Le renouvellement de l'air est essentiel pour maintenir un environnement
+                        de travail sain.
+                    </p>
+                    <p>
+                        <strong>Lorsque le taux de CO2 dépasse 1000 ppm</strong>, la concentration
+                        et les performances cognitives diminuent.
+                    </p>
+                    <p>
+                        <strong>Aérez pendant 5 à 10 minutes toutes
+                        les 2 heures</strong> en ouvrant largement les fenêtres pour créer un courant d'air.
+                        Cette méthode est plus efficace qu'une fenêtre entrouverte en permanence.
+                    </p>
+                    <p>
+                        Consultez régulièrement les capteurs de votre salle : un indicateur rouge signale
+                        la nécessité d'aérer immédiatement.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <h3> Éteindre les équipements inutilisés</h3>
+                    <p>
+                        Les équipements en veille représentent une part importante de la consommation
+                        électrique du campus.
+                    </p>
+                    <p>
+                        <strong>En quittant une salle, assurez-vous d'éteindre systématiquement
+                        les écrans, vidéoprojecteurs, ordinateurs et éclairages.</strong> Les appareils en veille
+                        continuent de consommer de l'énergie inutilement.
+                    </p>
+                    <p>
+                        Cette vigilance collective permet
+                        à l'établissement de réaliser des économies substantielles et de respecter ses
+                        engagements en matière de sobriété énergétique.
+                    </p>
+
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

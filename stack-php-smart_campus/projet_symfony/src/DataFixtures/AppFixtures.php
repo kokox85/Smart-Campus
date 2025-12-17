@@ -25,18 +25,43 @@ class AppFixtures extends Fixture
     public function load(ObjectManager $manager): void
     {
         // ========================================
-        // BÂTIMENT INFORMATIQUE
+        // BÂTIMENT INFORMATIQUE (D)
         // ========================================
         $batimentInfo = new Batiment();
-        $batimentInfo->setNomBatiment("Bâtiment Info");
-        $batimentInfo->setNombreEtage(3);
-        $batimentInfo->setNombreSalle(15); // 5 salles par étage
+        $batimentInfo->setNomBatiment("Informatique");
+        $batimentInfo->setNombreEtage(4); // RDC + 3 étages
+        $batimentInfo->setNombreSalle(20);
         $batimentInfo->setAdresse("123 Avenue de l'Informatique");
         $batimentInfo->setVille("Paris");
         $batimentInfo->setCodePostal("75013");
         $manager->persist($batimentInfo);
 
-        // Créer les 3 étages du bâtiment Info
+        // RDC (étage 0) du bâtiment D
+        $etageRDC = new Etage();
+        $etageRDC->setNumeroEtage(0);
+        $etageRDC->setNombreSalle(5);
+        $etageRDC->setBatiment($batimentInfo);
+        $manager->persist($etageRDC);
+
+        $sallesRDC = [
+            ['nom' => 'D001', 'fenetres' => 2, 'expo' => 'Nord'],
+            ['nom' => 'D002', 'fenetres' => 3, 'expo' => 'Sud'],
+            ['nom' => 'D003', 'fenetres' => 4, 'expo' => 'Est'],
+            ['nom' => 'Salle Serveurs D', 'fenetres' => 0, 'expo' => 'Nord'],
+            ['nom' => 'Salle Imprimante D', 'fenetres' => 1, 'expo' => 'Ouest'],
+        ];
+
+        foreach ($sallesRDC as $salleData) {
+            $salle = new Salle();
+            $salle->setNomSalle($salleData['nom']);
+            $salle->setNombreFenetre($salleData['fenetres']);
+            $salle->setExposition($salleData['expo']);
+            $salle->setEtage($etageRDC);
+            $manager->persist($salle);
+            $this->sallesCreees[] = $salle;
+        }
+
+        // Créer les 3 étages du bâtiment D
         for ($etageNum = 1; $etageNum <= 3; $etageNum++) {
             $etage = new Etage();
             $etage->setNumeroEtage($etageNum);
@@ -44,12 +69,11 @@ class AppFixtures extends Fixture
             $etage->setBatiment($batimentInfo);
             $manager->persist($etage);
 
-            // Créer 5 salles par étage
-            $expositions = ['Nord', 'Sud', 'Est', 'Ouest', 'Sud-Est'];
+            $expositions = ['Nord', 'Sud', 'Est', 'Ouest', 'Sud'];
             for ($salleNum = 1; $salleNum <= 5; $salleNum++) {
                 $salle = new Salle();
-                $salle->setNomSalle("INFO-{$etageNum}0{$salleNum}");
-                $salle->setNombreFenetre(rand(2, 4));
+                $salle->setNomSalle("D{$etageNum}0{$salleNum}");
+                $salle->setNombreFenetre(rand(2, 8));
                 $salle->setExposition($expositions[$salleNum - 1]);
                 $salle->setEtage($etage);
                 $manager->persist($salle);
@@ -58,31 +82,55 @@ class AppFixtures extends Fixture
         }
 
         // ========================================
-        // BÂTIMENT GÉNIE CIVIL
+        // BÂTIMENT RÉSEAUX ET TÉLÉCOM (RT)
         // ========================================
-        $batimentGC = new Batiment();
-        $batimentGC->setNomBatiment("Bâtiment Génie Civil");
-        $batimentGC->setNombreEtage(2);
-        $batimentGC->setNombreSalle(10); // 5 salles par étage
-        $batimentGC->setAdresse("456 Rue du Génie Civil");
-        $batimentGC->setVille("Paris");
-        $batimentGC->setCodePostal("75014");
-        $manager->persist($batimentGC);
+        $batimentRT = new Batiment();
+        $batimentRT->setNomBatiment("Réseaux et Télécom");
+        $batimentRT->setNombreEtage(4); // RDC + 3 étages
+        $batimentRT->setNombreSalle(20);
+        $batimentRT->setAdresse("456 Rue des Télécommunications");
+        $batimentRT->setVille("Paris");
+        $batimentRT->setCodePostal("75014");
+        $manager->persist($batimentRT);
 
-        // Créer les 2 étages du bâtiment Génie Civil
-        for ($etageNum = 1; $etageNum <= 2; $etageNum++) {
+        // RDC (étage 0) du bâtiment RT
+        $etageRDCRT = new Etage();
+        $etageRDCRT->setNumeroEtage(0);
+        $etageRDCRT->setNombreSalle(5);
+        $etageRDCRT->setBatiment($batimentRT);
+        $manager->persist($etageRDCRT);
+
+        $sallesRDCRT = [
+            ['nom' => 'C001', 'fenetres' => 2, 'expo' => 'Nord'],
+            ['nom' => 'C002', 'fenetres' => 3, 'expo' => 'Sud'],
+            ['nom' => 'C003', 'fenetres' => 5, 'expo' => 'Est'],
+            ['nom' => 'Salle Serveurs C', 'fenetres' => 0, 'expo' => 'Nord'],
+            ['nom' => 'C004', 'fenetres' => 2, 'expo' => 'Ouest'],
+        ];
+
+        foreach ($sallesRDCRT as $salleData) {
+            $salle = new Salle();
+            $salle->setNomSalle($salleData['nom']);
+            $salle->setNombreFenetre($salleData['fenetres']);
+            $salle->setExposition($salleData['expo']);
+            $salle->setEtage($etageRDCRT);
+            $manager->persist($salle);
+            $this->sallesCreees[] = $salle;
+        }
+
+        // Créer les 3 étages du bâtiment RT
+        for ($etageNum = 1; $etageNum <= 3; $etageNum++) {
             $etage = new Etage();
             $etage->setNumeroEtage($etageNum);
             $etage->setNombreSalle(5);
-            $etage->setBatiment($batimentGC);
+            $etage->setBatiment($batimentRT);
             $manager->persist($etage);
 
-            // Créer 5 salles par étage
-            $expositions = ['Nord', 'Sud', 'Est', 'Ouest', 'Nord-Est'];
+            $expositions = ['Nord', 'Sud', 'Est', 'Ouest', 'Nord'];
             for ($salleNum = 1; $salleNum <= 5; $salleNum++) {
                 $salle = new Salle();
-                $salle->setNomSalle("GC-{$etageNum}0{$salleNum}");
-                $salle->setNombreFenetre(rand(2, 4));
+                $salle->setNomSalle("C{$etageNum}0{$salleNum}");
+                $salle->setNombreFenetre(rand(2, 10));
                 $salle->setExposition($expositions[$salleNum - 1]);
                 $salle->setEtage($etage);
                 $manager->persist($salle);
@@ -91,58 +139,226 @@ class AppFixtures extends Fixture
         }
 
         // ========================================
-        // CRÉER DES SYSTÈMES D'ACQUISITION POUR PLUSIEURS SALLES
+        // CRÉER DES SYSTÈMES D'ACQUISITION
         // ========================================
 
-        // Créer des SA pour les 10 premières salles
-        for ($i = 0; $i < min(10, count($this->sallesCreees)); $i++) {
-            $salle = $this->sallesCreees[$i];
+        // ====== SA "Inactif" (stock disponible, pas dans une salle) ======
+        $saInactif1 = new SystemeAcquisition();
+        $saInactif1->setStatut('Inactif');
+        $saInactif1->setDateCreation(new \DateTime('-1 year'));
+        $saInactif1->setStatutMaintenance('Fonctionnel');
+        $manager->persist($saInactif1);
+        $this->systemesAcquisition[] = $saInactif1;
 
-            $sa = new SystemeAcquisition();
-            $sa->setStatut('Actif');
-            $sa->setDateCreation(new \DateTime('-' . rand(3, 12) . ' months'));
-            $sa->setStatutMaintenance('Fonctionnel');
-            $sa->setSalle($salle);
-            $manager->persist($sa);
-            $this->systemesAcquisition[] = $sa;
-        }
+        $saInactif2 = new SystemeAcquisition();
+        $saInactif2->setStatut('Inactif');
+        $saInactif2->setDateCreation(new \DateTime('-6 months'));
+        $saInactif2->setStatutMaintenance('A réparer');
+        $manager->persist($saInactif2);
+        $this->systemesAcquisition[] = $saInactif2;
+
+        $saInactif3 = new SystemeAcquisition();
+        $saInactif3->setStatut('Inactif');
+        $saInactif3->setDateCreation(new \DateTime('-3 years'));
+        $saInactif3->setStatutMaintenance('Obsolète');
+        $manager->persist($saInactif3);
+        $this->systemesAcquisition[] = $saInactif3;
+
+        $saInactif4 = new SystemeAcquisition();
+        $saInactif4->setStatut('Inactif');
+        $saInactif4->setDateCreation(new \DateTime('-2 years'));
+        $saInactif4->setStatutMaintenance('Hors service');
+        $manager->persist($saInactif4);
+        $this->systemesAcquisition[] = $saInactif4;
+
+        // ====== SA "Installer" (demande d'installation en cours, dans une salle) ======
+        $saInstaller1 = new SystemeAcquisition();
+        $saInstaller1->setStatut('Installer');
+        $saInstaller1->setDateCreation(new \DateTime('-2 weeks'));
+        $saInstaller1->setStatutMaintenance('Fonctionnel');
+        $saInstaller1->setSalle($this->sallesCreees[5]); // D101
+        $manager->persist($saInstaller1);
+        $this->systemesAcquisition[] = $saInstaller1;
+
+        $saInstaller2 = new SystemeAcquisition();
+        $saInstaller2->setStatut('Installer');
+        $saInstaller2->setDateCreation(new \DateTime('-1 month'));
+        $saInstaller2->setStatutMaintenance('Fonctionnel');
+        $saInstaller2->setSalle($this->sallesCreees[6]); // D102
+        $manager->persist($saInstaller2);
+        $this->systemesAcquisition[] = $saInstaller2;
+
+        // ====== SA "Actif" (installés et fonctionnels dans des salles) ======
+        $saActif1 = new SystemeAcquisition();
+        $saActif1->setStatut('Actif');
+        $saActif1->setDateCreation(new \DateTime('-8 months'));
+        $saActif1->setStatutMaintenance('Fonctionnel');
+        $saActif1->setSalle($this->sallesCreees[0]); // D001
+        $manager->persist($saActif1);
+        $this->systemesAcquisition[] = $saActif1;
+
+        $saActif2 = new SystemeAcquisition();
+        $saActif2->setStatut('Actif');
+        $saActif2->setDateCreation(new \DateTime('-5 months'));
+        $saActif2->setStatutMaintenance('Fonctionnel');
+        $saActif2->setSalle($this->sallesCreees[1]); // D002
+        $manager->persist($saActif2);
+        $this->systemesAcquisition[] = $saActif2;
+
+        $saActif3 = new SystemeAcquisition();
+        $saActif3->setStatut('Actif');
+        $saActif3->setDateCreation(new \DateTime('-2 months'));
+        $saActif3->setStatutMaintenance('Fonctionnel');
+        $saActif3->setSalle($this->sallesCreees[2]); // D003
+        $manager->persist($saActif3);
+        $this->systemesAcquisition[] = $saActif3;
+
+        $saActif4 = new SystemeAcquisition();
+        $saActif4->setStatut('Actif');
+        $saActif4->setDateCreation(new \DateTime('-7 months'));
+        $saActif4->setStatutMaintenance('Fonctionnel');
+        $saActif4->setSalle($this->sallesCreees[25]); // C101
+        $manager->persist($saActif4);
+        $this->systemesAcquisition[] = $saActif4;
+
+        // ====== SA "Désinstaller" (demande de désinstallation en cours, encore dans la salle) ======
+        $saDesinstaller1 = new SystemeAcquisition();
+        $saDesinstaller1->setStatut('Désinstaller');
+        $saDesinstaller1->setDateCreation(new \DateTime('-4 months'));
+        $saDesinstaller1->setStatutMaintenance('Fonctionnel');
+        $saDesinstaller1->setSalle($this->sallesCreees[10]); // D201
+        $manager->persist($saDesinstaller1);
+        $this->systemesAcquisition[] = $saDesinstaller1;
+
+        $saDesinstaller2 = new SystemeAcquisition();
+        $saDesinstaller2->setStatut('Désinstaller');
+        $saDesinstaller2->setDateCreation(new \DateTime('-1 year'));
+        $saDesinstaller2->setStatutMaintenance('Fonctionnel');
+        $saDesinstaller2->setSalle($this->sallesCreees[11]); // D202
+        $manager->persist($saDesinstaller2);
+        $this->systemesAcquisition[] = $saDesinstaller2;
+
+        // ====== SA "Test" (installés dans des salles, en phase de test) ======
+        $saTest1 = new SystemeAcquisition();
+        $saTest1->setStatut('Test');
+        $saTest1->setDateCreation(new \DateTime('-3 weeks'));
+        $saTest1->setStatutMaintenance('Défaillant');
+        $saTest1->setSalle($this->sallesCreees[15]); // D301
+        $manager->persist($saTest1);
+        $this->systemesAcquisition[] = $saTest1;
+
+        $saTest2 = new SystemeAcquisition();
+        $saTest2->setStatut('Test');
+        $saTest2->setDateCreation(new \DateTime('-1 week'));
+        $saTest2->setStatutMaintenance('Défaillant');
+        $saTest2->setSalle($this->sallesCreees[20]); // C001
+        $manager->persist($saTest2);
+        $this->systemesAcquisition[] = $saTest2;
+
+        $saInactifRT = new SystemeAcquisition();
+        $saInactifRT->setStatut('Inactif');
+        $saInactifRT->setDateCreation(new \DateTime('-5 years'));
+        $saInactifRT->setStatutMaintenance('Hors service');
+        $manager->persist($saInactifRT);
+        $this->systemesAcquisition[] = $saInactifRT;
 
         // ========================================
-        // CRÉER DES DEMANDES
+        // CRÉER DES DEMANDES (cohérentes avec les statuts SA)
         // ========================================
-        $typesDemandes = ['installation', 'désinstallation', 'maintenance'];
-        $statutsDemandes = ['En cours', 'Validée', 'Refusée'];
+        
+        // ====== Demandes d'INSTALLATION ======
+        // Chaque SA "Installer" DOIT avoir une demande d'installation
+        
+        // Pour saInstaller1 - Demande en cours
+        $demandeInstall1 = new Demande();
+        $demandeInstall1->setTypeDemande('installation');
+        $demandeInstall1->setDateDemande(new \DateTime('-2 weeks'));
+        $demandeInstall1->setStatut('En cours');
+        $demandeInstall1->setSalle($saInstaller1->getSalle());
+        $demandeInstall1->setSystemeAcquisition($saInstaller1);
+        $manager->persist($demandeInstall1);
 
-        // Créer 8 demandes
-        for ($i = 0; $i < 8; $i++) {
-            $demande = new Demande();
-            $demande->setTypeDemande($typesDemandes[array_rand($typesDemandes)]);
-            $demande->setDateDemande(new \DateTime('-' . rand(1, 60) . ' days'));
-            $demande->setStatut($statutsDemandes[array_rand($statutsDemandes)]);
-            $demande->setSalle($this->sallesCreees[array_rand($this->sallesCreees)]);
-            if (!empty($this->systemesAcquisition)) {
-                $demande->setSystemeAcquisition($this->systemesAcquisition[array_rand($this->systemesAcquisition)]);
-            }
-            $manager->persist($demande);
-        }
+        // Pour saInstaller2 - Demande en cours
+        $demandeInstall2 = new Demande();
+        $demandeInstall2->setTypeDemande('installation');
+        $demandeInstall2->setDateDemande(new \DateTime('-1 month'));
+        $demandeInstall2->setStatut('En cours');
+        $demandeInstall2->setSalle($saInstaller2->getSalle());
+        $demandeInstall2->setSystemeAcquisition($saInstaller2);
+        $manager->persist($demandeInstall2);
+
+        // ====== Demandes de DÉSINSTALLATION ======
+        // Chaque SA "Désinstaller" DOIT avoir une demande de désinstallation
+        
+        // Pour saDesinstaller1 - Demande en cours
+        $demandeDesinstall1 = new Demande();
+        $demandeDesinstall1->setTypeDemande('désinstallation');
+        $demandeDesinstall1->setDateDemande(new \DateTime('-1 week'));
+        $demandeDesinstall1->setStatut('En cours');
+        $demandeDesinstall1->setSalle($saDesinstaller1->getSalle());
+        $demandeDesinstall1->setSystemeAcquisition($saDesinstaller1);
+        $manager->persist($demandeDesinstall1);
+
+        // Pour saDesinstaller2 - Demande en cours
+        $demandeDesinstall2 = new Demande();
+        $demandeDesinstall2->setTypeDemande('désinstallation');
+        $demandeDesinstall2->setDateDemande(new \DateTime('-2 weeks'));
+        $demandeDesinstall2->setStatut('En cours');
+        $demandeDesinstall2->setSalle($saDesinstaller2->getSalle());
+        $demandeDesinstall2->setSystemeAcquisition($saDesinstaller2);
+        $manager->persist($demandeDesinstall2);
+
+        // ====== Demandes d'INSTALLATION ARCHIVÉES (historique) ======
+        // Pour saDesinstaller1 (D201) - Installation précédente qui a été confirmée
+        $demandeInstallArchivee1 = new Demande();
+        $demandeInstallArchivee1->setTypeDemande('installation');
+        $demandeInstallArchivee1->setDateDemande(new \DateTime('-5 months'));
+        $demandeInstallArchivee1->setStatut('Terminé');
+        $demandeInstallArchivee1->setSalle($saDesinstaller1->getSalle());
+        $demandeInstallArchivee1->setSystemeAcquisition($saDesinstaller1);
+        $manager->persist($demandeInstallArchivee1);
+
+        // Pour saDesinstaller2 (D202) - Installation précédente qui a été confirmée
+        $demandeInstallArchivee2 = new Demande();
+        $demandeInstallArchivee2->setTypeDemande('installation');
+        $demandeInstallArchivee2->setDateDemande(new \DateTime('-1 year -1 month'));
+        $demandeInstallArchivee2->setStatut('Terminé');
+        $demandeInstallArchivee2->setSalle($saDesinstaller2->getSalle());
+        $demandeInstallArchivee2->setSystemeAcquisition($saDesinstaller2);
+        $manager->persist($demandeInstallArchivee2);
 
         // ========================================
-        // CRÉER DES DONNÉES DE CAPTEURS RÉALISTES
+        // GÉNÉRATION DE DONNÉES SIMULÉES
         // ========================================
+        
+        // On sauvegarde d'abord tout ce qui a été créé (Bâtiments, Salles, SA, Demandes)
+        $manager->flush();
 
-        // Générer des données pour TOUTES les salles avec SA
-        $heures = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
-
-        // Générer pour les 7 derniers jours
-        $jours = [];
-        for ($j = 7; $j >= 1; $j--) {
-            $date = new \DateTime();
-            $date->modify("-{$j} days");
-            $jours[] = $date->format('Y-m-d');
-        }
-
-        // Pour chaque SA créé
+        // On récupère les IDs des SA pour pouvoir libérer la mémoire ensuite
+        $saIds = [];
         foreach ($this->systemesAcquisition as $sa) {
+            if ($sa->getSalle()) {
+                $saIds[] = $sa->getId();
+            }
+        }
+        
+        // On libère la mémoire
+        $manager->clear();
+
+        // Génération sur un mois (30 derniers jours)
+        $jours = [];
+        $dateDebut = new \DateTime('-30 days');
+        for ($i = 0; $i < 30; $i++) {
+            $jours[] = (clone $dateDebut)->modify("+$i days")->format('Y-m-d');
+        }
+        
+        $heures = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
+
+        foreach ($saIds as $saId) {
+            // On recharge le SA et sa Salle pour éviter les problèmes de "Detached Entity"
+            $sa = $manager->find(SystemeAcquisition::class, $saId);
+            $salle = $sa->getSalle();
+
             foreach ($jours as $jour) {
                 // Pattern de température réaliste pour une journée de cours
                 $tempBase = rand(18, 20);
@@ -152,7 +368,7 @@ class AppFixtures extends Fixture
                 foreach ($heures as $idx => $heure) {
                     $dateCapture = new \DateTime("{$jour} {$heure}:00");
 
-                    // Température : augmente progressivement dans la journée
+                    // Température
                     $tempVar = ($idx / count($heures)) * 4 + (rand(-3, 3) / 10);
                     $temp = $tempBase + $tempVar;
 
@@ -161,11 +377,11 @@ class AppFixtures extends Fixture
                     $donnee->setValeur(number_format($temp, 1, '.', ''));
                     $donnee->setDateCapture($dateCapture);
                     $donnee->setDescription("Température ambiante");
-                    $donnee->setSalle($sa->getSalle());
+                    $donnee->setSalle($salle);
                     $donnee->setSystemeAcquisition($sa);
                     $manager->persist($donnee);
 
-                    // Humidité : inversement proportionnelle à la température
+                    // Humidité
                     $humidite = max(30, min(70, $humiditeBase - ($tempVar * 2) + rand(-2, 2)));
 
                     $donnee = new Donnees();
@@ -173,19 +389,19 @@ class AppFixtures extends Fixture
                     $donnee->setValeur((string)round($humidite));
                     $donnee->setDateCapture($dateCapture);
                     $donnee->setDescription("Taux d'humidité");
-                    $donnee->setSalle($sa->getSalle());
+                    $donnee->setSalle($salle);
                     $donnee->setSystemeAcquisition($sa);
                     $manager->persist($donnee);
 
-                    // CO2 : augmente avec l'occupation (pic entre 10h et 16h)
+                    // CO2
                     $heureNum = (int)explode(':', $heure)[0];
                     $co2Variation = 0;
                     if ($heureNum >= 10 && $heureNum <= 12) {
-                        $co2Variation = rand(250, 400); // Cours du matin - forte occupation
+                        $co2Variation = rand(250, 400);
                     } elseif ($heureNum >= 14 && $heureNum <= 16) {
-                        $co2Variation = rand(200, 350); // Cours de l'après-midi
+                        $co2Variation = rand(200, 350);
                     } else {
-                        $co2Variation = rand(0, 150); // Début/fin de journée
+                        $co2Variation = rand(0, 150);
                     }
 
                     $co2 = $co2Base + $co2Variation + rand(-30, 30);
@@ -195,11 +411,15 @@ class AppFixtures extends Fixture
                     $donnee->setValeur((string)$co2);
                     $donnee->setDateCapture($dateCapture);
                     $donnee->setDescription("Niveau de CO2 en ppm");
-                    $donnee->setSalle($sa->getSalle());
+                    $donnee->setSalle($salle);
                     $donnee->setSystemeAcquisition($sa);
                     $manager->persist($donnee);
                 }
             }
+            
+            // On flush et on clear à chaque SA pour éviter la saturation mémoire
+            $manager->flush();
+            $manager->clear();
         }
 
         // ========================================

@@ -35,19 +35,21 @@ security:
         - { path: ^/reinitialiser-mot-de-passe, roles: PUBLIC_ACCESS }
         - { path: ^/admin/reset-default-passwords, roles: PUBLIC_ACCESS }
         - { path: ^/$, roles: PUBLIC_ACCESS }
+        - { path: ^/page-de-liens, roles: PUBLIC_ACCESS }
+        - { path: ^/debug-user, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/accueil-technicien, roles: ROLE_TECHNICIEN }
         - { path: ^/accueil-cm, roles: ROLE_CM }
+        - { path: ^/accueil, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/gestion-sa, roles: ROLE_TECHNICIEN }
         - { path: ^/consultation-demandes, roles: ROLE_TECHNICIEN }
         - { path: ^/documentation-sa, roles: ROLE_TECHNICIEN }
-        - { path: ^/selectionner-salle, roles: ROLE_CM }
+        - { path: ^/gestion-salle, roles: ROLE_CM }
         - { path: ^/info-salle, roles: ROLE_CM }
         - { path: ^/modifier-salle, roles: ROLE_CM }
         - { path: ^/ajouter-salle, roles: ROLE_CM }
         - { path: ^/historique, roles: ROLE_CM }
         - { path: ^/donnees-salle, roles: ROLE_CM }
         - { path: ^/changer-mot-de-passe, roles: IS_AUTHENTICATED_FULLY }
-        - { path: ^/, roles: IS_AUTHENTICATED_FULLY }
 
 when@test:
     security:

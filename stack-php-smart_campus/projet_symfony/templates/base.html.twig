@@ -245,7 +245,7 @@
                     
                     {% if 'ROLE_CM' in app.user.roles %}
                         {# Liens pour le CM #}
-                        <li class="nav-item"><a href="{{ path('app_selectionner_salle') }}">Gestion des salles</a></li>
+                        <li class="nav-item"><a href="{{ path('app_gestion_salle') }}">Gestion des salles</a></li>
                         <li class="nav-item"><a href="{{ path('app_historique') }}">Historique</a></li>
                         <li class="nav-item"><a href="{{ path('app_donnees_salle') }}">Données Simulées</a></li>
                     {% endif %}

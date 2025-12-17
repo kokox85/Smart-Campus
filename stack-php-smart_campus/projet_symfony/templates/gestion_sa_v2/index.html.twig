@@ -29,7 +29,9 @@
                         <td>#{{ sa.id }}</td>
                         <td>{{ sa.getSalle() and sa.getSalle().getEtage() and sa.getSalle().getEtage().getBatiment() ? sa.getSalle().getEtage().getBatiment().getNomBatiment() : '—' }}</td>
                         <td class="column-salle">{{ sa.getSalle() ? sa.getSalle().getNomSalle() : '—' }}</td>
-                        <td></td>
+                        <td>
+                            {{ sa.getEtat() ? sa.getEtat() : '—' }}
+                        </td>
                         <td>
                             <button onclick="showActions({{ sa.id }})" style="cursor: pointer; border: none; background: none;">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

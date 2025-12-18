@@ -74,10 +74,11 @@
         <button onclick="changeView('installes')">SA installés</button>
         <button onclick="changeView('stock')">Stock & Atelier</button>
         <button onclick="changeView('interventions')">Interventions</button>
+        <button onclick="changeView('all')">Tout</button>
     </div>
     
     <div>
-        <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Rechercher avec le nom de la salle ou l'ID">
+        <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Rechercher avec le nom de la salle ou l'ID...">
     </div>
     
     <div id="stockForm" style="display: none;">
@@ -128,6 +129,17 @@
                             <div class="action-menu" id="menu-{{ sa.id }}">
                                 <div class="action-menu-item" onclick="viewInformations({{ sa.id }})">Informations</div>
                                 <div class="action-menu-item" onclick="viewDemande({{ sa.id }})">Voir demande</div>
+                                
+                                {% if sa.getEtat() == 'installé-hs' %}
+                                    <div class="action-menu-item" onclick="changeEtat({{ sa.id }}, 'installé-opérationnel')">Marquer opérationnel</div>
+                                {% elseif sa.getEtat() == 'stock-hs' %}
+                                    <div class="action-menu-item" onclick="changeEtat({{ sa.id }}, 'stock-disponible')">Marquer disponible</div>
+                                {% elseif sa.getEtat() == 'installé-opérationnel' %}
+                                    <div class="action-menu-item" onclick="changeEtat({{ sa.id }}, 'installé-hs')">Marquer HS</div>
+                                {% elseif sa.getEtat() == 'stock-disponible' %}
+                                    <div class="action-menu-item" onclick="changeEtat({{ sa.id }}, 'stock-hs')">Marquer HS</div>
+                                {% endif %}
+                                
                                 <div class="action-menu-item delete" onclick="deleteSa({{ sa.id }})">Supprimer</div>
                             </div>
                         </td>
@@ -357,6 +369,10 @@
         console.log('Voir demande du SA #' + saId);
         // TODO: Rediriger vers la page de la demande
         closeAllMenus();
+    }
+
+    function changeEtat(saId, nouvelEtat) {
+        window.location.href = '/gestion-sa-v2/change-etat/' + saId + '/' + nouvelEtat;
     }
 
     function deleteSa(saId) {

@@ -58,4 +58,18 @@ final class GestionSaV2Controller extends AbstractController
             'view' => $view,
         ]);
     }
+
+    #[Route('/gestion-sa-v2/change-etat/{id}/{etat}', name: 'app_gestion_sa_v2_change_etat')]
+    public function changeEtat(SystemeAcquisition $sa, string $etat, EntityManagerInterface $em): Response
+    {
+        $allowedEtats = ['installé-opérationnel', 'installé-hs', 'stock-disponible', 'stock-hs'];
+        
+        if (in_array($etat, $allowedEtats)) {
+            $sa->setEtat($etat);
+            $em->flush();
+            $this->addFlash('success', 'État mis à jour avec succès.');
+        }
+        
+        return $this->redirectToRoute('app_gestion_sa_v2');
+    }
 }

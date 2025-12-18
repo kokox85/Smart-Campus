@@ -9,6 +9,33 @@
             position: relative;
         }
 
+        th {
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            transition: background-color 0.2s;
+        }
+
+        th:hover {
+            background-color: #e0e0e0;
+        }
+
+        th.sortable::after {
+            content: ' ↕';
+            opacity: 0.3;
+            font-size: 0.8em;
+        }
+
+        th.sort-asc::after {
+            content: ' ↑';
+            opacity: 1;
+        }
+
+        th.sort-desc::after {
+            content: ' ↓';
+            opacity: 1;
+        }
+
         .action-menu {
             position: absolute;
             background: white;
@@ -61,7 +88,7 @@
             <div id="statInstalles">0</div>
         </div>
         <div>
-            <h3>Stock</h3>
+            <h3>Réserve</h3>
             <div id="statStock">0</div>
         </div>
         <div>
@@ -71,10 +98,10 @@
     </div>
     
     <div>
-        <button onclick="changeView('installes')">SA installés</button>
-        <button onclick="changeView('stock')">Stock & Atelier</button>
-        <button onclick="changeView('interventions')">Interventions</button>
         <button onclick="changeView('all')">Tout</button>
+        <button onclick="changeView('installes')">SA installés</button>
+        <button onclick="changeView('stock')">Réserve & atelier</button>
+        <button onclick="changeView('interventions')">Interventions</button>
     </div>
     
     <div>
@@ -94,10 +121,10 @@
         <table>
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Bâtiment</th>
-                    <th class="column-salle">Salle</th>
-                    <th>État</th>
+                    <th class="sortable" data-column="0" data-type="alpha">ID</th>
+                    <th class="sortable" data-column="1" data-type="alpha">Bâtiment</th>
+                    <th class="sortable column-salle" data-column="2" data-type="alpha">Salle</th>
+                    <th class="sortable" data-column="3" data-type="alpha">État</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -140,7 +167,9 @@
                                     <div class="action-menu-item" onclick="changeEtat({{ sa.id }}, 'stock-hs')">Marquer HS</div>
                                 {% endif %}
                                 
-                                <div class="action-menu-item delete" onclick="deleteSa({{ sa.id }})">Supprimer</div>
+                                {% if sa.getEtat() == 'stock-disponible' or sa.getEtat() == 'stock-hs' %}
+                                    <div class="action-menu-item delete" onclick="deleteSa({{ sa.id }})">Supprimer</div>
+                                {% endif %}
                             </div>
                         </td>
                     </tr>
@@ -162,7 +191,7 @@
             <span>
                 Page <span id="currentPage">1</span> sur <span id="totalPages">1</span>
                 <select id="pageSize" onchange="changePageSize()">
-                    <option value="5">5 par page</option>
+                    <option value="5" selected>5 par page</option>
                     <option value="10">10 par page</option>
                     <option value="20">20 par page</option>
                     <option value="all">Tout afficher</option>
@@ -176,7 +205,7 @@
 <script>
     let currentView = '{{ view|default("installes") }}';
     let currentPage = 1;
-    let pageSize = 20;
+    let pageSize = 5;
     let allRows = [];
 
     function changeView(view) {
@@ -366,9 +395,7 @@
     }
 
     function viewDemande(saId) {
-        console.log('Voir demande du SA #' + saId);
-        // TODO: Rediriger vers la page de la demande
-        closeAllMenus();
+        window.location.href = '/consultation-demandes' ;
     }
 
     function changeEtat(saId, nouvelEtat) {
@@ -392,12 +419,85 @@
         closeAllMenus();
     });
 
+    // Tri de tableau
+    let sortDirection = {};
+
+    function sortTable(columnIndex, sortType, headerElement) {
+        const tbody = document.querySelector('#tableBody');
+        const rows = Array.from(tbody.querySelectorAll('tr')).filter(row => row.cells.length > 1);
+        
+        // Déterminer la direction du tri
+        if (sortDirection[columnIndex] === 0 || sortDirection[columnIndex] === -1) {
+            sortDirection[columnIndex] = 1; // ascending
+        } else {
+            sortDirection[columnIndex] = -1; // descending
+        }
+        
+        // Réinitialiser les autres colonnes
+        Object.keys(sortDirection).forEach(key => {
+            if (key !== columnIndex) sortDirection[key] = 0;
+        });
+        
+        // Retirer les classes de tri des autres en-têtes
+        document.querySelectorAll('th.sortable').forEach(th => {
+            th.classList.remove('sort-asc', 'sort-desc');
+        });
+        
+        // Ajouter la classe appropriée
+        if (sortDirection[columnIndex] === 1) {
+            headerElement.classList.add('sort-asc');
+        } else {
+            headerElement.classList.add('sort-desc');
+        }
+        
+        // Trier les lignes
+        rows.sort((a, b) => {
+            let aValue = a.cells[columnIndex].textContent.trim();
+            let bValue = b.cells[columnIndex].textContent.trim();
+            
+            // Gestion des valeurs vides
+            if (aValue === '—') aValue = '';
+            if (bValue === '—') bValue = '';
+            
+            let comparison = 0;
+            
+            // Tri alphabétique/numérique
+            const numA = parseFloat(aValue.replace('#', ''));
+            const numB = parseFloat(bValue.replace('#', ''));
+            
+            if (!isNaN(numA) && !isNaN(numB)) {
+                comparison = numA - numB;
+            } else {
+                comparison = aValue.localeCompare(bValue, 'fr', { numeric: true });
+            }
+            
+            return comparison * sortDirection[columnIndex];
+        });
+        
+        // Réinsérer les lignes triées
+        rows.forEach(row => tbody.appendChild(row));
+        
+        // Mettre à jour la pagination après le tri
+        updatePagination();
+    }
+
     // Appliquer le filtre initial au chargement de la page
     document.addEventListener('DOMContentLoaded', () => {
         // Récupérer la vue sauvegardée ou utiliser la vue par défaut du serveur
         const savedView = sessionStorage.getItem('gestionSaView') || currentView;
         initPagination();
         changeView(savedView);
+        
+        // Initialiser le tri
+        const sortableHeaders = document.querySelectorAll('th.sortable');
+        sortableHeaders.forEach(header => {
+            const column = header.getAttribute('data-column');
+            sortDirection[column] = 0; // 0 = non trié, 1 = asc, -1 = desc
+            
+            header.addEventListener('click', function() {
+                sortTable(column, header.getAttribute('data-type'), header);
+            });
+        });
     });
 </script>
 {% endblock %}

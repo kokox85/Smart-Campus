@@ -1,0 +1,305 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Signaler un Problème - Smart Campus{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-blue: #2563eb;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .page-container {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 20px;
+            color: var(--text-main);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .icon {
+            width: 18px;
+            height: 18px;
+            margin-right: 10px;
+            stroke-width: 2;
+            color: var(--text-muted);
+        }
+
+        select, textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: 'Nunito', sans-serif;
+            background-color: #fff;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+
+        select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .button-grid {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .selectable-option {
+            flex: 1;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .selectable-option .type-checkbox {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            opacity: 1;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .selectable-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0; height: 0;
+        }
+
+        .card-box {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+            background: #fff;
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .selectable-option:hover .card-box {
+            border-color: #cbd5e1;
+            background-color: #f8fafc;
+        }
+
+        .selectable-option input:checked + .card-box {
+            border-color: var(--primary-blue);
+            background-color: #f0f7ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+        }
+
+        .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+        }
+
+        .low .dot { background-color: #bbf7d0; border: 2px solid #86efac; }
+        .medium .dot { background-color: #fef08a; border: 2px solid #fde047; }
+        .critical .dot { background-color: #fecaca; border: 2px solid #fca5a5; }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+            font-family: 'Nunito', sans-serif;
+            transition: 0.3s;
+        }
+
+        .btn-cancel { background: #fff; color: var(--text-muted); border: 1px solid var(--border-color); text-decoration: none; text-align: center; }
+        .btn-submit { background: var(--primary-blue); color: white; }
+        .btn-submit:hover { background: #1d4ed8; }
+
+        textarea { resize: vertical; min-height: 100px; }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="page-container">
+        <form method="POST" id="signalement-form">
+
+            <div class="form-group">
+                <label for="id_batiment">
+                    <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    Bâtiment *
+                </label>
+                <select id="id_batiment" name="batiment" required>
+                    <option value="">Sélectionnez un bâtiment</option>
+                    {% for batiment in batiments %}
+                        <option value="{{ batiment.id }}" {% if batiment.id == idBatimentChoisi %}selected{% endif %}>
+                            {{ batiment.nomBatiment }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="id_salle">
+                    <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    Salle *
+                </label>
+                <select id="id_salle" name="salle" required {% if not idBatimentChoisi %}disabled{% endif %}>
+                    <option value="">Sélectionnez une salle</option>
+                    {% if salleChoisie %}
+                        <option value="{{ salleChoisie.id }}" selected>{{ salleChoisie.nomSalle }}</option>
+                    {% endif %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    Éléments concernés * (au moins 1)
+                </label>
+                <div class="button-grid">
+                    <label class="selectable-option">
+                        <input type="checkbox" name="types[]" value="temperature" class="type-checkbox">
+                        <div class="card-box">
+                            <span style="font-weight: 600;">Température</span>
+                        </div>
+                    </label>
+                    <label class="selectable-option">
+                        <input type="checkbox" name="types[]" value="humidite" class="type-checkbox">
+                        <div class="card-box">
+                            <span style="font-weight: 600;">Humidité</span>
+                        </div>
+                    </label>
+                    <label class="selectable-option">
+                        <input type="checkbox" name="types[]" value="co2" class="type-checkbox">
+                        <div class="card-box">
+                            <span style="font-weight: 600;">CO2</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    Gravité *
+                </label>
+                <div class="button-grid">
+                    <label class="selectable-option">
+                        <input type="radio" name="gravite" value="faible" required>
+                        <div class="card-box low">
+                            <span class="dot"></span>
+                            <span style="font-weight: 600;">Faible</span>
+                        </div>
+                    </label>
+                    <label class="selectable-option">
+                        <input type="radio" name="gravite" value="moyen">
+                        <div class="card-box medium">
+                            <span class="dot"></span>
+                            <span style="font-weight: 600;">Moyen</span>
+                        </div>
+                    </label>
+                    <label class="selectable-option">
+                        <input type="radio" name="gravite" value="critique">
+                        <div class="card-box critical">
+                            <span class="dot"></span>
+                            <span style="font-weight: 600;">Critique</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">
+                    <svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    Description
+                </label>
+                <textarea id="description" name="description" placeholder="Expliquez le problème constaté (optionnel)..."></textarea>
+            </div>
+
+            <div class="form-actions">
+                <a href="#" class="btn btn-cancel" onclick="window.history.back()">Annuler</a>
+                <button type="submit" class="btn btn-submit">Signaler l'alerte</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('signalement-form');
+            const batimentSelect = document.getElementById('id_batiment');
+            const salleSelect = document.getElementById('id_salle');
+
+            form.addEventListener('submit', (e) => {
+                const checkboxes = document.querySelectorAll('.type-checkbox');
+                const isOneChecked = Array.from(checkboxes).some(cb => cb.checked);
+                if (!isOneChecked) {
+                    e.preventDefault();
+                    alert("Veuillez sélectionner au moins un élément.");
+                }
+            });
+
+            batimentSelect.addEventListener('change', async (e) => {
+                const batimentId = e.target.value;
+                if (!batimentId) {
+                    salleSelect.innerHTML = '<option value="">Sélectionnez une salle</option>';
+                    salleSelect.disabled = true;
+                    return;
+                }
+                salleSelect.innerHTML = '<option value="">Chargement...</option>';
+                try {
+                    const url = `{{ path('app_salles_par_batiment', {'idBatiment': 'PLACEHOLDER'}) }}`.replace('PLACEHOLDER', batimentId);
+                    const response = await fetch(url);
+                    const salles = await response.json();
+                    salleSelect.innerHTML = '<option value="">Sélectionnez une salle</option>';
+                    salles.forEach(salle => {
+                        const opt = document.createElement('option');
+                        opt.value = salle.id;
+                        opt.textContent = salle.nom;
+                        salleSelect.appendChild(opt);
+                    });
+                    salleSelect.disabled = false;
+                } catch (error) {
+                    salleSelect.innerHTML = '<option value="">Erreur de chargement</option>';
+                }
+            });
+        });
+    </script>
+{% endblock %}

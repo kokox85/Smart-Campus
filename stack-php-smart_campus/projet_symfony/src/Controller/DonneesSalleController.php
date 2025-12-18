@@ -34,7 +34,7 @@ final class DonneesSalleController extends AbstractController
 
             // Hiver (Novembre (11) à Mai (5))
             if ($mois >= 11 || $mois <= 5) {
-                $min = 10.0; $max = 30.0;
+                $min = 0.0; $max = 40.0;
                 $vertMin = 17.0; $vertMax = 21.0;
 
                 $jauneFroidMin = 14.0;
@@ -43,7 +43,7 @@ final class DonneesSalleController extends AbstractController
             }
             // Été (Juin (6) à Octobre (10))
             else {
-                $min = 15.0; $max = 30.0;
+                $min = 0.0; $max = 40.0;
                 $vertMin = 24.0; $vertMax = 28.0;
                 $jauneFroidMin = 22.0;
                 $jauneChaudMax = 30.0;
@@ -78,18 +78,14 @@ final class DonneesSalleController extends AbstractController
             }
 
         } elseif ($nomNormalise === 'humidite') {
-            // --- Logique SIMPLIFIÉE pour l'Humidité : Application des règles Hiver pour tous les mois ---
 
             $min = 20.0;
-            // NOTE: La valeur maximale pour le pourcentage reste l'ancienne borne 80.0 ou 75.0,
-            // mais nous ajustons les bornes pour le statut (Jaune/Rouge).
             $max = 80.0;
 
             $vertMin = 40.0;
             $vertMax = 60.0;
 
             $jauneMin = 35.0;
-            // MODIFICATION MAJEURE: Réduction de la borne supérieure jaune de 75.0 à 65.0
             $jauneMax = 65.0;
 
             $labelIdeal = "Idéal: 40-60%";

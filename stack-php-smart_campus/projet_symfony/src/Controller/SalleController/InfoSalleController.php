@@ -88,7 +88,7 @@ final class InfoSalleController extends AbstractController
                 $manager->remove($salle);
                 $manager->flush(); // Flush pour supprimer la salle
                 
-                return $this->redirectToRoute('app_selectionner_salle');
+                return $this->redirectToRoute('app_gestion_salle');
             }
 
             // Annuler une demande en cours

@@ -40,7 +40,7 @@
 
         /* Force l'affichage des scrollbars sur Windows */
         html {
-            overflow: auto;
+            overflow-y: scroll;
             scrollbar-gutter: stable;
         }
 
@@ -51,6 +51,17 @@
             padding: 12px 20px;
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
             font-family: Arial, sans-serif;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        /* Ajouter un padding au body pour compenser le header fixe */
+        body {
+            padding-top: 100px; /* Ajustez selon la hauteur de votre header */
         }
 
         .site-header .header-container {
@@ -221,21 +232,43 @@
         </div>
         <nav>
             <ul class="nav-list" id="mainNavList">
-                <li class="nav-item"><a href="{{ path('app_page_de_liens') }}">Accueil</a></li>
-                <li class="nav-item"><a href="{{ path('app_gestion_sa') }}">Gestion des SA</a></li>
-                <li class="nav-item"><a href="{{ path('app_gestion_salle') }}">Gestion des salles</a></li>
-                <li class="nav-item"><a href="{{ path('app_consultation_demandes') }}">Consultation des demandes</a></li>
-                <li class="nav-item"><a href="{{ path('app_historique') }}">Historique</a></li>
-                <li class="nav-item"><a href="{{ path('app_donnees_salle') }}">Données Simulées</a></li>
-                <!-- ajoutez d'autres liens ici -->
-                <li class="nav-item more-container" id="moreContainer">
-                    <button class="more-button" id="moreButton" aria-expanded="false" aria-haspopup="true">Plus ▾</button>
-                    <div class="more-menu" id="moreMenu" role="menu"></div>
-                </li>
+                {% if app.user %}
+                    {# Utilisateur connecté : afficher les liens selon son rôle #}
+                    <li class="nav-item"><a href="{{ path('app_accueil') }}">Tableau de bord</a></li>
+                    
+                    {% if 'ROLE_TECHNICIEN' in app.user.roles %}
+                        {# Liens pour le TECHNICIEN #}
+                        <li class="nav-item"><a href="{{ path('app_gestion_sa') }}">Gestion des SA</a></li>
+                        <li class="nav-item"><a href="{{ path('app_consultation_demandes') }}">Demandes</a></li>
+                        <li class="nav-item"><a href="{{ path('app_documentation_sa') }}">Documentation</a></li>
+                    {% endif %}
+                    
+                    {% if 'ROLE_CM' in app.user.roles %}
+                        {# Liens pour le CM #}
+                        <li class="nav-item"><a href="{{ path('app_gestion_salle') }}">Gestion des salles</a></li>
+                        <li class="nav-item"><a href="{{ path('app_historique') }}">Historique</a></li>
+                        <li class="nav-item"><a href="{{ path('app_donnees_salle') }}">Données Simulées</a></li>
+                    {% endif %}
+                    
+                    <li class="nav-item"><a href="{{ path('app_change_password') }}">Mon compte</a></li>
+                {% else %}
+                    {# Utilisateur non connecté : page d'accueil publique #}
+                    <li class="nav-item"><a href="{{ path('app_page_de_liens') }}">Accueil</a></li>
+                {% endif %}
             </ul>
         </nav>
         <div class="user-info">
-            <span>Connecté : <span class="user-role">{% block user_role %}Visiteur{% endblock %}</span></span>
+            {% if app.user %}
+                <span>Connecté : <span class="user-role">
+                    {% if 'ROLE_CM' in app.user.roles %}CM
+                    {% elseif 'ROLE_TECHNICIEN' in app.user.roles %}TECHNICIEN
+                    {% else %}Utilisateur{% endif %}
+                </span></span>
+                <span style="margin: 0 8px; color: #7f8c8d;">|</span>
+                <a href="{{ path('app_logout') }}" style="color: #e74c3c; text-decoration: none; font-weight: bold;">Déconnexion</a>
+            {% else %}
+                <a href="{{ path('app_login') }}" style="color: white; text-decoration: none; font-weight: bold;">Se connecter</a>
+            {% endif %}
         </div>
     </div>
 </header>

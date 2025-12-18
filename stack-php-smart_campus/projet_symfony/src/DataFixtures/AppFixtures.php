@@ -8,13 +8,19 @@ use App\Entity\Salle;
 use App\Entity\SystemeAcquisition;
 use App\Entity\Demande;
 use App\Entity\Donnees;
+use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class AppFixtures extends Fixture
 {
     private array $sallesCreees = [];
     private array $systemesAcquisition = [];
+    
+    public function __construct(private UserPasswordHasherInterface $passwordHasher)
+    {
+    }
 
     public function load(ObjectManager $manager): void
     {
@@ -218,7 +224,7 @@ class AppFixtures extends Fixture
         // ====== SA "Désinstaller" (demande de désinstallation en cours, encore dans la salle) ======
         $saDesinstaller1 = new SystemeAcquisition();
         $saDesinstaller1->setStatut('Désinstaller');
-        $saDesinstaller1->setDateCreation(new \DateTime('-4 months'));
+        $saDesinstaller1->setDateCreation(new \DateTime('-4 mois'));
         $saDesinstaller1->setStatutMaintenance('Fonctionnel');
         $saDesinstaller1->setSalle($this->sallesCreees[10]); // D201
         $manager->persist($saDesinstaller1);
@@ -255,6 +261,20 @@ class AppFixtures extends Fixture
         $saInactifRT->setStatutMaintenance('Hors service');
         $manager->persist($saInactifRT);
         $this->systemesAcquisition[] = $saInactifRT;
+
+        // ====== SA Spécifique pour D103 (Problème Humidité/CO2) ======
+        $saD103 = new SystemeAcquisition();
+        $saD103->setStatut('Actif');
+        $saD103->setDateCreation(new \DateTime('-6 mois'));
+        $saD103->setStatutMaintenance('Fonctionnel');
+        // D103 est la 3ème salle du 1er étage du bâtiment D.
+        // Index dans $this->sallesCreees :
+        // 0-4 : RDC
+        // 5-9 : Etage 1 (D101, D102, D103, D104, D105)
+        // Donc D103 est à l'index 7
+        $saD103->setSalle($this->sallesCreees[7]); 
+        $manager->persist($saD103);
+        $this->systemesAcquisition[] = $saD103;
 
         // ========================================
         // CRÉER DES DEMANDES (cohérentes avec les statuts SA)
@@ -339,19 +359,43 @@ class AppFixtures extends Fixture
         // On libère la mémoire
         $manager->clear();
 
-        // Génération sur un mois (30 derniers jours)
+        // Générer des données sur les 7 derniers jours (au lieu de 30)
+        $dateDebut = new \DateTime('-2days');
+        $dateFin = new \DateTime('now');
+        
+        $interval = new \DateInterval('P1D'); // 1 jour
+        $period = new \DatePeriod($dateDebut, $interval, $dateFin);
+        
         $jours = [];
-        $dateDebut = new \DateTime('-30 days');
-        for ($i = 0; $i < 30; $i++) {
-            $jours[] = (clone $dateDebut)->modify("+$i days")->format('Y-m-d');
+        foreach ($period as $date) {
+            $jours[] = $date->format('Y-m-d');
         }
         
-        $heures = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00'];
+        // Génération toutes les 15 minutes de 08:00 à 18:00
+        $heures = [];
+        for ($h = 0; $h <= 24; $h++) {
+            foreach (['00', '15', '30', '45'] as $min) {
+                // On s'arrête à 18:00 pile
+                // if ($h == 18 && $min != '00') {
+                //     continue;
+                // }
+                $heures[] = sprintf("%02d:%s", $h, $min);
+            }
+        }
+
+        // Désactiver le logging SQL de Doctrine pour économiser la mémoire
+        $manager->getConnection()->getConfiguration()->setSQLLogger(null);
 
         foreach ($saIds as $saId) {
             // On recharge le SA et sa Salle pour éviter les problèmes de "Detached Entity"
             $sa = $manager->find(SystemeAcquisition::class, $saId);
             $salle = $sa->getSalle();
+
+            // Configuration spécifique pour D103
+            $isD103 = ($salle && $salle->getNomSalle() === 'D103');
+
+            $batchSize = 20;
+            $i = 0;
 
             foreach ($jours as $jour) {
                 // Pattern de température réaliste pour une journée de cours
@@ -359,12 +403,24 @@ class AppFixtures extends Fixture
                 $humiditeBase = rand(45, 55);
                 $co2Base = rand(400, 450);
 
+                // Si c'est D103, on force des valeurs problématiques
+                if ($isD103) {
+                    $tempBase = rand(19, 21); // Température OK (entre 19 et 21)
+                    $humiditeBase = rand(70, 85); // Humidité TROP HAUTE (> 65%)
+                    $co2Base = rand(1100, 1300); // CO2 TROP HAUT (> 1000 ppm)
+                }
+
                 foreach ($heures as $idx => $heure) {
                     $dateCapture = new \DateTime("{$jour} {$heure}:00");
 
                     // Température
                     $tempVar = ($idx / count($heures)) * 4 + (rand(-3, 3) / 10);
                     $temp = $tempBase + $tempVar;
+                    
+                    // Pour D103, on s'assure que la température reste dans les clous (17-24°C en gros)
+                    if ($isD103) {
+                        $temp = max(18, min(23, $temp));
+                    }
 
                     $donnee = new Donnees();
                     $donnee->setNom("temperature");
@@ -377,6 +433,11 @@ class AppFixtures extends Fixture
 
                     // Humidité
                     $humidite = max(30, min(70, $humiditeBase - ($tempVar * 2) + rand(-2, 2)));
+                    
+                    // Pour D103, on force l'humidité haute
+                    if ($isD103) {
+                        $humidite = rand(70, 90);
+                    }
 
                     $donnee = new Donnees();
                     $donnee->setNom("humidite");
@@ -399,6 +460,11 @@ class AppFixtures extends Fixture
                     }
 
                     $co2 = $co2Base + $co2Variation + rand(-30, 30);
+                    
+                    // Pour D103, on force le CO2 haut
+                    if ($isD103) {
+                        $co2 = rand(1200, 1800); // Toujours au-dessus de 1000 (orange/rouge)
+                    }
 
                     $donnee = new Donnees();
                     $donnee->setNom("co2");
@@ -408,12 +474,45 @@ class AppFixtures extends Fixture
                     $donnee->setSalle($salle);
                     $donnee->setSystemeAcquisition($sa);
                     $manager->persist($donnee);
+                    
+                    $i++;
+                    if (($i % $batchSize) === 0) {
+                        $manager->flush();
+                        $manager->clear();
+                        // Recharger les entités nécessaires après le clear
+                        $sa = $manager->find(SystemeAcquisition::class, $saId);
+                        $salle = $sa->getSalle();
+                    }
                 }
             }
             
-            // On flush et on clear à chaque SA pour éviter la saturation mémoire
+            // On flush et on clear à la fin de chaque SA
             $manager->flush();
             $manager->clear();
         }
+
+        // ========================================
+        // UTILISATEURS
+        // ========================================
+        
+        // Chargé de Mission
+        $userCM = new User();
+        $userCM->setEmail('chargerdemission@yahoo.com');
+        $userCM->setNom('Martin');
+        $userCM->setPrenom('Sophie');
+        $userCM->setRoles(['ROLE_CM']);
+        $userCM->setPassword($this->passwordHasher->hashPassword($userCM, 'password123'));
+        $manager->persist($userCM);
+
+        // Technicien
+        $userTech = new User();
+        $userTech->setEmail('technicien.smartcampus@yahoo.com');
+        $userTech->setNom('Dubois');
+        $userTech->setPrenom('Pierre');
+        $userTech->setRoles(['ROLE_TECHNICIEN']);
+        $userTech->setPassword($this->passwordHasher->hashPassword($userTech, 'password123'));
+        $manager->persist($userTech);
+
+        $manager->flush();
     }
 }

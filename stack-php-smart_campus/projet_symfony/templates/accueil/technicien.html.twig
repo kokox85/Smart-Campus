@@ -1,0 +1,135 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil Technicien - Smart Campus{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .dashboard-container {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            min-height: calc(100vh - 60px);
+            padding: 60px;
+        }
+
+        .dashboard-container h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .welcome-message {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin-bottom: 50px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .dashboard-card svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-card h2 {
+            color: #2c3e50;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .dashboard-card p {
+            color: #7f8c8d;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .card-primary {
+            border-top: 4px solid #3498db;
+        }
+
+        .card-success {
+            border-top: 4px solid #2ecc71;
+        }
+
+        .card-warning {
+            border-top: 4px solid #f39c12;
+        }
+
+        .card-info {
+            border-top: 4px solid #9b59b6;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="dashboard-container">
+    <h1>Tableau de bord - Technicien</h1>
+    <p class="welcome-message">Bienvenue {{ app.user.prenom }} {{ app.user.nom }}</p>
+
+    <div class="dashboard-grid">
+        <a href="{{ path('app_gestion_sa') }}" class="dashboard-card card-primary">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#3498db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h2>Gestion des SA</h2>
+            <p>Gérer les systèmes d'acquisition, leur installation et maintenance</p>
+        </a>
+
+        <a href="{{ path('app_consultation_demandes') }}" class="dashboard-card card-success">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 11l3 3L22 4" stroke="#2ecc71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke="#2ecc71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h2>Demandes d'intervention</h2>
+            <p>Consulter et traiter les demandes d'installation ou de maintenance</p>
+        </a>
+
+        <a href="{{ path('app_documentation_sa') }}" class="dashboard-card card-info">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="#9b59b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke="#9b59b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M8 7h8M8 11h5" stroke="#9b59b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h2>Documentation SA</h2>
+            <p>Accéder aux guides techniques et documentation des systèmes</p>
+        </a>
+
+        <a href="{{ path('app_change_password') }}" class="dashboard-card card-warning">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" stroke="#f39c12" stroke-width="2" fill="none"/>
+                <circle cx="12" cy="12" r="3" stroke="#f39c12" stroke-width="2" fill="none"/>
+            </svg>
+            <h2>Mon compte</h2>
+            <p>Modifier mon mot de passe et gérer mon profil</p>
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -2,8 +2,6 @@
 
 {% block title %}Smart Campus - Accueil{% endblock %}
 
-{% block user_role %}Visiteur{% endblock %}
-
 {% block stylesheets %}
     {{ parent() }}
     <style>
@@ -192,86 +190,91 @@
 {% block body %}
 <div class="page-container">
     <div class="hero">
-        <h1>Bienvenue sur Smart Campus - Release 2</h1>
+        <h1>Bienvenue sur Smart Campus</h1>
         <p>Plateforme de gestion des systèmes d'acquisition et des salles pour votre campus intelligent</p>
     </div>
 
     <div class="guide-section">
         <div class="guide-intro">
-            <h2>Présentation de la Release 2</h2>
+            <h2>Page de présentation</h2>
             <p>
-                <strong>Note :</strong> Cette page présente les fonctionnalités engagées et implémentées pour la deuxième version (Release 2) de Smart Campus.
+                <strong>Note :</strong> Cette page ne fait pas partie de la release finale du projet. Elle sert uniquement à présenter 
+                et résumer les fonctionnalités actuellement implémentées dans cette première version de Smart Campus.
             </p>
             <p style="margin-top: 15px;">
-                Cette version se concentre sur la visualisation des données simulées, l'amélioration de l'espace technicien et la réponse aux demandes d'amélioration du client (interface, ergonomie).
+                Smart Campus est une application de gestion qui permet de suivre et d'administrer les systèmes d'acquisition (SA) 
+                déployés dans les différentes salles du campus. Vous pouvez créer des demandes d'installation ou de désinstallation, 
+                gérer l'inventaire des équipements, et suivre l'état de chaque salle.
             </p>
         </div>
 
         <div class="features-grid">
             <div class="feature-card">
-                <h3> Visualisation des Données</h3>
-                <p>Consultation et analyse des données environnementales :</p>
+                <h3>Gestion des Systèmes d'Acquisition</h3>
+                <p>Gérez l'inventaire complet de vos SA :</p>
                 <ul>
-                    <li>Afficher des données simulées (Température, Qualité Air, Humidité)</li>
-                    <li>Sélectionner une salle pour visualiser ses données</li>
-                    <li>Ouvrir l'historique des relevés</li>
-                    <li>Changer la période concernée (Fonctionnalité à venir)</li>
+                    <li>Ajouter de nouveaux SA au stock</li>
+                    <li>Consulter le nombre de SA disponibles</li>
+                    <li>Supprimer les SA inactifs uniquement</li>
+                    <li>Suivre le statut (Actif/Inactif)</li>
                 </ul>
             </div>
 
             <div class="feature-card">
-                <h3> Espace Technicien & Maintenance</h3>
-                <p>Outils pour la gestion du parc :</p>
+                <h3>Gestion des Salles</h3>
+                <p>Administrez les salles du campus :</p>
                 <ul>
-                    <li>Afficher la liste de toutes les salles et SA (Vue Technicien)</li>
-                    <li>Accéder à l'espace demande installation</li>
-                    <li>Afficher la liste des SA et des Salles avec leurs statuts</li>
+                    <li>Créer de nouvelles salles</li>
+                    <li>Modifier les informations d'une salle</li>
+                    <li>Consulter les détails (étage, fenêtres, SA installé)</li>
+                    <li>Supprimer les salles sans SA</li>
                 </ul>
             </div>
 
             <div class="feature-card">
-                <h3> Améliorations Client</h3>
-                <p>Optimisations de l'interface et de l'expérience utilisateur :</p>
+                <h3>Demandes d'Installation/Désinstallation</h3>
+                <p>Créez et suivez les demandes :</p>
                 <ul>
-                    <li>Affichage de la scroll-bar permanente</li>
-                    <li>Modifications des boutons et des couleurs</li>
-                    <li>Unification des pages pour réduire la fragmentation</li>
+                    <li>Demander l'installation d'un SA dans une salle</li>
+                    <li>Demander la désinstallation d'un SA</li>
+                    <li>Annuler une demande en cours</li>
+                    <li>Consulter et confirmer les demandes</li>
                 </ul>
             </div>
         </div>
 
         <div class="workflow-section">
-            <h2>Fonctionnalités Clés de la Release 2</h2>
+            <h2>Workflow type : Installation d'un SA</h2>
             <div class="workflow-steps">
                 <div class="workflow-step">
                     <div class="step-number">1</div>
                     <div class="step-content">
-                        <h4>Afficher les données simulées</h4>
-                        <p>Visualisation en temps réel (simulé) des métriques environnementales : Température, Qualité de l'Air (CO2), et Humidité.</p>
+                        <h4>Créer des SA</h4>
+                        <p>Ajoutez un ou plusieurs systèmes d'acquisition au stock via la page "Gestion des SA". Ils sont créés avec le statut "Inactif".</p>
                     </div>
                 </div>
 
                 <div class="workflow-step">
                     <div class="step-number">2</div>
                     <div class="step-content">
-                        <h4>Système de consultation de données</h4>
-                        <p>Interface dédiée pour fournir un diagnostic précis de l'état des salles basé sur les données remontées.</p>
+                        <h4>Créer une salle</h4>
+                        <p>Si la salle n'existe pas encore, créez-la via "Ajouter une salle" en renseignant le nom, l'étage et le nombre de fenêtres.</p>
                     </div>
                 </div>
 
                 <div class="workflow-step">
                     <div class="step-number">3</div>
                     <div class="step-content">
-                        <h4>Vue globale Salles et SA</h4>
-                        <p>Tableau de bord complet affichant la liste des Systèmes d'Acquisition et des Salles avec leurs statuts respectifs pour une gestion facilitée.</p>
+                        <h4>Faire une demande d'installation</h4>
+                        <p>Sélectionnez la salle, puis cliquez sur "Demander une installation". Le système choisit automatiquement un SA disponible et le passe en statut "Actif".</p>
                     </div>
                 </div>
 
                 <div class="workflow-step">
                     <div class="step-number">4</div>
                     <div class="step-content">
-                        <h4>Améliorations UX/UI</h4>
-                        <p>Réponse aux demandes spécifiques du client : scroll-bar visible, charte graphique ajustée (boutons, couleurs), et navigation simplifiée.</p>
+                        <h4>Confirmer la demande</h4>
+                        <p>Allez dans "Consultation des demandes" et confirmez l'installation. Le SA est alors définitivement assigné à la salle.</p>
                     </div>
                 </div>
             </div>

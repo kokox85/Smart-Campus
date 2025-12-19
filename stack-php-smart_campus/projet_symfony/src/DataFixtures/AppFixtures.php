@@ -142,131 +142,115 @@ class AppFixtures extends Fixture
         // CRÉER DES SYSTÈMES D'ACQUISITION
         // ========================================
 
-        // ====== SA "Inactif" (stock disponible, pas dans une salle) ======
+        // ====== SA en stock disponible (pas dans une salle) ======
         $saInactif1 = new SystemeAcquisition();
-        $saInactif1->setStatut('Inactif');
+        $saInactif1->setEtat('stock-disponible');
         $saInactif1->setDateCreation(new \DateTime('-1 year'));
-        $saInactif1->setStatutMaintenance('Fonctionnel');
         $manager->persist($saInactif1);
         $this->systemesAcquisition[] = $saInactif1;
 
         $saInactif2 = new SystemeAcquisition();
-        $saInactif2->setStatut('Inactif');
+        $saInactif2->setEtat('à-réparer');
         $saInactif2->setDateCreation(new \DateTime('-6 months'));
-        $saInactif2->setStatutMaintenance('A réparer');
         $manager->persist($saInactif2);
         $this->systemesAcquisition[] = $saInactif2;
 
         $saInactif3 = new SystemeAcquisition();
-        $saInactif3->setStatut('Inactif');
+        $saInactif3->setEtat('stock-hs');
         $saInactif3->setDateCreation(new \DateTime('-3 years'));
-        $saInactif3->setStatutMaintenance('Obsolète');
         $manager->persist($saInactif3);
         $this->systemesAcquisition[] = $saInactif3;
 
         $saInactif4 = new SystemeAcquisition();
-        $saInactif4->setStatut('Inactif');
+        $saInactif4->setEtat('stock-hs');
         $saInactif4->setDateCreation(new \DateTime('-2 years'));
-        $saInactif4->setStatutMaintenance('Hors service');
         $manager->persist($saInactif4);
         $this->systemesAcquisition[] = $saInactif4;
 
-        // ====== SA "Installer" (demande d'installation en cours, dans une salle) ======
+        // ====== SA à installer (demande d'installation en cours, dans une salle) ======
         $saInstaller1 = new SystemeAcquisition();
-        $saInstaller1->setStatut('Installer');
+        $saInstaller1->setEtat('à-installer');
         $saInstaller1->setDateCreation(new \DateTime('-2 weeks'));
-        $saInstaller1->setStatutMaintenance('Fonctionnel');
         $saInstaller1->setSalle($this->sallesCreees[5]); // D101
         $manager->persist($saInstaller1);
         $this->systemesAcquisition[] = $saInstaller1;
 
         $saInstaller2 = new SystemeAcquisition();
-        $saInstaller2->setStatut('Installer');
+        $saInstaller2->setEtat('à-installer');
         $saInstaller2->setDateCreation(new \DateTime('-1 month'));
-        $saInstaller2->setStatutMaintenance('Fonctionnel');
         $saInstaller2->setSalle($this->sallesCreees[6]); // D102
         $manager->persist($saInstaller2);
         $this->systemesAcquisition[] = $saInstaller2;
 
-        // ====== SA "Actif" (installés et fonctionnels dans des salles) ======
+        // ====== SA installés et fonctionnels dans des salles ======
         $saActif1 = new SystemeAcquisition();
-        $saActif1->setStatut('Actif');
+        $saActif1->setEtat('installé-opérationnel');
         $saActif1->setDateCreation(new \DateTime('-8 months'));
-        $saActif1->setStatutMaintenance('Fonctionnel');
         $saActif1->setSalle($this->sallesCreees[0]); // D001
         $manager->persist($saActif1);
         $this->systemesAcquisition[] = $saActif1;
 
         $saActif2 = new SystemeAcquisition();
-        $saActif2->setStatut('Actif');
+        $saActif2->setEtat('installé-opérationnel');
         $saActif2->setDateCreation(new \DateTime('-5 months'));
-        $saActif2->setStatutMaintenance('Fonctionnel');
         $saActif2->setSalle($this->sallesCreees[1]); // D002
         $manager->persist($saActif2);
         $this->systemesAcquisition[] = $saActif2;
 
         $saActif3 = new SystemeAcquisition();
-        $saActif3->setStatut('Actif');
+        $saActif3->setEtat('installé-opérationnel');
         $saActif3->setDateCreation(new \DateTime('-2 months'));
-        $saActif3->setStatutMaintenance('Fonctionnel');
         $saActif3->setSalle($this->sallesCreees[2]); // D003
         $manager->persist($saActif3);
         $this->systemesAcquisition[] = $saActif3;
 
         $saActif4 = new SystemeAcquisition();
-        $saActif4->setStatut('Actif');
+        $saActif4->setEtat('installé-opérationnel');
         $saActif4->setDateCreation(new \DateTime('-7 months'));
-        $saActif4->setStatutMaintenance('Fonctionnel');
         $saActif4->setSalle($this->sallesCreees[25]); // C101
         $manager->persist($saActif4);
         $this->systemesAcquisition[] = $saActif4;
 
-        // ====== SA "Désinstaller" (demande de désinstallation en cours, encore dans la salle) ======
+        // ====== SA à désinstaller (demande de désinstallation en cours, encore dans la salle) ======
         $saDesinstaller1 = new SystemeAcquisition();
-        $saDesinstaller1->setStatut('Désinstaller');
+        $saDesinstaller1->setEtat('à-désinstaller');
         $saDesinstaller1->setDateCreation(new \DateTime('-4 mois'));
-        $saDesinstaller1->setStatutMaintenance('Fonctionnel');
         $saDesinstaller1->setSalle($this->sallesCreees[10]); // D201
         $manager->persist($saDesinstaller1);
         $this->systemesAcquisition[] = $saDesinstaller1;
 
         $saDesinstaller2 = new SystemeAcquisition();
-        $saDesinstaller2->setStatut('Désinstaller');
+        $saDesinstaller2->setEtat('à-désinstaller');
         $saDesinstaller2->setDateCreation(new \DateTime('-1 year'));
-        $saDesinstaller2->setStatutMaintenance('Fonctionnel');
         $saDesinstaller2->setSalle($this->sallesCreees[11]); // D202
         $manager->persist($saDesinstaller2);
         $this->systemesAcquisition[] = $saDesinstaller2;
 
-        // ====== SA "Test" (installés dans des salles, en phase de test) ======
+        // ====== SA installés mais hors service (en phase de test/réparation) ======
         $saTest1 = new SystemeAcquisition();
-        $saTest1->setStatut('Test');
+        $saTest1->setEtat('installé-hs');
         $saTest1->setDateCreation(new \DateTime('-3 weeks'));
-        $saTest1->setStatutMaintenance('Défaillant');
         $saTest1->setSalle($this->sallesCreees[15]); // D301
         $manager->persist($saTest1);
         $this->systemesAcquisition[] = $saTest1;
 
         $saTest2 = new SystemeAcquisition();
-        $saTest2->setStatut('Test');
+        $saTest2->setEtat('installé-hs');
         $saTest2->setDateCreation(new \DateTime('-1 week'));
-        $saTest2->setStatutMaintenance('Défaillant');
         $saTest2->setSalle($this->sallesCreees[20]); // C001
         $manager->persist($saTest2);
         $this->systemesAcquisition[] = $saTest2;
 
         $saInactifRT = new SystemeAcquisition();
-        $saInactifRT->setStatut('Inactif');
+        $saInactifRT->setEtat('stock-hs');
         $saInactifRT->setDateCreation(new \DateTime('-5 years'));
-        $saInactifRT->setStatutMaintenance('Hors service');
         $manager->persist($saInactifRT);
         $this->systemesAcquisition[] = $saInactifRT;
 
         // ====== SA Spécifique pour D103 (Problème Humidité/CO2) ======
         $saD103 = new SystemeAcquisition();
-        $saD103->setStatut('Actif');
+        $saD103->setEtat('installé-opérationnel');
         $saD103->setDateCreation(new \DateTime('-6 mois'));
-        $saD103->setStatutMaintenance('Fonctionnel');
         // D103 est la 3ème salle du 1er étage du bâtiment D.
         // Index dans $this->sallesCreees :
         // 0-4 : RDC

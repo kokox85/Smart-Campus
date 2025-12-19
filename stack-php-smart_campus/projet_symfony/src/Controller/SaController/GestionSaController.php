@@ -36,8 +36,7 @@ final class GestionSaController extends AbstractController
                 for ($i = 0; $i < $quantite; $i++) {
                     $sa = new SystemeAcquisition();
                     $sa->setDateCreation(new \DateTime());
-                    $sa->setStatut('Inactif');
-                    $sa->setStatutMaintenance('fonctionnel');
+                    $sa->setEtat('stock-disponible');
                     $em->persist($sa);
                 }
                 
@@ -79,7 +78,7 @@ final class GestionSaController extends AbstractController
                     $sa = $em->getRepository(SystemeAcquisition::class)->find($saId);
                     
                     if ($sa) {
-                        if ($sa->getStatut() === 'Actif') {
+                        if (in_array($sa->getEtat(), ['installé-opérationnel', 'installé-hs'])) {
                             $idsActifs[] = $saId;
                         } else {
                             $em->remove($sa);
@@ -122,9 +121,9 @@ final class GestionSaController extends AbstractController
                 $sa = $em->getRepository(SystemeAcquisition::class)->find($id);
 
                 if ($sa) {
-                    // Vérifier si le SA est actif (utilisé dans une demande ou assigné)
-                    if ($sa->getStatut() === 'Actif') {
-                        $this->addFlash('error', 'Impossible de supprimer le SA #' . $id . ' : il est actuellement actif (utilisé dans une demande ou assigné à une salle).');
+                    // Vérifier si le SA est installé (utilisé dans une demande ou assigné)
+                    if (in_array($sa->getEtat(), ['installé-opérationnel', 'installé-hs'])) {
+                        $this->addFlash('error', 'Impossible de supprimer le SA #' . $id . ' : il est actuellement installé (utilisé dans une demande ou assigné à une salle).');
                     } else {
                         $em->remove($sa);
                         $em->flush();
@@ -144,22 +143,28 @@ final class GestionSaController extends AbstractController
         // Récupérer tous les SA pour affichage
         $sas = $em->getRepository(SystemeAcquisition::class)->findAll();
 
-        // Compter le nombre de SA disponibles (statut Inactif)
+        // Compter le nombre de SA disponibles en stock
         $nbSaDisponibles = $em->getRepository(SystemeAcquisition::class)->count([
-            'statut' => 'Inactif'
+            'etat' => 'stock-disponible'
         ]);
         
-        // Compter le nombre de SA utilisés (statut Actif)
-        $nbSaUtilises = $em->getRepository(SystemeAcquisition::class)->count(['statut' => 'Actif']);
+        // Compter le nombre de SA installés
+        $qb = $em->createQueryBuilder();
+        $nbSaUtilises = $qb->select('COUNT(sa.id)')
+            ->from(SystemeAcquisition::class, 'sa')
+            ->where('sa.etat IN (:etats)')
+            ->setParameter('etats', ['installé-opérationnel', 'installé-hs'])
+            ->getQuery()
+            ->getSingleScalarResult();
         
-        // Compter le nombre de SA en installation
-        $nbSaInstallation = $em->getRepository(SystemeAcquisition::class)->count(['statut' => 'Installer']);
+        // Compter le nombre de SA à installer
+        $nbSaInstallation = $em->getRepository(SystemeAcquisition::class)->count(['etat' => 'à-installer']);
         
-        // Compter le nombre de SA en désinstallation
-        $nbSaDesinstallation = $em->getRepository(SystemeAcquisition::class)->count(['statut' => 'Désinstaller']);
+        // Compter le nombre de SA à désinstaller
+        $nbSaDesinstallation = $em->getRepository(SystemeAcquisition::class)->count(['etat' => 'à-désinstaller']);
         
-        // Compter le nombre de SA en test
-        $nbSaTest = $em->getRepository(SystemeAcquisition::class)->count(['statut' => 'Test']);
+        // Compter le nombre de SA hors service en stock
+        $nbSaTest = $em->getRepository(SystemeAcquisition::class)->count(['etat' => 'stock-hs']);
 
         return $this->render('gestion_sa/index.html.twig', [
             'sas' => $sas,

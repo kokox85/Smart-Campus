@@ -736,15 +736,14 @@
                     <th class="sortable" data-column="2" data-type="alpha">Bâtiment</th>
                     <th class="sortable" data-column="3" data-type="alpha">Salle</th>
                     <th class="sortable" data-column="4" data-type="date">Création</th>
-                    <th class="sortable" data-column="5" data-type="alpha">Statut</th>
-                    <th class="sortable" data-column="6" data-type="alpha">État</th>
+                    <th class="sortable" data-column="5" data-type="alpha">État</th>
                     <th>Supprimer</th>
                 </tr>
                 </thead>
                 <tbody>
                 {% for sa in sas %}
                     <tr>
-                        <td><input type="checkbox" class="sa-checkbox" data-sa-id="{{ sa.id }}" data-sa-statut="{{ sa.statut }}" onchange="updateBulkDeleteButton()"></td>
+                        <td><input type="checkbox" class="sa-checkbox" data-sa-id="{{ sa.id }}" data-sa-etat="{{ sa.etat }}" onchange="updateBulkDeleteButton()"></td>
                         <td>
                             <a href="{{ path('app_info_sa', {'id': sa.id}) }}" class="btn-sa">
                                 #{{ sa.id }}
@@ -753,41 +752,29 @@
                         <td>{{ sa.getSalle() and sa.getSalle().getEtage() and sa.getSalle().getEtage().getBatiment() ? sa.getSalle().getEtage().getBatiment().getNomBatiment() : '—' }}</td>
                         <td>{{ sa.getSalle() ? sa.getSalle().getNomSalle() : '—' }}</td>
                         <td>{{ sa.getDateCreation() ? sa.getDateCreation()|date('d/m/Y') : '—' }}</td>
-                        <td class="{% if sa.statut == 'Actif' %}statut-actif{% elseif sa.statut == 'Inactif' %}statut-inactif{% elseif sa.statut == 'Test' %}statut-test{% elseif sa.statut == 'Installer' %}statut-installer{% elseif sa.statut == 'Désinstaller' %}statut-desinstaller{% endif %}">
-                            {% if sa.statut == 'Actif' %}
-                                Installé
-                            {% elseif sa.statut == 'Inactif' %}
-                                Disponible
-                            {% elseif sa.statut == 'Test' %}
-                                En test
-                            {% elseif sa.statut == 'Installer' %}
-                                En installation
-                            {% elseif sa.statut == 'Désinstaller' %}
-                                En désinstallation
+                        <td class="{% if sa.etat == 'installé-opérationnel' or sa.etat == 'installé-hs' %}statut-actif{% elseif sa.etat == 'stock-disponible' or sa.etat == 'stock-hs' %}statut-inactif{% elseif sa.etat == 'à-installer' %}statut-installer{% elseif sa.etat == 'à-désinstaller' %}statut-desinstaller{% elseif sa.etat == 'à-réparer' %}etat-a-reparer{% endif %}">
+                            {% if sa.etat == 'installé-opérationnel' %}
+                                Installé (Opérationnel)
+                            {% elseif sa.etat == 'installé-hs' %}
+                                Installé (Hors service)
+                            {% elseif sa.etat == 'stock-disponible' %}
+                                Stock (Disponible)
+                            {% elseif sa.etat == 'stock-hs' %}
+                                Stock (Hors service)
+                            {% elseif sa.etat == 'à-installer' %}
+                                À installer
+                            {% elseif sa.etat == 'à-désinstaller' %}
+                                À désinstaller
+                            {% elseif sa.etat == 'à-réparer' %}
+                                À réparer
                             {% else %}
                                 —
                             {% endif %}
                         </td>
-                        <td class="{% if sa.getStatutMaintenance() == 'Fonctionnel' %}etat-fonctionnel{% elseif sa.getStatutMaintenance() == 'Maintenance' %}etat-maintenance{% elseif sa.getStatutMaintenance() == 'Défaillant' %}etat-defaillant{% elseif sa.getStatutMaintenance() == 'A réparer' %}etat-a-reparer{% elseif sa.getStatutMaintenance() == 'Hors service' %}etat-hors-service{% elseif sa.getStatutMaintenance() == 'Obsolète' %}etat-obsolete{% endif %}">
-                            {% if sa.getStatutMaintenance() == 'Fonctionnel' %}
-                                Fonctionnel
-                            {% elseif sa.getStatutMaintenance() == 'Maintenance' %}
-                                Maintenance
-                            {% elseif sa.getStatutMaintenance() == 'Défaillant' %}
-                                Défaillant
-                            {% elseif sa.getStatutMaintenance() == 'A réparer' %}
-                                A réparer
-                            {% elseif sa.getStatutMaintenance() == 'Hors service' %}
-                                Hors service
-                            {% elseif sa.getStatutMaintenance() == 'Obsolète' %}
-                                Obsolète
-                            {% else %}
-                                —
-                            {% endif %}
-                        </td>
+                        <td>—</td>
                         <td>
-                            {% if sa.statut == 'Actif' %}
-                                <button type="button" class="btn" disabled title="SA actif (en cours d'utilisation)">
+                            {% if sa.etat == 'installé-opérationnel' or sa.etat == 'installé-hs' %}
+                                <button type="button" class="btn" disabled title="SA installé (en cours d'utilisation)">
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                                         <path d="M12 15v2M8 11V7a4 4 0 118 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1003,9 +990,9 @@
             
             checkboxes.forEach(checkbox => {
                 const id = checkbox.getAttribute('data-sa-id');
-                const statut = checkbox.getAttribute('data-sa-statut');
+                const etat = checkbox.getAttribute('data-sa-etat');
                 ids.push(id);
-                if (statut === 'Actif') {
+                if (etat === 'installé-opérationnel' || etat === 'installé-hs') {
                     hasActif = true;
                 }
             });

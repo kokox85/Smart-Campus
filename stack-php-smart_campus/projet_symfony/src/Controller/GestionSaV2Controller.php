@@ -32,8 +32,6 @@ final class GestionSaV2Controller extends AbstractController
                     for ($i = 0; $i < $quantite; $i++) {
                         $sa = new SystemeAcquisition();
                         $sa->setDateCreation(new \DateTime());
-                        $sa->setStatut('Inactif'); // Statut par défaut requis
-                        $sa->setStatutMaintenance('Fonctionnel'); // Statut maintenance par défaut requis
                         $sa->setEtat('stock-disponible');
                         // salle reste null (nullable)
                         $em->persist($sa);

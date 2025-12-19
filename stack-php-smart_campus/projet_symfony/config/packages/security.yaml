@@ -37,6 +37,7 @@ security:
         - { path: ^/$, roles: PUBLIC_ACCESS }
         - { path: ^/page-de-liens, roles: PUBLIC_ACCESS }
         - { path: ^/gestion-salle$, roles: PUBLIC_ACCESS }
+        - { path: ^/alerte, roles: PUBLIC_ACCESS }
         - { path: ^/debug-user, roles: IS_AUTHENTICATED_FULLY }
         - { path: ^/accueil-technicien, roles: ROLE_TECHNICIEN }
         - { path: ^/accueil-cm, roles: ROLE_CM }

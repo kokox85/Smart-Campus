@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -31,11 +32,25 @@ class AccueilController extends AbstractController
     }
 
     #[Route('/accueil-technicien', name: 'app_accueil_technicien')]
-    public function technicien(): Response
+    public function technicien(EntityManagerInterface $em): Response
     {
         $this->denyAccessUnlessGranted('ROLE_TECHNICIEN');
 
-        return $this->render('accueil/technicien.html.twig');
+        // Récapitulatif SA
+        $saInstalle = $em->getRepository(\App\Entity\SystemeAcquisition::class)
+            ->count(['statut' => 'Actif']);
+        
+        $saStock = $em->getRepository(\App\Entity\SystemeAcquisition::class)
+            ->count(['statut' => 'Inactif']);
+        
+        $saIntervention = $em->getRepository(\App\Entity\SystemeAcquisition::class)
+            ->count(['statut' => 'Installer']);
+
+        return $this->render('accueil/technicien.html.twig', [
+            'saInstalle' => $saInstalle,
+            'saStock' => $saStock,
+            'saIntervention' => $saIntervention,
+        ]);
     }
 
     #[Route('/accueil-cm', name: 'app_accueil_cm')]

@@ -172,7 +172,7 @@ final class DonneesSalleController extends AbstractController
 
                     $systeme = $donnees[0]->getSystemeAcquisition();
                     if ($systeme) {
-                        $capteur = $systeme->getStatut();
+                        $capteur = $systeme->getEtat();
                         $dateCreationCapteur = $systeme->getDateCreation();
                     }
                 }

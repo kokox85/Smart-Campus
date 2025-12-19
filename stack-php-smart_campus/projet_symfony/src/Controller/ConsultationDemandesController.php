@@ -66,11 +66,8 @@ final class ConsultationDemandesController extends AbstractController
             $salle = $demande->getSalle();
             
             if ($sa && $salle) {
-                // Mettre le SA comme Actif
-                $sa->setStatut('Actif');
-                
-                // La relation est déjà gérée via systemesAcquisition (OneToMany)
-                // Pas besoin de setSaId, la relation existe déjà via setSalle du SA
+                // Mettre le SA comme installé-opérationnel
+                $sa->setEtat('installé-opérationnel');
                 
                 $em->persist($sa);
             }
@@ -88,8 +85,8 @@ final class ConsultationDemandesController extends AbstractController
             $salle = $demande->getSalle();
             
             if ($sa && $salle) {
-                // Mettre le SA comme Inactif
-                $sa->setStatut('Inactif');
+                // Mettre le SA comme stock-disponible
+                $sa->setEtat('stock-disponible');
                 
                 // Pour détacher le SA de la salle
                 $salle->removeSystemeAcquisition($sa);
@@ -114,7 +111,7 @@ final class ConsultationDemandesController extends AbstractController
                 if ($demandeEnAttente) {
                     // Assigner le SA libéré à la demande en attente
                     $demandeEnAttente->setSystemeAcquisition($sa);
-                    $sa->setStatut('En test');
+                    $sa->setEtat('à-installer');
                     $sa->setSalle($demandeEnAttente->getSalle());
                     
                     $em->persist($demandeEnAttente);

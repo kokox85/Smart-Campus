@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -31,11 +32,42 @@ class AccueilController extends AbstractController
     }
 
     #[Route('/accueil-technicien', name: 'app_accueil_technicien')]
-    public function technicien(): Response
+    public function technicien(EntityManagerInterface $em): Response
     {
         $this->denyAccessUnlessGranted('ROLE_TECHNICIEN');
 
-        return $this->render('accueil/technicien.html.twig');
+        // Récapitulatif SA - nombre de SA installés (opérationnels ou hors service)
+        $qb = $em->createQueryBuilder();
+        $saInstalle = $qb->select('COUNT(sa.id)')
+            ->from(\App\Entity\SystemeAcquisition::class, 'sa')
+            ->where('sa.etat IN (:etats)')
+            ->setParameter('etats', ['installé-opérationnel', 'installé-hs'])
+            ->getQuery()
+            ->getSingleScalarResult();
+        
+        // Nombre de SA en stock (disponibles ou hors service)
+        $qb2 = $em->createQueryBuilder();
+        $saStock = $qb2->select('COUNT(sa.id)')
+            ->from(\App\Entity\SystemeAcquisition::class, 'sa')
+            ->where('sa.etat IN (:etats)')
+            ->setParameter('etats', ['stock-disponible', 'stock-hs'])
+            ->getQuery()
+            ->getSingleScalarResult();
+        
+        // Nombre de SA nécessitant une intervention (à installer, à désinstaller, à réparer)
+        $qb3 = $em->createQueryBuilder();
+        $saIntervention = $qb3->select('COUNT(sa.id)')
+            ->from(\App\Entity\SystemeAcquisition::class, 'sa')
+            ->where('sa.etat IN (:etats)')
+            ->setParameter('etats', ['à-installer', 'à-désinstaller', 'à-réparer'])
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $this->render('accueil/technicien.html.twig', [
+            'saInstalle' => $saInstalle,
+            'saStock' => $saStock,
+            'saIntervention' => $saIntervention,
+        ]);
     }
 
     #[Route('/accueil-cm', name: 'app_accueil_cm')]

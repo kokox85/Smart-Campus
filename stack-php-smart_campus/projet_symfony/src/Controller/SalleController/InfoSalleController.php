@@ -62,10 +62,11 @@ final class InfoSalleController extends AbstractController
                     return $this->redirectToRoute('app_info_salle', ['nomSalle' => $nomSalle]);
                 }
                 
-                // Vérifier qu'aucun SA actif n'est installé
+                // Vérifier qu'aucun SA installé n'est présent
                 $hasActiveSA = false;
                 foreach ($salle->getSystemesAcquisition() as $sa) {
-                    if ($sa->getStatut() === 'Actif') {
+                    $etat = $sa->getEtat();
+                    if ($etat === 'installé-opérationnel' || $etat === 'installé-hs') {
                         $hasActiveSA = true;
                         break;
                     }
@@ -93,11 +94,12 @@ final class InfoSalleController extends AbstractController
 
             // Annuler une demande en cours
             if ($action === 'annuler' && $demandeEnCours) {
-                // Si c'est une demande d'installation qui est annulée, remettre le SA en Inactif
+                // Si c'est une demande d'installation qui est annulée, remettre le SA en stock-disponible
                 if ($demandeEnCours->getTypeDemande() === 'installation') {
                     $sa = $demandeEnCours->getSystemeAcquisition();
                     if ($sa) {
-                        $sa->setStatut('Inactif');
+                        $sa->setEtat('stock-disponible');
+                        $sa->setSalle(null);
                         $manager->persist($sa);
                     }
                 }
@@ -116,10 +118,11 @@ final class InfoSalleController extends AbstractController
                     $this->addFlash('error', 'Une demande d\'installation est déjà en cours pour cette salle.');
                     return $this->redirectToRoute('app_info_salle', ['nomSalle' => $nomSalle]);
                 }
-                // Vérifier qu'aucun SA actif n'est déjà installé
+                // Vérifier qu'aucun SA n'est déjà installé
                 $hasActiveSA = false;
                 foreach ($salle->getSystemesAcquisition() as $sa) {
-                    if ($sa->getStatut() === 'Actif') {
+                    $etat = $sa->getEtat();
+                    if ($etat === 'installé-opérationnel' || $etat === 'installé-hs') {
                         $hasActiveSA = true;
                         break;
                     }
@@ -130,10 +133,9 @@ final class InfoSalleController extends AbstractController
                     return $this->redirectToRoute('app_info_salle', ['nomSalle' => $nomSalle]);
                 }
 
-                // Chercher un SA inactif disponible ET en état fonctionnel
+                // Chercher un SA disponible dans le stock
                 $saInactif = $systemeAcquisitionRepository->findOneBy([
-                    'statut' => 'Inactif',
-                    'statut_maintenance' => 'fonctionnel'
+                    'etat' => 'stock-disponible'
                 ]);
                 
                 if (!$saInactif) {
@@ -176,7 +178,7 @@ final class InfoSalleController extends AbstractController
 
                 // Associer le SA à la salle dès qu'une demande est créée
                 $saInactif->setSalle($salle);
-                $saInactif->setStatut('En test'); // Passer en statut "En test" au lieu de "Actif"
+                $saInactif->setEtat('à-installer');
                 $manager->persist($saInactif);
 
                 $manager->persist($demande);
@@ -194,10 +196,11 @@ final class InfoSalleController extends AbstractController
                     return $this->redirectToRoute('app_info_salle', ['nomSalle' => $nomSalle]);
                 }
                 
-                // Chercher un SA actif dans cette salle
+                // Chercher un SA installé dans cette salle
                 $saInstalle = null;
                 foreach ($salle->getSystemesAcquisition() as $sa) {
-                    if ($sa->getStatut() === 'Actif') {
+                    $etat = $sa->getEtat();
+                    if ($etat === 'installé-opérationnel' || $etat === 'installé-hs') {
                         $saInstalle = $sa;
                         break;
                     }
@@ -214,6 +217,10 @@ final class InfoSalleController extends AbstractController
                 $demande->setStatut('En cours');
                 $demande->setSalle($salle);
                 $demande->setSystemeAcquisition($saInstalle);
+                
+                // Passer le SA en état à-désinstaller
+                $saInstalle->setEtat('à-désinstaller');
+                $manager->persist($saInstalle);
 
                 $manager->persist($demande);
                 $manager->flush();
@@ -223,21 +230,21 @@ final class InfoSalleController extends AbstractController
             }
         }
 
-        // Déterminer si un SA est installé (statut Actif)
+        // Déterminer si un SA est installé
         $saInstalle = null;
-        $hasAnySA = false; // Nouveau: vérifier si la salle a un SA (quel que soit le statut)
+        $hasAnySA = false;
         foreach ($salle->getSystemesAcquisition() as $sa) {
-            $hasAnySA = true; // La salle a au moins un SA
-            if ($sa->getStatut() === 'Actif') {
+            $hasAnySA = true;
+            $etat = $sa->getEtat();
+            if ($etat === 'installé-opérationnel' || $etat === 'installé-hs') {
                 $saInstalle = $sa;
                 break;
             }
         }
 
-        // Compter le nombre de SA disponibles (statut "Inactif" ET en état fonctionnel)
+        // Compter le nombre de SA disponibles dans le stock
         $nbSaDisponibles = $systemeAcquisitionRepository->count([
-            'statut' => 'Inactif',
-            'statut_maintenance' => 'fonctionnel'
+            'etat' => 'stock-disponible'
         ]);
         
         // Compter le nombre de SA qui seront bientôt disponibles (demandes de désinstallation en cours)

@@ -36,15 +36,32 @@ class AccueilController extends AbstractController
     {
         $this->denyAccessUnlessGranted('ROLE_TECHNICIEN');
 
-        // Récapitulatif SA
-        $saInstalle = $em->getRepository(\App\Entity\SystemeAcquisition::class)
-            ->count(['statut' => 'Actif']);
+        // Récapitulatif SA - nombre de SA installés (opérationnels ou hors service)
+        $qb = $em->createQueryBuilder();
+        $saInstalle = $qb->select('COUNT(sa.id)')
+            ->from(\App\Entity\SystemeAcquisition::class, 'sa')
+            ->where('sa.etat IN (:etats)')
+            ->setParameter('etats', ['installé-opérationnel', 'installé-hs'])
+            ->getQuery()
+            ->getSingleScalarResult();
         
-        $saStock = $em->getRepository(\App\Entity\SystemeAcquisition::class)
-            ->count(['statut' => 'Inactif']);
+        // Nombre de SA en stock (disponibles ou hors service)
+        $qb2 = $em->createQueryBuilder();
+        $saStock = $qb2->select('COUNT(sa.id)')
+            ->from(\App\Entity\SystemeAcquisition::class, 'sa')
+            ->where('sa.etat IN (:etats)')
+            ->setParameter('etats', ['stock-disponible', 'stock-hs'])
+            ->getQuery()
+            ->getSingleScalarResult();
         
-        $saIntervention = $em->getRepository(\App\Entity\SystemeAcquisition::class)
-            ->count(['statut' => 'Installer']);
+        // Nombre de SA nécessitant une intervention (à installer, à désinstaller, à réparer)
+        $qb3 = $em->createQueryBuilder();
+        $saIntervention = $qb3->select('COUNT(sa.id)')
+            ->from(\App\Entity\SystemeAcquisition::class, 'sa')
+            ->where('sa.etat IN (:etats)')
+            ->setParameter('etats', ['à-installer', 'à-désinstaller', 'à-réparer'])
+            ->getQuery()
+            ->getSingleScalarResult();
 
         return $this->render('accueil/technicien.html.twig', [
             'saInstalle' => $saInstalle,

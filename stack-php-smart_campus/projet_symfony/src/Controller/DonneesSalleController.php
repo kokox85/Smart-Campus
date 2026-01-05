@@ -158,7 +158,7 @@ final class DonneesSalleController extends AbstractController
             $salleChoisie = $salleRepository->find($idSalleChoisie);
 
             if ($salleChoisie) {
-                // 1. Récupération des 100 dernières données pour s'assurer d'avoir les 3 types récents
+                //Récupération des 100 dernières données pour s'assurer d'avoir les 3 types récents
                 $donnees = $donneesRepository->findBy(
                     ['salle' => $salleChoisie],
                     ['dateCapture' => 'DESC'],
@@ -177,7 +177,7 @@ final class DonneesSalleController extends AbstractController
                     }
                 }
 
-                // 2. Traitement des données, en ne gardant que la lecture la plus récente pour chaque type
+                //Traitement des données, en ne gardant que la lecture la plus récente pour chaque type
                 foreach ($donnees as $donnee) {
                     $nomDonnee = strtolower($donnee->getNom());
 

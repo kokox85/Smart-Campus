@@ -1,0 +1,159 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}alerte{% endblock %}
+
+{% block body %}
+<style>
+    article{
+        background-color: #ff0015ff;
+    }
+    .filtres-container {
+        background-color: #f5f5f5;
+        padding: 20px;
+        margin-bottom: 30px;
+        border-radius: 8px;
+    }
+    .filtres-form {
+        display: flex;
+        gap: 15px;
+        align-items: flex-end;
+        flex-wrap: wrap;
+    }
+    .filtre-group {
+        display: flex;
+        flex-direction: column;
+        min-width: 150px;
+    }
+    .filtre-group label {
+        margin-bottom: 5px;
+        font-weight: 500;
+        font-size: 14px;
+    }
+    .filtre-group select,
+    .filtre-group input {
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+    .btn-filtrer {
+        padding: 8px 20px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+    .btn-filtrer:hover {
+        background-color: #0056b3;
+    }
+    .btn-reset {
+        padding: 8px 20px;
+        background-color: #6c757d;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-reset:hover {
+        background-color: #545b62;
+    }
+</style>
+<div>
+    <h1> Gestion des alertes </h1>
+    <p> Surveillez et gérez les alertes de vos bâtiments en temps réel. </p>
+
+    {# Formulaire de filtres #}
+    <div class="filtres-container">
+        <form method="get" action="{{ path('app_alerte') }}" class="filtres-form">
+            <div class="filtre-group">
+                <label for="type_alerte">Type d'alerte</label>
+                <select name="type_alerte" id="type_alerte">
+                    <option value="">Tous les types</option>
+                    <option value="temp" {% if filtres.type_alerte == 'temp' %}selected{% endif %}>Température</option>
+                    <option value="co2" {% if filtres.type_alerte == 'co2' %}selected{% endif %}>CO2</option>
+                    <option value="hum" {% if filtres.type_alerte == 'hum' %}selected{% endif %}>Humidité</option>
+                </select>
+            </div>
+
+            <div class="filtre-group">
+                <label for="batiment">Bâtiment</label>
+                <select name="batiment" id="batiment">
+                    <option value="">Tous les bâtiments</option>
+                    {% for batiment in batiments %}
+                        <option value="{{ batiment.id }}" {% if filtres.batiment == batiment.id %}selected{% endif %}>
+                            {{ batiment.nomBatiment }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filtre-group">
+                <label for="salle">Salle</label>
+                <select name="salle" id="salle">
+                    <option value="">Toutes les salles</option>
+                    {% for salle in salles %}
+                        <option value="{{ salle.id }}" {% if filtres.salle == salle.id %}selected{% endif %}>
+                            {{ salle.nomSalle }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filtre-group">
+                <label for="gravite">Gravité</label>
+                <select name="gravite" id="gravite">
+                    <option value="">Toutes les gravités</option>
+                    <option value="Critique" {% if filtres.gravite == 'Critique' %}selected{% endif %}>Critique</option>
+                    <option value="Moyen" {% if filtres.gravite == 'Moyen' %}selected{% endif %}>Moyen</option>
+                </select>
+            </div>
+
+            <div class="filtre-group">
+                <label for="date">Date</label>
+                <input type="date" name="date" id="date" value="{{ filtres.date }}">
+            </div>
+
+            <button type="submit" class="btn-filtrer">Filtrer</button>
+            <a href="{{ path('app_alerte') }}" class="btn-reset">Réinitialiser</a>
+        </form>
+    </div>
+
+    <h3> Nombre total d'alertes : {{ alerteNb }} </h3>
+    <div class="liste-alertes">
+    {% for alerte in alertes %}
+        <article>
+            {% if alerte.donnee.Nom == 'temp' %}
+            <section>
+                <h2> Température Élevée !</h2>
+                <p>{{ alerte.Criticite }}</p>
+            </section>
+            {% elseif alerte.donnee.Nom == 'co2' %}
+            <section>
+                <h2> CO2 Élevé !</h2>
+                <p>{{ alerte.Criticite }}</p>
+            </section>
+            {% elseif alerte.donnee.Nom == 'hum' %}
+                <section>
+                    <h2> Humidité Élevée !</h2>
+                    <p>{{ alerte.Criticite }}</p>
+                </section>
+            {% endif %}
+            <h3>Salle {{ alerte.donnee.salle.NomSalle }}</h3>
+            <h4>Batiment {{alerte.donnee.salle.Etage.Batiment.NomBatiment}}</h4>
+            {% if alerte.donnee.Nom == 'temp' %}
+                <p>Température critique à {{ alerte.donnee.Valeur }}</p>
+            {% elseif alerte.donnee.Nom == 'co2' %}
+                <p>Niveau de CO2 critique à {{ alerte.donnee.Valeur }}</p>
+            {% elseif alerte.donnee.Nom == 'hum' %}
+                <p>Humidité critique à {{ alerte.donnee.Valeur }}</p>
+            {% endif %}
+        </article>
+    {% endfor %}
+    </div>
+</div>
+{% endblock %}

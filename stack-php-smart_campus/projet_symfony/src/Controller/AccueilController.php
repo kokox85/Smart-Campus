@@ -36,6 +36,20 @@ class AccueilController extends AbstractController
     {
         $this->denyAccessUnlessGranted('ROLE_TECHNICIEN');
 
+        // Récupérer le nombre de demandes en attente
+        $demandesEnAttente = $em->getRepository(\App\Entity\Demande::class)
+            ->count(['statut' => 'En cours']);
+
+        // Récupérer les 3 demandes les plus anciennes
+        $demandesAnciennes = $em->getRepository(\App\Entity\Demande::class)
+            ->createQueryBuilder('d')
+            ->where('d.statut = :statut')
+            ->setParameter('statut', 'En cours')
+            ->orderBy('d.dateDemande', 'ASC')
+            ->setMaxResults(3)
+            ->getQuery()
+            ->getResult();
+
         // Récapitulatif SA - nombre de SA installés (opérationnels ou hors service)
         $qb = $em->createQueryBuilder();
         $saInstalle = $qb->select('COUNT(sa.id)')
@@ -64,6 +78,8 @@ class AccueilController extends AbstractController
             ->getSingleScalarResult();
 
         return $this->render('accueil/technicien.html.twig', [
+            'demandesEnAttente' => $demandesEnAttente,
+            'demandesAnciennes' => $demandesAnciennes,
             'saInstalle' => $saInstalle,
             'saStock' => $saStock,
             'saIntervention' => $saIntervention,

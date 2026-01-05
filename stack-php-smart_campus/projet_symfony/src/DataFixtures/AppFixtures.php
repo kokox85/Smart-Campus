@@ -9,6 +9,7 @@ use App\Entity\SystemeAcquisition;
 use App\Entity\Demande;
 use App\Entity\Donnees;
 use App\Entity\User;
+use App\Entity\Alerte;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -496,6 +497,95 @@ class AppFixtures extends Fixture
         $userTech->setRoles(['ROLE_TECHNICIEN']);
         $userTech->setPassword($this->passwordHasher->hashPassword($userTech, 'password123'));
         $manager->persist($userTech);
+
+
+        // ========================================
+        // ALERTES
+        // ========================================
+        
+        // Récupérer des salles pour créer les alertes
+        $salleD103 = $manager->getRepository(Salle::class)->findOneBy(['nomSalle' => 'D103']);
+        $salleD201 = $manager->getRepository(Salle::class)->findOneBy(['nomSalle' => 'D201']);
+        $salleD301 = $manager->getRepository(Salle::class)->findOneBy(['nomSalle' => 'D301']);
+        $salleD002 = $manager->getRepository(Salle::class)->findOneBy(['nomSalle' => 'D002']);
+        
+        // Récupérer des systèmes d'acquisition pour ces salles
+        $saD103 = $manager->getRepository(SystemeAcquisition::class)->findOneBy(['salle' => $salleD103]);
+        $saD201 = $manager->getRepository(SystemeAcquisition::class)->findOneBy(['salle' => $salleD201]);
+        $saD301 = $manager->getRepository(SystemeAcquisition::class)->findOneBy(['salle' => $salleD301]);
+        $saD002 = $manager->getRepository(SystemeAcquisition::class)->findOneBy(['salle' => $salleD002]);
+        
+        // Alerte 1 - Température critique en salle D103
+        if ($salleD103 && $saD103) {
+            $donneeTemp = new Donnees();
+            $donneeTemp->setNom("temp");
+            $donneeTemp->setValeur('28.5');
+            $donneeTemp->setDateCapture(new \DateTime('now'));
+            $donneeTemp->setDescription("Température élevée critique");
+            $donneeTemp->setSalle($salleD103);
+            $donneeTemp->setSystemeAcquisition($saD103);
+            $manager->persist($donneeTemp);
+            
+            $alerte1 = new Alerte();
+            $alerte1->setDonnee($donneeTemp);
+            $alerte1->setSalle($salleD103);
+            $alerte1->setCriticite('Critique');
+            $manager->persist($alerte1);
+        }
+        
+        // Alerte 2 - Humidité moyenne en salle D201
+        if ($salleD201 && $saD201) {
+            $donneeHum = new Donnees();
+            $donneeHum->setNom("hum");
+            $donneeHum->setValeur('75');
+            $donneeHum->setDateCapture(new \DateTime('now'));
+            $donneeHum->setDescription("Humidité élevée");
+            $donneeHum->setSalle($salleD201);
+            $donneeHum->setSystemeAcquisition($saD201);
+            $manager->persist($donneeHum);
+            
+            $alerte2 = new Alerte();
+            $alerte2->setDonnee($donneeHum);
+            $alerte2->setSalle($salleD201);
+            $alerte2->setCriticite('Moyen');
+            $manager->persist($alerte2);
+        }
+        
+        // Alerte 3 - CO2 critique en salle D301
+        if ($salleD301 && $saD301) {
+            $donneeCO2 = new Donnees();
+            $donneeCO2->setNom("co2");
+            $donneeCO2->setValeur('1800');
+            $donneeCO2->setDateCapture(new \DateTime('now'));
+            $donneeCO2->setDescription("Niveau de CO2 critique");
+            $donneeCO2->setSalle($salleD301);
+            $donneeCO2->setSystemeAcquisition($saD301);
+            $manager->persist($donneeCO2);
+            
+            $alerte3 = new Alerte();
+            $alerte3->setDonnee($donneeCO2);
+            $alerte3->setSalle($salleD301);
+            $alerte3->setCriticite('Critique');
+            $manager->persist($alerte3);
+        }
+        
+        // Alerte 4 - Température moyenne en salle D002
+        if ($salleD002 && $saD002) {
+            $donneeTempD002 = new Donnees();
+            $donneeTempD002->setNom("temp");
+            $donneeTempD002->setValeur('25.2');
+            $donneeTempD002->setDateCapture(new \DateTime('now'));
+            $donneeTempD002->setDescription("Température légèrement élevée");
+            $donneeTempD002->setSalle($salleD002);
+            $donneeTempD002->setSystemeAcquisition($saD002);
+            $manager->persist($donneeTempD002);
+            
+            $alerte4 = new Alerte();
+            $alerte4->setDonnee($donneeTempD002);
+            $alerte4->setSalle($salleD002);
+            $alerte4->setCriticite('Moyen');
+            $manager->persist($alerte4);
+        }
 
         $manager->flush();
     }

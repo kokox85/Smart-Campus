@@ -34,6 +34,9 @@ class Donnees
     #[ORM\JoinColumn(nullable: false)]
     private ?SystemeAcquisition $systemeAcquisition = null;
 
+    #[ORM\OneToOne(mappedBy: 'donnee', cascade: ['persist', 'remove'])]
+    private ?Alerte $alerte = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -110,4 +113,22 @@ class Donnees
 
         return $this;
     }
+
+    public function getAlerte(): ?Alerte
+    {
+        return $this->alerte;
+    }
+
+    public function setAlerte(Alerte $alerte): static
+    {
+        // set the owning side of the relation if necessary
+        if ($alerte->getDonnee() !== $this) {
+            $alerte->setDonnee($this);
+        }
+
+        $this->alerte = $alerte;
+
+        return $this;
+    }
 }
+

@@ -1,6 +1,0 @@
-{
-    "require": {
-        "doctrine/doctrine-bundle": "^2.18",
-        "doctrine/orm": "^3.5"
-    }
-}

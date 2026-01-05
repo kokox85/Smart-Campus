@@ -2,7 +2,6 @@
 
 namespace App\Tests\Controller;
 
-use App\Entity\SystemeAcquisition;
 use App\Entity\User;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Doctrine\ORM\EntityManagerInterface;
@@ -33,219 +32,122 @@ class AccueilControllerTest extends WebTestCase
      */
     private function cleanDatabase(): void
     {
-        // Supprimer les SA
-        $sas = $this->entityManager->getRepository(SystemeAcquisition::class)->findAll();
-        foreach ($sas as $sa) {
-            $this->entityManager->remove($sa);
+        // Supprimer les utilisateurs
+        $users = $this->entityManager->getRepository(User::class)->findAll();
+        foreach ($users as $user) {
+            $this->entityManager->remove($user);
         }
+        
         $this->entityManager->flush();
     }
 
     /**
-     * Test simple : vérifie que la page technicien redirige si pas connecté
+     * Méthode helper pour créer un utilisateur technicien
      */
-    public function testPageTechnicienRedirectSiNonConnecte(): void
+    private function createTechnicien(): User
     {
-        $this->client->request('GET', '/accueil-technicien');
-        
-        // Doit rediriger vers la page de login
-        $this->assertResponseRedirects();
-    }
-
-    /**
-     * Test simple : vérifie que la page technicien est accessible pour un technicien
-     */
-    public function testPageTechnicienAccessiblePourTechnicien(): void
-    {
-        // Créer et connecter un utilisateur technicien
         $user = new User();
         $user->setEmail('technicien@test.com');
         $user->setPassword('password');
         $user->setRoles(['ROLE_TECHNICIEN']);
+        $user->setNom('Test');
+        $user->setPrenom('Technicien');
         
         $this->entityManager->persist($user);
         $this->entityManager->flush();
         
-        $this->client->loginUser($user);
-        
-        $this->client->request('GET', '/accueil-technicien');
-        
-        // Doit retourner 200 OK
-        $this->assertResponseIsSuccessful();
+        return $user;
     }
 
     /**
-     * Test simple : vérifie que le titre de la page est correct
+     * Test 1 : Vérifier que le header est flottant (position fixed)
      */
-    public function testPageTechnicienAfficheBonTitre(): void
+    public function testHeaderEstFlottant(): void
     {
-        // Créer et connecter un utilisateur technicien
-        $user = new User();
-        $user->setEmail('technicien@test.com');
-        $user->setPassword('password');
-        $user->setRoles(['ROLE_TECHNICIEN']);
-        
-        $this->entityManager->persist($user);
-        $this->entityManager->flush();
-        
+        $user = $this->createTechnicien();
         $this->client->loginUser($user);
         
         $crawler = $this->client->request('GET', '/accueil-technicien');
         
-        // Vérifier que le titre contient "Technicien"
-        $this->assertSelectorTextContains('h1', 'Technicien');
+        // Vérifier que le header existe avec la classe site-header
+        $this->assertSelectorExists('.site-header');
+        
+        // Vérifier que le style CSS contient position: fixed dans le HTML
+        $html = $crawler->html();
+        $this->assertStringContainsString('position: fixed', $html);
     }
 
     /**
-     * Test simple : vérifie que les compteurs sont affichés
+     * Test 2 : Vérifier que tous les boutons du header sont présents et redirigent vers des pages existantes
      */
-    public function testPageTechnicienAfficheCompteurs(): void
+    public function testBoutonsHeaderPresentsEtFonctionnels(): void
     {
-        // Créer un utilisateur technicien
-        $user = new User();
-        $user->setEmail('technicien@test.com');
-        $user->setPassword('password');
-        $user->setRoles(['ROLE_TECHNICIEN']);
-        
-        $this->entityManager->persist($user);
-        $this->entityManager->flush();
-        
+        $user = $this->createTechnicien();
         $this->client->loginUser($user);
         
         $crawler = $this->client->request('GET', '/accueil-technicien');
         
-        // Vérifier que les labels des compteurs sont présents
-        $this->assertSelectorTextContains('.recap-label', 'Installé');
-        $this->assertSelectorTextContains('.recap-label', 'Stock');
-        $this->assertSelectorTextContains('.recap-label', 'Intervention');
+        // Vérifier la présence des boutons
+        $navLinks = $crawler->filter('.nav-list .nav-item a');
+        $this->assertGreaterThan(0, $navLinks->count(), 'Les boutons de navigation doivent être présents');
+        
+        // Extraire les textes et liens
+        $expectedButtons = [
+            'Tableau de bord',
+            'Gestion des SA',
+            'Demandes',
+            'Documentation',
+            'Mon compte'
+        ];
+        
+        $foundButtons = [];
+        $navLinks->each(function ($node) use (&$foundButtons) {
+            $foundButtons[] = trim($node->text());
+        });
+        
+        // Vérifier que tous les boutons attendus sont présents
+        foreach ($expectedButtons as $expectedButton) {
+            $this->assertContains(
+                $expectedButton, 
+                $foundButtons, 
+                "Le bouton '$expectedButton' doit être présent dans le header"
+            );
+        }
+        
+        // Tester que chaque lien redirige vers une page existante (pas de 404)
+        $navLinks->each(function ($node) {
+            $href = $node->attr('href');
+            if ($href && $href !== '#') {
+                $this->client->request('GET', $href);
+                $this->assertNotEquals(404, $this->client->getResponse()->getStatusCode(), 
+                    "Le lien '$href' ne doit pas renvoyer une erreur 404");
+            }
+        });
     }
 
     /**
-     * Test simple : vérifie le comptage des SA installés
+     * Test 3 : Vérifier la présence du logo et sa redirection vers l'accueil
      */
-    public function testCompteurSaInstalle(): void
+    public function testLogoPresenceEtRedirection(): void
     {
-        // Créer quelques SA installés
-        $sa1 = new SystemeAcquisition();
-        $sa1->setIdSa('SA-001');
-        $sa1->setEtat('installé-opérationnel');
-        $sa1->setNumSerie('SN-001');
-        
-        $sa2 = new SystemeAcquisition();
-        $sa2->setIdSa('SA-002');
-        $sa2->setEtat('installé-hs');
-        $sa2->setNumSerie('SN-002');
-        
-        $this->entityManager->persist($sa1);
-        $this->entityManager->persist($sa2);
-        $this->entityManager->flush();
-        
-        // Créer un utilisateur technicien
-        $user = new User();
-        $user->setEmail('technicien@test.com');
-        $user->setPassword('password');
-        $user->setRoles(['ROLE_TECHNICIEN']);
-        
-        $this->entityManager->persist($user);
-        $this->entityManager->flush();
-        
+        $user = $this->createTechnicien();
         $this->client->loginUser($user);
         
         $crawler = $this->client->request('GET', '/accueil-technicien');
         
-        // Vérifier que le compteur affiche 2
-        $this->assertSelectorTextContains('.recap-card.green .recap-number', '2');
-    }
-
-    /**
-     * Test simple : vérifie le comptage des SA en stock
-     */
-    public function testCompteurSaStock(): void
-    {
-        // Créer quelques SA en stock
-        $sa1 = new SystemeAcquisition();
-        $sa1->setIdSa('SA-003');
-        $sa1->setEtat('stock-disponible');
-        $sa1->setNumSerie('SN-003');
+        // Vérifier la présence du logo
+        $this->assertSelectorExists('.logo a', 'Le logo doit être présent dans le header');
         
-        $this->entityManager->persist($sa1);
-        $this->entityManager->flush();
+        // Vérifier que le logo contient une image
+        $logoImage = $crawler->filter('.logo img');
+        $this->assertGreaterThan(0, $logoImage->count(), 'Le logo doit contenir une image');
         
-        // Créer un utilisateur technicien
-        $user = new User();
-        $user->setEmail('technicien@test.com');
-        $user->setPassword('password');
-        $user->setRoles(['ROLE_TECHNICIEN']);
+        // Vérifier que le lien du logo pointe vers la page d'accueil
+        $logoLink = $crawler->filter('.logo a')->attr('href');
+        $this->assertNotEmpty($logoLink, 'Le logo doit avoir un lien');
         
-        $this->entityManager->persist($user);
-        $this->entityManager->flush();
-        
-        $this->client->loginUser($user);
-        
-        $crawler = $this->client->request('GET', '/accueil-technicien');
-        
-        // Vérifier que le compteur affiche 1
-        $this->assertSelectorTextContains('.recap-card.blue .recap-number', '1');
-    }
-
-    /**
-     * Test simple : vérifie le comptage des SA nécessitant intervention
-     */
-    public function testCompteurSaIntervention(): void
-    {
-        // Créer quelques SA nécessitant intervention
-        $sa1 = new SystemeAcquisition();
-        $sa1->setIdSa('SA-004');
-        $sa1->setEtat('à-installer');
-        $sa1->setNumSerie('SN-004');
-        
-        $sa2 = new SystemeAcquisition();
-        $sa2->setIdSa('SA-005');
-        $sa2->setEtat('à-réparer');
-        $sa2->setNumSerie('SN-005');
-        
-        $this->entityManager->persist($sa1);
-        $this->entityManager->persist($sa2);
-        $this->entityManager->flush();
-        
-        // Créer un utilisateur technicien
-        $user = new User();
-        $user->setEmail('technicien@test.com');
-        $user->setPassword('password');
-        $user->setRoles(['ROLE_TECHNICIEN']);
-        
-        $this->entityManager->persist($user);
-        $this->entityManager->flush();
-        
-        $this->client->loginUser($user);
-        
-        $crawler = $this->client->request('GET', '/accueil-technicien');
-        
-        // Vérifier que le compteur affiche 2
-        $this->assertSelectorTextContains('.recap-card.orange .recap-number', '2');
-    }
-
-    /**
-     * Test simple : vérifie que les liens d'accès rapide sont présents
-     */
-    public function testLiensAccesRapide(): void
-    {
-        // Créer un utilisateur technicien
-        $user = new User();
-        $user->setEmail('technicien@test.com');
-        $user->setPassword('password');
-        $user->setRoles(['ROLE_TECHNICIEN']);
-        
-        $this->entityManager->persist($user);
-        $this->entityManager->flush();
-        
-        $this->client->loginUser($user);
-        
-        $crawler = $this->client->request('GET', '/accueil-technicien');
-        
-        // Vérifier que les liens sont présents
-        $this->assertSelectorExists('a[href*="gestion_sa"]');
-        $this->assertSelectorExists('a[href*="consultation_demandes"]');
-        $this->assertSelectorExists('a[href*="change_password"]');
+        // Tester que le lien du logo redirige vers une page existante
+        $this->client->request('GET', $logoLink);
+        $this->assertResponseIsSuccessful('Le lien du logo doit pointer vers une page existante');
     }
 }

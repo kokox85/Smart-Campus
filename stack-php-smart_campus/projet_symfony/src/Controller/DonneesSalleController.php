@@ -218,6 +218,100 @@ final class DonneesSalleController extends AbstractController
         ]);
     }
 
+    #[Route('/donnees-embed', name: 'app_donnees_salle_embed')]
+    public function embed(
+        BatimentRepository $batimentRepository,
+        SalleRepository    $salleRepository,
+        DonneesRepository  $donneesRepository,
+        Request            $request
+    ): Response
+    {
+        $batiments = $batimentRepository->findAll();
+        $idBatimentChoisi = $request->request->get('batiment');
+        $idSalleChoisie = $request->request->get('salle');
+
+        $donneesAvecPourcentage = [];
+        $salleChoisie = null;
+        $derniereDate = null;
+        $capteur = null;
+        $dateCreationCapteur = null;
+
+        // Si aucune salle n'est choisie, sélectionner la première salle disponible
+        if (!$idSalleChoisie && !empty($batiments)) {
+            $premierBatiment = $batiments[0];
+            $sallesDuBatiment = $salleRepository->findByBatiment($premierBatiment->getId());
+
+            if (!empty($sallesDuBatiment)) {
+                $premiereSalle = $sallesDuBatiment[0];
+                $idSalleChoisie = $premiereSalle->getId();
+                $idBatimentChoisi = $premierBatiment->getId();
+            }
+        }
+
+        if ($idSalleChoisie) {
+            $salleChoisie = $salleRepository->find($idSalleChoisie);
+
+            if ($salleChoisie) {
+                //Récupération des 100 dernières données pour s'assurer d'avoir les 3 types récents
+                $donnees = $donneesRepository->findBy(
+                    ['salle' => $salleChoisie],
+                    ['dateCapture' => 'DESC'],
+                    100
+                );
+
+                $typesTraites = [];
+
+                if (!empty($donnees)) {
+                    $derniereDate = $donnees[0]->getDateCapture();
+
+                    $systeme = $donnees[0]->getSystemeAcquisition();
+                    if ($systeme) {
+                        $capteur = $systeme->getEtat();
+                        $dateCreationCapteur = $systeme->getDateCreation();
+                    }
+                }
+
+                //Traitement des données, en ne gardant que la lecture la plus récente pour chaque type
+                foreach ($donnees as $donnee) {
+                    $nomDonnee = strtolower($donnee->getNom());
+
+                    if (in_array($nomDonnee, ['occupation', 'lumière'])) {
+                        continue;
+                    }
+                    if (in_array($nomDonnee, $typesTraites)) {
+                        continue;
+                    }
+
+                    $resultat = $this->calculerPourcentageEtStatut(
+                        $donnee->getNom(),
+                        (float) $donnee->getValeur()
+                    );
+
+                    $donneesAvecPourcentage[] = [
+                        'donnee'      => $donnee,
+                        'pourcentage' => $resultat['pourcentage'],
+                        'statutClasse' => $resultat['statutClasse'],
+                        'statutLabel' => $resultat['statutLabel'],
+                        'labelIdeal' => $resultat['labelIdeal'],
+                    ];
+
+                    $typesTraites[] = $nomDonnee;
+                }
+            }
+        }
+
+        return $this->render('donnees_salle/embed.html.twig', [
+            'batiments'      => $batimentRepository->findAll(),
+            'donnees'        => $donneesAvecPourcentage,
+            'idSalleChoisie' => $idSalleChoisie,
+            'salleChoisie'   => $salleChoisie,
+            'derniereDate'   => $derniereDate,
+            'capteur'        => $capteur,
+            'dateCreationCapteur' => $dateCreationCapteur,
+            'idBatimentChoisi' => $idBatimentChoisi,
+        ]);
+    }
+
     #[Route('/salles-par-batiment/{idBatiment}', name: 'app_salles_par_batiment', methods: ['GET'])]
     public function getSallesParBatiment(int $idBatiment, SalleRepository $salleRepository): Response
     {

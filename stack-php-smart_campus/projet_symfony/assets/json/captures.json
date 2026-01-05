@@ -1,0 +1,56 @@
+[
+  {
+    "id": 101,
+    "nom": "temp",
+    "valeur": "21.5",
+    "dateCapture": "2025-12-18 10:00:00",
+    "localisation": "D205",
+    "description": "Releve temperature",
+    "nomsa": 1
+  },
+  {
+    "id": 102,
+    "nom": "hum",
+    "valeur": "45",
+    "dateCapture": "2025-12-18 10:00:00",
+    "localisation": "D205",
+    "description": "Releve humidite",
+    "nomsa": 1
+  },
+  {
+    "id": 103,
+    "nom": "co2",
+    "valeur": "800",
+    "dateCapture": "2025-12-18 10:00:00",
+    "localisation": "D205",
+    "description": "Releve CO2",
+    "nomsa": 1
+  },
+  {
+    "id": 104,
+    "nom": "temp",
+    "valeur": "22.3",
+    "dateCapture": "2025-12-18 10:05:00",
+    "localisation": "D301",
+    "description": "Releve temperature",
+    "nomsa": 2
+  },
+  {
+    "id": 105,
+    "nom": "hum",
+    "valeur": "50",
+    "dateCapture": "2025-12-18 10:05:00",
+    "localisation": "D301",
+    "description": "Releve humidite",
+    "nomsa": 2
+  },
+  {
+    "id": 106,
+    "nom": "co2",
+    "valeur": "750",
+    "dateCapture": "2025-12-18 10:05:00",
+    "localisation": "D301",
+    "description": "Releve CO2",
+    "nomsa": 2
+  }
+]

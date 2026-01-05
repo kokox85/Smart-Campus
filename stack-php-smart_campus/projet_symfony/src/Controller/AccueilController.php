@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Repository\SystemeAcquisitionRepository;
+
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -87,10 +89,32 @@ class AccueilController extends AbstractController
     }
 
     #[Route('/accueil-cm', name: 'app_accueil_cm')]
-    public function cm(): Response
+    public function cm(SystemeAcquisitionRepository $systemeAcquisitionRepository, EntityManagerInterface $em): Response
     {
         $this->denyAccessUnlessGranted('ROLE_CM');
 
-        return $this->render('accueil/cm.html.twig');
+        $nbSaDisponibles = $systemeAcquisitionRepository->count([
+            'etat' => 'stock-disponible'
+        ]);
+
+        // Nombre de SA en installation (état "à-installer")
+        $nbSaInstallation = $systemeAcquisitionRepository->count([
+            'etat' => 'à-installer'
+        ]);
+
+        // Nombre de SA en désinstallation (état "à-désinstaller")
+        $nbSaDesinstallation = $systemeAcquisitionRepository->count([
+            'etat' => 'à-désinstaller'
+        ]);
+
+        // Nombre total de demandes (installations + désinstallations)
+        $nbDemandesTotal = $nbSaInstallation + $nbSaDesinstallation;
+
+        return $this->render('accueil/cm.html.twig', [
+            'nbSaDisponibles' => $nbSaDisponibles,
+            'nbDemandesTotal' => $nbDemandesTotal,
+            'nbSaInstallation' => $nbSaInstallation,
+            'nbSaDesinstallation' => $nbSaDesinstallation,
+        ]);
     }
 }

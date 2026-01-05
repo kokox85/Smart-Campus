@@ -90,6 +90,272 @@
         .card-info {
             border-top: 4px solid #6ba6b6;
         }
+
+        .monitoring-section {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 60px;
+        }
+
+        .iframe-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            height: 600px;
+            position: relative;
+        }
+
+        .iframe-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .gestion-demande {
+            display: flex;
+            flex-direction: row;
+            align-items: space-between;
+            padding: 50px;
+
+        }
+
+        .alerts-section {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 60px;
+        }
+
+        .alerts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .alerts-header h2 {
+            color: #2c3e50;
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alerts-header h2 svg {
+            width: 30px;
+            height: 30px;
+        }
+
+        .voir-plus-btn {
+            background: #3498db;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.3s;
+        }
+
+        .voir-plus-btn:hover {
+            background: #2980b9;
+            color: white;
+        }
+
+        .alerts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .alert-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid;
+        }
+
+        .alert-card.danger {
+            border-left-color: #e74c3c;
+        }
+
+        .alert-card.warning {
+            border-left-color: #f39c12;
+        }
+
+        .alert-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .alert-card-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .alert-badge {
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: white;
+        }
+
+        .alert-badge.critique {
+            background: #e74c3c;
+        }
+
+        .alert-badge.moyenne {
+            background: #f39c12;
+        }
+
+        .alert-location {
+            color: #7f8c8d;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+        }
+
+        .alert-message {
+            color: #34495e;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .alert-date {
+            color: #95a5a6;
+            font-size: 0.85em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .stats-card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stats-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stats-icon.pending {
+            background: #e3f2fd;
+        }
+
+        .stats-icon.available {
+            background: #e8f5e9;
+        }
+
+        .stats-icon svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .stats-card-header h3 {
+            font-size: 1.2em;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .stats-card-subtitle {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+
+        .stats-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .stats-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .stats-item:last-child {
+            border-bottom: none;
+        }
+
+        .stats-item-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #34495e;
+        }
+
+        .stats-item-icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .stats-item-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .stats-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #ecf0f1;
+        }
+
+        .stats-total-label {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .stats-total-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #3498db;
+        }
+
+        .resources-count {
+            font-size: 3.5em;
+            font-weight: 700;
+            color: #2ecc71;
+            text-align: center;
+            margin: 30px 0 15px 0;
+        }
+
+        .resources-subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 1em;
+        }
     </style>
 {% endblock %}
 
@@ -116,16 +382,6 @@
             <h2>Historique des données</h2>
             <p>Consulter l'historique des données environnementales</p>
         </a>
-
-        <a href="{{ path('app_donnees_salle') }}" class="dashboard-card card-success">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M3 3v18h18" stroke="#2ecc71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M18 17l-5-5-4 4-4-4" stroke="#2ecc71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <h2>Données en temps réel</h2>
-            <p>Visualiser les données simulées des salles</p>
-        </a>
-
         <a href="{{ path('app_change_password') }}" class="dashboard-card card-warning">
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" stroke="#f39c12" stroke-width="2" fill="none"/>
@@ -134,6 +390,122 @@
             <h2>Mon compte</h2>
             <p>Modifier mon mot de passe et gérer mon profil</p>
         </a>
+    </div>
+
+    <div class="monitoring-section">
+        <h2 style="color: #2c3e50; font-size: 2em; margin: 40px 0 20px 0; text-align: center;">Surveillance des salles</h2>
+        <div class="iframe-container">
+            <iframe src="{{ path('app_donnees_salle_embed') }}" frameborder="0"></iframe>
+        </div>
+    </div>
+
+    <div class="alerts-section">
+        <div class="alerts-header">
+            <h2>
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="10" stroke="#e67e22" stroke-width="2" fill="none"/>
+                    <path d="M12 8v4M12 16h.01" stroke="#e67e22" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                Alertes principales
+            </h2>
+            <a href="/alerte" class="voir-plus-btn">
+                Voir plus
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
+        </div>
+
+        <div class="alerts-grid">
+            <div class="alert-card danger">
+                <div class="alert-card-header">
+                    <div class="alert-card-title">CO2 élevé</div>
+                    <span class="alert-badge critique">Critique</span>
+                </div>
+                <div class="alert-location">Bâtiment A - Salle A102</div>
+                <div class="alert-message">Niveau de CO2 dépassant 1200 ppm - Vérification nécessaire</div>
+                <div class="alert-date">11/12/2024 - 14:30</div>
+            </div>
+
+            <div class="alert-card warning">
+                <div class="alert-card-header">
+                    <div class="alert-card-title">Température élevée</div>
+                    <span class="alert-badge moyenne">Moyenne</span>
+                </div>
+                <div class="alert-location">Bâtiment A - Salle A102</div>
+                <div class="alert-message">Température de 26.8°C détectée - Au dessus de la plage recommandée</div>
+                <div class="alert-date">11/12/2024 - 14:13</div>
+            </div>
+
+            <div class="alert-card warning">
+                <div class="alert-card-header">
+                    <div class="alert-card-title">Humidité élevée</div>
+                    <span class="alert-badge moyenne">Moyenne</span>
+                </div>
+                <div class="alert-location">Bâtiment B - Salle B205</div>
+                <div class="alert-message">Taux d'humidité à 72% - Risque de condensation</div>
+                <div class="alert-date">11/12/2024 - 13:45</div>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stats-card">
+                <div class="stats-card-header">
+                    <div class="stats-icon pending">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="10" stroke="#2196f3" stroke-width="2" fill="none"/>
+                            <path d="M12 6v6l4 2" stroke="#2196f3" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>Demandes en attente</h3>
+                        <div class="stats-card-subtitle">Demandes à traiter</div>
+                    </div>
+                </div>
+                <ul class="stats-list">
+                    <li class="stats-item">
+                        <div class="stats-item-label">
+                            <svg class="stats-item-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" stroke="#2ecc71" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            Installations
+                        </div>
+                        <div class="stats-item-value">{{ nbSaInstallation }}</div>
+                    </li>
+                    <li class="stats-item">
+                        <div class="stats-item-label">
+                            <svg class="stats-item-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke="#e74c3c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            Désinstallations
+                        </div>
+                        <div class="stats-item-value">{{ nbSaDesinstallation }}</div>
+                    </li>
+                </ul>
+                <div class="stats-total">
+                    <div class="stats-total-label">Total demandes</div>
+                    <div class="stats-total-value">{{ nbDemandesTotal }}</div>
+                </div>
+            </div>
+
+            <div class="stats-card">
+                <div class="stats-card-header">
+                    <div class="stats-icon available">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke="#4caf50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>SA disponibles</h3>
+                        <div class="stats-card-subtitle">Ressources disponibles</div>
+                    </div>
+                </div>
+                <div class="resources-count">
+                    <p><strong>SA disponibles en stock : {{ nbSaDisponibles }}</strong></p>
+                </div>
+                <div class="resources-subtitle">SA prêts à intervenir</div>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

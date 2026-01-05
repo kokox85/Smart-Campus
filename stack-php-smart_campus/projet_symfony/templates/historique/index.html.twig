@@ -1,30 +1,68 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Historique et Graphique des données{% endblock %}
+{% block title %}Historique des données{% endblock %}
 
 {% block user_role %}CM{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+{% endblock %}
+
 {% block body %}
 <style>
+    :root {
+        --primary-color: #4361ee;
+        --secondary-color: #3f37c9;
+        --bg-color: #f8f9fa;
+        --card-bg: #ffffff;
+        --text-color: #2b2d42;
+        --border-radius: 12px;
+        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    body {
+        font-family: 'Nunito', sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+    }
+
     .container {
-        max-width: 1200px;
+        max-width: 1400px;
         margin: 2em auto;
-        padding: 20px;
+        padding: 0 20px;
     }
     
-    .page-title {
-        color: #333;
+    .page-header {
         text-align: center;
-        margin-bottom: 30px;
-        font-size: 2em;
+        margin-bottom: 40px;
+        padding: 20px 0;
+    }
+
+    .page-title {
+        color: var(--text-color);
+        font-weight: 700;
+        font-size: 2.2em;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
     }
     
-    .filter-form {
-        background: #f8f9fa;
-        border-radius: 10px;
-        padding: 25px;
+    .page-subtitle {
+        color: #6c757d;
+        font-size: 1.1em;
+    }
+    
+    .filter-card {
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: 30px;
         margin-bottom: 30px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(0,0,0,0.05);
     }
     
     .form-group {
@@ -33,96 +71,205 @@
     
     .form-group label {
         display: block;
-        font-weight: bold;
+        font-weight: 600;
         margin-bottom: 8px;
-        color: #555;
+        color: #4a5568;
+        font-size: 0.95em;
+    }
+    
+    .form-group label i {
+        margin-right: 8px;
+        color: var(--primary-color);
+        width: 20px;
+        text-align: center;
     }
     
     .form-control {
         width: 100%;
-        padding: 10px;
-        border: 1px solid #ddd;
-        border-radius: 5px;
-        font-size: 14px;
-        box-sizing: border-box;
+        padding: 12px 15px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 15px;
+        font-family: 'Nunito', sans-serif;
+        transition: all 0.3s ease;
+        background-color: #f8fafc;
     }
     
     .form-control:focus {
         outline: none;
-        border-color: #007bff;
-        box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+        border-color: var(--primary-color);
+        background-color: #fff;
+        box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
     }
     
     .form-row {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 20px;
-        margin-bottom: 20px;
+        gap: 25px;
+        margin-bottom: 25px;
     }
     
-    .btn {
-        background-color: #007bff;
+    .btn-primary {
+        background-color: var(--primary-color);
         color: white;
-        padding: 12px 30px;
+        padding: 12px 35px;
         border: none;
-        border-radius: 5px;
+        border-radius: 30px;
         cursor: pointer;
         font-size: 16px;
-        font-weight: bold;
-        transition: background-color 0.3s;
+        font-weight: 700;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 4px 6px rgba(67, 97, 238, 0.2);
     }
     
-    .btn:hover {
-        background-color: #0056b3;
+    .btn-primary:hover {
+        background-color: var(--secondary-color);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 8px rgba(67, 97, 238, 0.3);
     }
     
-    .btn-center {
-        display: block;
-        margin: 0 auto;
+    .btn-center-wrapper {
+        text-align: center;
     }
     
     .chart-container {
-        background: white;
+        background: var(--card-bg);
+        border-radius: var(--border-radius);
+        padding: 30px;
+        box-shadow: var(--shadow);
+        margin-bottom: 30px;
+        border: 1px solid rgba(0,0,0,0.05);
+        transition: transform 0.3s ease;
+    }
+    
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #edf2f7;
+    }
+    
+    .chart-title {
+        font-size: 1.4em;
+        font-weight: 700;
+        color: var(--text-color);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+    }
+    
+    .chart-icon {
+        width: 40px;
+        height: 40px;
         border-radius: 10px;
-        padding: 25px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        min-height: 500px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2em;
+    }
+    
+    .icon-temp { background: rgba(255, 99, 132, 0.1); color: #ff6384; }
+    .icon-co2 { background: rgba(75, 192, 192, 0.1); color: #4bc0c0; }
+    .icon-hum { background: rgba(54, 162, 235, 0.1); color: #36a2eb; }
+    
+    .chart-meta {
+        font-size: 0.9em;
+        color: #718096;
+        background: #f7fafc;
+        padding: 5px 12px;
+        border-radius: 20px;
+    }
+    
+    .chart-wrapper {
+        height: 400px;
+        position: relative;
     }
     
     .no-data {
         text-align: center;
-        padding: 60px 20px;
-        color: #666;
+        padding: 80px 20px;
+        color: #a0aec0;
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
     }
     
     .no-data i {
-        font-size: 48px;
-        color: #ccc;
+        font-size: 64px;
         margin-bottom: 20px;
+        opacity: 0.5;
     }
     
     .info-box {
-        background: #e7f3ff;
-        border-left: 4px solid #007bff;
-        padding: 15px;
-        margin-bottom: 20px;
-        border-radius: 4px;
+        background: #ebf8ff;
+        border: 1px solid #bee3f8;
+        padding: 15px 20px;
+        margin-bottom: 30px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: #2c5282;
     }
     
-    .info-box p {
-        margin: 0;
-        color: #004085;
+    .info-box i {
+        font-size: 1.5em;
+        color: #3182ce;
+    }
+    
+    .charts-grid {
+        display: grid;
+        gap: 30px;
+    }
+    
+    .zoom-btn {
+        background: white;
+        color: #4a5568;
+        border: 1px solid #e2e8f0;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .zoom-btn:hover {
+        background: #f7fafc;
+        border-color: #cbd5e0;
+        color: #2d3748;
     }
 </style>
 
 <div class="container">
-    <h1 class="page-title">📊 Historique et Graphique de comparaison des données SA</h1>
+    <!-- En-tête de la page -->
+    <div class="page-header">
+        <h1 class="page-title">
+            <i class="fa-solid fa-chart-line" style="color: var(--primary-color);"></i>
+            Historique des Données
+        </h1>
+        <p class="page-subtitle">Visualisation et analyse des capteurs Smart Campus</p>
+    </div>
     
-    <div class="filter-form">
+    <!-- Carte contenant le formulaire -->
+    <div class="filter-card">
+        {# Le formulaire envoie les données vers la route 'app_historique' en GET #}
         <form method="get" action="{{ path('app_historique') }}" id="filterForm">
             <div class="form-row">
+                
+                <!-- Sélecteur de Bâtiment -->
                 <div class="form-group">
-                    <label for="batiment">🏢 Sélectionner un bâtiment</label>
+                    <label for="batiment"><i class="fa-regular fa-building"></i> Bâtiment</label>
+                    {# onchange="this.form.submit()" : Recharge la page dès qu'on change de bâtiment pour mettre à jour la liste des salles #}
                     <select name="batiment" id="batiment" class="form-control" onchange="this.form.submit()">
                         <option value="">-- Tous les bâtiments --</option>
                         {% for b in batiments %}
@@ -133,8 +280,9 @@
                     </select>
                 </div>
                 
+                <!-- Sélecteur de Salle -->
                 <div class="form-group">
-                    <label for="salle">🚪 Sélectionner une salle</label>
+                    <label for="salle"><i class="fa-solid fa-door-open"></i> Salle</label>
                     <select name="salle" id="salle" class="form-control" required>
                         <option value="">-- Choisir une salle --</option>
                         {% for s in salles %}
@@ -145,95 +293,355 @@
                     </select>
                 </div>
                 
+                <!-- Sélecteurs de Date -->
                 <div class="form-group">
-                    <label for="date_debut">Date et heure de début</label>
-                    <input type="datetime-local" 
-                           name="date_debut" 
-                           id="date_debut" 
-                           class="form-control" 
-                           value="{{ dateDebut }}"
-                           required>
-                    <small style="color: #666;">Ex: 03/12/2025 à 09:00</small>
+                    <label for="date_debut"><i class="fa-regular fa-calendar"></i> Début</label>
+                    <input type="datetime-local" name="date_debut" id="date_debut" class="form-control" value="{{ dateDebut }}" required>
                 </div>
                 
                 <div class="form-group">
-                    <label for="date_fin">Date et heure de fin</label>
-                    <input type="datetime-local" 
-                           name="date_fin" 
-                           id="date_fin" 
-                           class="form-control" 
-                           value="{{ dateFin }}"
-                           required>
-                    <small style="color: #666;">Ex: 03/12/2025 à 14:00</small>
+                    <label for="date_fin"><i class="fa-regular fa-calendar-check"></i> Fin</label>
+                    <input type="datetime-local" name="date_fin" id="date_fin" class="form-control" value="{{ dateFin }}" required>
                 </div>
             </div>
             
-            <button type="submit" class="btn btn-center">
-                🔍 Afficher le graphique
-            </button>
+            <div class="btn-center-wrapper">
+                <button type="submit" class="btn-primary">
+                    <i class="fa-solid fa-magnifying-glass"></i> Analyser les données
+                </button>
+            </div>
         </form>
     </div>
     
     {% if salle %}
-        <div class="info-box">
-            <p>
-                <strong>📍 Salle sélectionnée :</strong> {{ salle.nomSalle }} | 
-                <strong>📅 Période :</strong> {{ dateDebut|date('d/m/Y H:i') }} - {{ dateFin|date('d/m/Y H:i') }}
-            </p>
-        </div>
-    {% endif %}
-    
-    {% if chartTemperature or chartCO2 or chartHumidite %}
-        <div style="display: grid; grid-template-columns: 1fr; gap: 30px;">
-            {% if chartTemperature %}
-                <div class="chart-container">
-                    <div style="height: 400px;">
-                        {{ render_chart(chartTemperature, {'class': 'chart-temperature'}) }}
-                    </div>
-                </div>
-            {% endif %}
-            
-            {% if chartCO2 %}
-                <div class="chart-container">
-                    <div style="height: 400px;">
-                        {{ render_chart(chartCO2, {'class': 'chart-co2'}) }}
-                    </div>
-                </div>
-            {% endif %}
-            
-            {% if chartHumidite %}
-                <div class="chart-container">
-                    <div style="height: 400px;">
-                        {{ render_chart(chartHumidite, {'class': 'chart-humidite'}) }}
-                    </div>
-                </div>
-            {% endif %}
-        </div>
-    {% else %}
-        <div class="chart-container">
-            <div class="no-data">
-                <div style="font-size: 48px; margin-bottom: 20px;">📈</div>
-                <h3>Aucune donnée à afficher</h3>
-                <p>Veuillez sélectionner une salle et une période de temps pour visualiser les données.</p>
+    <div class="info-box">
+        <i class="fa-solid fa-circle-info"></i>
+        <div>
+            <strong>{{ salle.nomSalle }}</strong> &bull; 
+            <span style="opacity: 0.8">Du {{ dateDebut|date('d/m/Y H:i') }} au {{ dateFin|date('d/m/Y H:i') }}</span>
+            <div style="font-size: 0.9em; margin-top: 4px; color: #4a5568;">
+                Utilisez la molette de la souris pour zoomer sur les graphiques.
             </div>
         </div>
+    </div>
     {% endif %}
+    
+    {# Vérification : Est-ce qu'on a au moins un tableau de données rempli ? #}
+    {% set hasData = (donneesTemperature|length > 2) or (donneesCO2|length > 2) or (donneesHumidite|length > 2) %}
+    
+    {% if hasData %}
+    <div class="charts-grid">
+        
+        {# Bloc Température (s'affiche seulement si données présentes) #}
+        {% if donneesTemperature|length > 2 %}
+        <div class="chart-container">
+            <div class="chart-header">
+                <h2 class="chart-title">
+                    <div class="chart-icon icon-temp"><i class="fa-solid fa-temperature-half"></i></div>
+                    Température
+                </h2>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="chart-meta" id="infoTemp">{{ donneesTemperature|length }} points</span>
+                    {# Bouton pour réinitialiser le zoom #}
+                    <button class="zoom-btn" onclick="resetZoom('chartTemperature')">
+                        <i class="fa-solid fa-rotate-left"></i> Reset
+                    </button>
+                </div>
+            </div>
+            <div class="chart-wrapper">
+                {# C'est ici que le graphique sera dessiné par JS #}
+                <canvas id="chartTemperature"></canvas>
+            </div>
+        </div>
+        {% endif %}
+        
+        {# Bloc Qualité d'air (CO2) #}
+        {% if donneesCO2|length > 2 %}
+        <div class="chart-container">
+            <div class="chart-header">
+                <h2 class="chart-title">
+                    <div class="chart-icon icon-co2"><i class="fa-solid fa-wind"></i></div>
+                    Qualité d'air (CO2)
+                </h2>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="chart-meta" id="infoCO2">{{ donneesCO2|length }} points</span>
+                    <button class="zoom-btn" onclick="resetZoom('chartCO2')">
+                        <i class="fa-solid fa-rotate-left"></i> Reset
+                    </button>
+                </div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="chartCO2"></canvas>
+            </div>
+        </div>
+        {% endif %}
+        
+        {# Bloc Humidité #}
+        {% if donneesHumidite|length > 2 %}
+        <div class="chart-container">
+            <div class="chart-header">
+                <h2 class="chart-title">
+                    <div class="chart-icon icon-hum"><i class="fa-solid fa-droplet"></i></div>
+                    Humidité
+                </h2>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="chart-meta" id="infoHumidite">{{ donneesHumidite|length }} points</span>
+                    <button class="zoom-btn" onclick="resetZoom('chartHumidite')">
+                        <i class="fa-solid fa-rotate-left"></i> Reset
+                    </button>
+                </div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="chartHumidite"></canvas>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Chargement des librairies JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <!-- Adapter pour gérer les dates/heures sur l'axe X -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <!-- HammerJS pour gérer le tactile/souris pour le zoom -->
+    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8"></script>
+    <!-- Plugin de Zoom -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+
+    <script>
+        // Configuration globale : police et couleur par défaut
+        Chart.defaults.font.family = "'Nunito', sans-serif";
+        Chart.defaults.color = '#64748b';
+        
+        // ============================================================
+        // 1. INJECTION DES DONNÉES PHP VERS JAVASCRIPT
+        // ============================================================
+        // Le filtre |raw est CRUCIAL ici. Il dit à Twig : "N'échappe pas les guillemets".
+        // Comme le contrôleur a déjà fait json_encode(), on obtient un tableau JS valide :
+        // const donnees = [{"x": 123456, "y": 20.5}, ...];
+        const donneesTemperatureRaw = {{ donneesTemperature|raw }};
+        const donneesCO2Raw = {{ donneesCO2|raw }};
+        const donneesHumiditeRaw = {{ donneesHumidite|raw }};
+        
+        const charts = {}; // Pour stocker les instances de graphiques
+        
+        // ============================================================
+        // 2. CONFIGURATION COMMUNE (DRY - Don't Repeat Yourself)
+        // ============================================================
+        // Cette fonction retourne les options utilisées par tous les graphiques
+        function getCommonOptions(chartId) {
+            return {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index', // Affiche les infos de tous les points à la verticale de la souris
+                    intersect: false
+                },
+                plugins: {
+                    legend: { position: 'top', align: 'end' },
+                    tooltip: { /* ... style des infobulles ... */ },
+                    zoom: {
+                        zoom: {
+                            wheel: { enabled: true, speed: 0.1 }, // Zoom molette
+                            pinch: { enabled: true }, // Zoom tactile
+                            mode: 'x' // On zoome uniquement sur l'axe du temps (horizontal)
+                        },
+                        pan: { enabled: true, mode: 'x' }, // Déplacement glisser-déposer
+                        limits: { x: {min: 'original', max: 'original'} } // Empêche de sortir des données
+                    }
+                },
+                scales: {
+                    x: {
+                        type: 'time', // Axe temporel
+                        time: {
+                            displayFormats: {
+                                minute: 'HH:mm',
+                                hour: 'dd/MM HH:mm',
+                                day: 'dd/MM'
+                            }
+                        }
+                    },
+                    y: { beginAtZero: false } // L'axe Y s'adapte aux données
+                }
+            };
+        }
+        
+        // ============================================================
+        // 3. CRÉATION DU GRAPHIQUE TEMPÉRATURE
+        // ============================================================
+        {% if donneesTemperature|length > 2 %}
+        (function() {
+            try {
+                // On calcule le début et la fin des données pour tracer les lignes de seuil sur toute la largeur
+                const minTime = Math.min(...donneesTemperatureRaw.map(d => d.x));
+                const maxTime = Math.max(...donneesTemperatureRaw.map(d => d.x));
+                
+                const ctx = document.getElementById('chartTemperature').getContext('2d');
+                charts.chartTemperature = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        datasets: [
+                            // Dataset 1 : La courbe réelle (Bleue)
+                            {
+                                label: 'Température',
+                                data: donneesTemperatureRaw,
+                                borderColor: '#3b82f6',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)', // Remplissage léger sous la courbe
+                                borderWidth: 2,
+                                pointRadius: 0, // Pas de points visibles par défaut (plus propre)
+                                pointHoverRadius: 4, // Point apparaît au survol
+                                tension: 0.4, // Courbe lissée (pas anguleuse)
+                                fill: true
+                            },
+                            // Dataset 2 : Ligne d'objectif (Verte pointillée)
+                            {
+                                label: 'Objectif (19°C)',
+                                // On crée une ligne de deux points : du début à la fin
+                                data: [{x: minTime, y: 19}, {x: maxTime, y: 19}],
+                                borderColor: '#10b981',
+                                borderWidth: 2,
+                                borderDash: [6, 4], // Pointillés
+                                pointRadius: 0,
+                                fill: false
+                            },
+                            // Dataset 3 & 4 : Seuils Min/Max (Orange/Rouge)
+                            {
+                                label: 'Min (17°C)',
+                                data: [{x: minTime, y: 17}, {x: maxTime, y: 17}],
+                                borderColor: '#f59e0b',
+                                borderWidth: 1.5,
+                                borderDash: [4, 4],
+                                pointRadius: 0,
+                                fill: false
+                            },
+                            {
+                                label: 'Max (21°C)',
+                                data: [{x: minTime, y: 21}, {x: maxTime, y: 21}],
+                                borderColor: '#ef4444',
+                                borderWidth: 1.5,
+                                borderDash: [4, 4],
+                                pointRadius: 0,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: getCommonOptions('chartTemperature')
+                });
+            } catch(e) { console.error(e); }
+        })();
+        {% endif %}
+        
+        {% if donneesCO2|length > 2 %}
+        (function() {
+            try {
+                const minTime = Math.min(...donneesCO2Raw.map(d => d.x));
+                const maxTime = Math.max(...donneesCO2Raw.map(d => d.x));
+                
+                const ctx = document.getElementById('chartCO2').getContext('2d');
+                charts.chartCO2 = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        datasets: [
+                            {
+                                label: 'CO2',
+                                data: donneesCO2Raw,
+                                borderColor: '#14b8a6',
+                                backgroundColor: 'rgba(20, 184, 166, 0.1)',
+                                borderWidth: 2,
+                                pointRadius: 0,
+                                pointHoverRadius: 4,
+                                tension: 0.4,
+                                fill: true
+                            },
+                            {
+                                label: 'Limite verte (1000 ppm)',
+                                data: [{x: minTime, y: 1000}, {x: maxTime, y: 1000}],
+                                borderColor: '#10b981',
+                                borderWidth: 2,
+                                borderDash: [6, 4],
+                                pointRadius: 0,
+                                fill: false
+                            },
+                            {
+                                label: 'Limite orange (1500 ppm)',
+                                data: [{x: minTime, y: 1500}, {x: maxTime, y: 1500}],
+                                borderColor: '#f59e0b',
+                                borderWidth: 2,
+                                borderDash: [6, 4],
+                                pointRadius: 0,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: getCommonOptions('chartCO2')
+                });
+            } catch(e) { console.error(e); }
+        })();
+        {% endif %}
+        
+        {% if donneesHumidite|length > 2 %}
+        (function() {
+            try {
+                const minTime = Math.min(...donneesHumiditeRaw.map(d => d.x));
+                const maxTime = Math.max(...donneesHumiditeRaw.map(d => d.x));
+                
+                const ctx = document.getElementById('chartHumidite').getContext('2d');
+                charts.chartHumidite = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        datasets: [
+                            {
+                                label: 'Humidité',
+                                data: donneesHumiditeRaw,
+                                borderColor: '#6366f1',
+                                backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                                borderWidth: 2,
+                                pointRadius: 0,
+                                pointHoverRadius: 4,
+                                tension: 0.4,
+                                fill: true
+                            },
+                            {
+                                label: 'Seuil critique (70%)',
+                                data: [{x: minTime, y: 70}, {x: maxTime, y: 70}],
+                                borderColor: '#ef4444',
+                                borderWidth: 2,
+                                borderDash: [6, 4],
+                                pointRadius: 0,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: getCommonOptions('chartHumidite')
+                });
+            } catch(e) { console.error(e); }
+        })();
+        {% endif %}
+    </script>
+    {% else %}
+    <div class="no-data">
+        <i class="fa-solid fa-chart-area"></i>
+        <h3>Aucune donnée disponible</h3>
+        <p>Veuillez sélectionner un bâtiment, une salle et une période pour visualiser les données.</p>
+    </div>
+    {% endif %}
+
 </div>
 
 <script>
-    // Définir une date par défaut (aujourd'hui)
     document.addEventListener('DOMContentLoaded', function() {
         const dateDebutInput = document.getElementById('date_debut');
         const dateFinInput = document.getElementById('date_fin');
         
-        // Si les champs sont vides, mettre une valeur par défaut
+        // Si pas de date de début, on met "il y a 7 jours à 9h00"
         if (!dateDebutInput.value) {
             const now = new Date();
             const debut = new Date(now);
+            debut.setDate(debut.getDate() - 7);
             debut.setHours(9, 0, 0, 0);
             dateDebutInput.value = formatDateTimeLocal(debut);
         }
         
+        // Si pas de date de fin, on met "aujourd'hui à 14h00"
         if (!dateFinInput.value) {
             const now = new Date();
             const fin = new Date(now);
@@ -242,6 +650,8 @@
         }
     });
     
+    // Fonction utilitaire pour formater la date au format HTML <input type="datetime-local">
+    // Format attendu : "YYYY-MM-DDTHH:mm"
     function formatDateTimeLocal(date) {
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, '0');

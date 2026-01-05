@@ -46,11 +46,18 @@ class Salle
     #[ORM\OneToMany(targetEntity: Donnees::class, mappedBy: 'salle', cascade: ['persist', 'remove'])]
     private Collection $donnees;
 
+    /**
+     * @var Collection<int, Alerte>
+     */
+    #[ORM\OneToMany(targetEntity: Alerte::class, mappedBy: 'salle')]
+    private Collection $alertes;
+
     public function __construct()
     {
         $this->systemesAcquisition = new ArrayCollection();
         $this->demandes = new ArrayCollection();
         $this->donnees = new ArrayCollection();
+        $this->alertes = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -190,6 +197,36 @@ class Salle
             // set the owning side to null (unless already changed)
             if ($donnee->getSalle() === $this) {
                 $donnee->setSalle(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Alerte>
+     */
+    public function getAlertes(): Collection
+    {
+        return $this->alertes;
+    }
+
+    public function addAlerte(Alerte $alerte): static
+    {
+        if (!$this->alertes->contains($alerte)) {
+            $this->alertes->add($alerte);
+            $alerte->setSalle($this);
+        }
+
+        return $this;
+    }
+
+    public function removeAlerte(Alerte $alerte): static
+    {
+        if ($this->alertes->removeElement($alerte)) {
+            // set the owning side to null (unless already changed)
+            if ($alerte->getSalle() === $this) {
+                $alerte->setSalle(null);
             }
         }
 

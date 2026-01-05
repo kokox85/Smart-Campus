@@ -1,8 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Gestion des salles{% endblock %}
-
-{% block user_role %}CM{% endblock %}
+{% block title %}Sélectionner une salle{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -369,10 +367,12 @@
                 </thead>
                 <tbody>
                 {% for salle in salles %}
-                    {% set demandesEnCours = [] %}
-                    {% for demande in salle.demandes %}
-                        {% if demande.statut == 'En cours' %}
-                            {% set demandesEnCours = demandesEnCours|merge([demande.typeDemande]) %}
+                    {% set etatsEnCours = [] %}
+                    {% for sa in salle.systemesAcquisition %}
+                        {% if sa.etat == 'à-installer' %}
+                            {% set etatsEnCours = etatsEnCours|merge(['installation']) %}
+                        {% elseif sa.etat == 'à-désinstaller' %}
+                            {% set etatsEnCours = etatsEnCours|merge(['désinstallation']) %}
                         {% endif %}
                     {% endfor %}
                     <tr>
@@ -391,9 +391,9 @@
                                 Non
                             {% endif %}
                         </td>
-                        <td class="{% if demandesEnCours|length > 0 %}{% if 'installation' in demandesEnCours|join(',') %}demande-installation{% else %}demande-desinstallation{% endif %}{% else %}demande-aucune{% endif %}">
-                            {% if demandesEnCours|length > 0 %}
-                                {{ demandesEnCours|join(', ')|capitalize }}
+                        <td class="{% if etatsEnCours|length > 0 %}{% if 'installation' in etatsEnCours %}demande-installation{% else %}demande-desinstallation{% endif %}{% else %}demande-aucune{% endif %}">
+                            {% if etatsEnCours|length > 0 %}
+                                {{ etatsEnCours|join(', ')|capitalize }}
                             {% else %}
                                 Aucune
                             {% endif %}

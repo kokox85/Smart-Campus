@@ -27,23 +27,23 @@ final class InfoSaController extends AbstractController
             throw $this->createNotFoundException('Le système d\'acquisition #' . $id . ' n\'existe pas !');
         }
 
-        // Traitement du changement d'état de maintenance
+        // Traitement du changement d'état
         if ($request->isMethod('POST')) {
             $action = $request->request->get('action');
             
             if ($action === 'changer_etat') {
-                $nouvelEtat = $request->request->get('statut_maintenance');
+                $nouvelEtat = $request->request->get('etat');
                 
-                $etatsValides = ['Fonctionnel', 'Maintenance', 'Défaillant', 'A réparer', 'Hors service', 'Obsolète'];
+                $etatsValides = ['stock-disponible', 'stock-hs', 'installé-opérationnel', 'installé-hs', 'à-installer', 'à-désinstaller', 'à-réparer'];
                 
                 if (in_array($nouvelEtat, $etatsValides)) {
-                    $sa->setStatutMaintenance($nouvelEtat);
+                    $sa->setEtat($nouvelEtat);
                     $manager->persist($sa);
                     $manager->flush();
                     
-                    $this->addFlash('success', 'État de maintenance mis à jour avec succès.');
+                    $this->addFlash('success', 'État mis à jour avec succès.');
                 } else {
-                    $this->addFlash('error', 'État de maintenance invalide.');
+                    $this->addFlash('error', 'État invalide.');
                 }
                 
                 return $this->redirectToRoute('app_info_sa', ['id' => $id]);

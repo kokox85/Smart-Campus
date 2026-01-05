@@ -16,14 +16,11 @@ class SystemeAcquisition
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $statut = null;
-
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
     private ?\DateTimeInterface $date_creation = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $statut_maintenance = null;
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $etat = null;
 
     #[ORM\ManyToOne(targetEntity: Salle::class, inversedBy: 'systemesAcquisition')]
     #[ORM\JoinColumn(nullable: true)]
@@ -52,18 +49,6 @@ class SystemeAcquisition
         return $this->id;
     }
 
-    public function getStatut(): ?string
-    {
-        return $this->statut;
-    }
-
-    public function setStatut(string $statut): static
-    {
-        $this->statut = $statut;
-
-        return $this;
-    }
-
     public function getDateCreation(): ?\DateTimeInterface
     {
         return $this->date_creation;
@@ -76,14 +61,14 @@ class SystemeAcquisition
         return $this;
     }
 
-    public function getStatutMaintenance(): ?string
+    public function getEtat(): ?string
     {
-        return $this->statut_maintenance;
+        return $this->etat;
     }
 
-    public function setStatutMaintenance(string $statut_maintenance): static
+    public function setEtat(?string $etat): static
     {
-        $this->statut_maintenance = $statut_maintenance;
+        $this->etat = $etat;
 
         return $this;
     }

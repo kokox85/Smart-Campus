@@ -48,7 +48,7 @@ security:
         - { path: ^/info-salle, roles: ROLE_CM }
         - { path: ^/modifier-salle, roles: ROLE_CM }
         - { path: ^/ajouter-salle, roles: ROLE_CM }
-        - { path: ^/historique, roles: ROLE_CM }
+        - { path: ^/historique, roles: [ROLE_CM, ROLE_TECHNICIEN] }
         - { path: ^/donnees-salle, roles: ROLE_CM }
         - { path: ^/changer-mot-de-passe, roles: IS_AUTHENTICATED_FULLY }
 

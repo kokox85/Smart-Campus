@@ -5,11 +5,12 @@ namespace App\Controller;
 use App\Repository\BatimentRepository;
 use App\Repository\SalleRepository;
 use App\Repository\DonneesRepository;
+    use App\Service\Capture\Capture as CaptureService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-
+use Symfony\src\Service\Capture\Capture;
 final class DonneesSalleController extends AbstractController
 {
     /**
@@ -141,6 +142,7 @@ final class DonneesSalleController extends AbstractController
         BatimentRepository $batimentRepository,
         SalleRepository    $salleRepository,
         DonneesRepository  $donneesRepository,
+        CaptureService     $captureService,
         Request            $request
     ): Response
     {
@@ -158,12 +160,23 @@ final class DonneesSalleController extends AbstractController
             $salleChoisie = $salleRepository->find($idSalleChoisie);
 
             if ($salleChoisie) {
-                //Récupération des 100 dernières données pour s'assurer d'avoir les 3 types récents
-                $donnees = $donneesRepository->findBy(
-                    ['salle' => $salleChoisie],
-                    ['dateCapture' => 'DESC'],
-                    100
-                );
+                if ($salleChoisie) {
+                    // Récupération via API (Capture retourne maintenant des DTOs)
+                    $captures = [];
+                    try {
+                        $captures = $captureService->getCaptures([
+                            'query' => [
+                                'nomsa' => $salleChoisie->getNomSalle(),
+                                'limit' => 100,
+                            ],
+                        ]);
+                    } catch (\Exception $e) {
+                        $captures = [];
+                    }
+
+                    // Les éléments retournés sont des CaptureDTO; on les utilise directement
+                    $donnees = $captures;
+                }
 
                 $typesTraites = [];
 

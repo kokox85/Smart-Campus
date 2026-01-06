@@ -110,11 +110,21 @@ class AccueilController extends AbstractController
         // Nombre total de demandes (installations + désinstallations)
         $nbDemandesTotal = $nbSaInstallation + $nbSaDesinstallation;
 
+        // Récupérer les 3 alertes les plus récentes
+        $alertes = $em->getRepository(\App\Entity\Alerte::class)
+            ->createQueryBuilder('a')
+            ->join('a.donnee', 'd')
+            ->orderBy('d.dateCapture', 'DESC')
+            ->setMaxResults(3)
+            ->getQuery()
+            ->getResult();
+
         return $this->render('accueil/cm.html.twig', [
             'nbSaDisponibles' => $nbSaDisponibles,
             'nbDemandesTotal' => $nbDemandesTotal,
             'nbSaInstallation' => $nbSaInstallation,
             'nbSaDesinstallation' => $nbSaDesinstallation,
+            'alertes' => $alertes,
         ]);
     }
 }

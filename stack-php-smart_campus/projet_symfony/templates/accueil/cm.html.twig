@@ -417,35 +417,30 @@
         </div>
 
         <div class="alerts-grid">
-            <div class="alert-card danger">
-                <div class="alert-card-header">
-                    <div class="alert-card-title">CO2 élevé</div>
-                    <span class="alert-badge critique">Critique</span>
+            {% if alertes is empty %}
+                <div style="text-align: center; color: #7f8c8d; padding: 40px;">
+                    Aucune alerte pour le moment
                 </div>
-                <div class="alert-location">Bâtiment A - Salle A102</div>
-                <div class="alert-message">Niveau de CO2 dépassant 1200 ppm - Vérification nécessaire</div>
-                <div class="alert-date">11/12/2024 - 14:30</div>
-            </div>
-
-            <div class="alert-card warning">
-                <div class="alert-card-header">
-                    <div class="alert-card-title">Température élevée</div>
-                    <span class="alert-badge moyenne">Moyenne</span>
-                </div>
-                <div class="alert-location">Bâtiment A - Salle A102</div>
-                <div class="alert-message">Température de 26.8°C détectée - Au dessus de la plage recommandée</div>
-                <div class="alert-date">11/12/2024 - 14:13</div>
-            </div>
-
-            <div class="alert-card warning">
-                <div class="alert-card-header">
-                    <div class="alert-card-title">Humidité élevée</div>
-                    <span class="alert-badge moyenne">Moyenne</span>
-                </div>
-                <div class="alert-location">Bâtiment B - Salle B205</div>
-                <div class="alert-message">Taux d'humidité à 72% - Risque de condensation</div>
-                <div class="alert-date">11/12/2024 - 13:45</div>
-            </div>
+            {% else %}
+                {% for alerte in alertes %}
+                    <div class="alert-card {{ alerte.criticite|lower == 'critique' ? 'danger' : 'warning' }}">
+                        <div class="alert-card-header">
+                            <div class="alert-card-title">{{ alerte.donnee.nom }}</div>
+                            <span class="alert-badge {{ alerte.criticite|lower }}">{{ alerte.criticite }}</span>
+                        </div>
+                        <div class="alert-location">
+                            {{ alerte.salle.etage.batiment.nomBatiment }} - {{ alerte.salle.nomSalle }}
+                        </div>
+                        <div class="alert-message">
+                            {{ alerte.donnee.nom }} : {{ alerte.donnee.valeur }}
+                            {% if alerte.donnee.description %}
+                                - {{ alerte.donnee.description }}
+                            {% endif %}
+                        </div>
+                        <div class="alert-date">{{ alerte.donnee.dateCapture|date('d/m/Y - H:i') }}</div>
+                    </div>
+                {% endfor %}
+            {% endif %}
         </div>
 
         <div class="stats-grid">

@@ -299,6 +299,47 @@
             transform: translateY(-2px);
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
         }
+
+        /* Styles pour les objectifs */
+        .objectives-grid {
+            position: relative;
+        }
+
+        .objective-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .objective-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15) !important;
+        }
+
+        /* Traits verts verticaux entre les cartes - uniquement sur desktop */
+        @media (min-width: 1100px) {
+            .objectives-grid::before,
+            .objectives-grid::after {
+                content: '';
+                position: absolute;
+                width: 4px;
+                height: 80%;
+                background: linear-gradient(180deg, #27ae60, #2ecc71);
+                z-index: 0;
+                top: 10%;
+            }
+
+            .objectives-grid::before {
+                left: calc(33.33% - 6px);
+            }
+
+            .objectives-grid::after {
+                left: calc(66.66% + 4px);
+            }
+
+            .objective-card {
+                position: relative;
+                z-index: 1;
+            }
+        }
     </style>
 {% endblock %}
 
@@ -334,6 +375,63 @@
             <div class="link">
                 <a href="{{ path('app_donnees_salle') }}" id="LinkDonnées" class="button-action"> Consulter les Données </a>
                 <a href="{{ path('app_alerte')}}" id="LinkAlertes" class="button-action"> Consulter les Alertes </a>
+            </div>
+
+            <div class="section-title" style="margin-top: 50px; margin-bottom: 40px; text-align: center;">
+                <h2 style="background-color: #e1e6e2ff; padding: 20px; border-radius: 10px; display: inline-block;">Nos objectifs pour un IUT plus durable</h2>
+            </div>
+
+            <div class="objectives-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; margin-bottom: 50px;">
+                <div class="objective-card" style="background-color: #ffffffff; padding: 30px; border-radius: 15px; text-align: center; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);">
+                    <div style="margin-bottom: 20px; display: flex; justify-content: center;">
+                        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="3" y="3" width="5" height="18" fill="#2c3e50" rx="1"/>
+                            <rect x="10" y="8" width="5" height="13" fill="#3498db" rx="1"/>
+                            <rect x="17" y="12" width="5" height="9" fill="#5dade2" rx="1"/>
+                            <path d="M22 3 L17 8" stroke="#e74c3c" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M17 8 L19 6" stroke="#e74c3c" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M17 8 L19 10" stroke="#e74c3c" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <h3 style="font-size: 1.5em; color: #2c3e50; margin-bottom: 20px; font-weight: bold;">Réduction de la consommation</h3>
+                    <p style="font-size: 1.1em; line-height: 1.6; color: #333;">
+                        Diminuer la consommation énergétique globale de l'IUT de <strong>20% d'ici 2026</strong> grâce à une surveillance continue et des actions ciblées
+                    </p>
+                </div>
+
+                <div class="objective-card" style="background-color: #ffffffff; padding: 30px; border-radius: 15px; text-align: center; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);">
+                    <div style="margin-bottom: 20px; display: flex; justify-content: center;">
+                        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="5" r="2" fill="#e74c3c"/>
+                            <rect x="10" y="7" width="4" height="14" rx="2" fill="#2c3e50"/>
+                            <line x1="5" y1="10" x2="8" y2="10" stroke="#3498db" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="16" y1="10" x2="19" y2="10" stroke="#3498db" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="5" y1="14" x2="8" y2="14" stroke="#3498db" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="16" y1="14" x2="19" y2="14" stroke="#3498db" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="5" y1="18" x2="8" y2="18" stroke="#3498db" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="16" y1="18" x2="19" y2="18" stroke="#3498db" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <h3 style="font-size: 1.5em; color: #2c3e50; margin-bottom: 20px; font-weight: bold;">Confort thermique</h3>
+                    <p style="font-size: 1.1em; line-height: 1.6; color: #333;">
+                        Maintenir une température optimale dans toutes les salles <strong>(19-21°C)</strong> pour assurer le bien-être des étudiants et du personnel
+                    </p>
+                </div>
+
+                <div class="objective-card" style="background-color: #ffffffff; padding: 30px; border-radius: 15px; text-align: center; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);">
+                    <div style="margin-bottom: 20px; display: flex; justify-content: center;">
+                        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="12" cy="12" r="10" stroke="#27ae60" stroke-width="2" fill="none"/>
+                            <path d="M12 12 C12 8, 8 8, 8 12 C8 14, 10 16, 12 20 C14 16, 16 14, 16 12 C16 8, 12 8, 12 12" fill="#27ae60"/>
+                            <path d="M9 10 L11 12 L15 8" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M16 6 L18 4 M18 4 L20 6 M18 4 L20 2" stroke="#27ae60" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <h3 style="font-size: 1.5em; color: #2c3e50; margin-bottom: 20px; font-weight: bold;">Réduction CO2</h3>
+                    <p style="font-size: 1.1em; line-height: 1.6; color: #333;">
+                        Réduire les émissions de CO2 de <strong>25%</strong> en optimisant l'utilisation des systèmes de chauffage et de climatisation
+                    </p>
+                </div>
             </div>
 
             <div class="section-title" style="margin-top: 50px;">

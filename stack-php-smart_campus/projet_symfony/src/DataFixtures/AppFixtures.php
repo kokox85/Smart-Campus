@@ -62,8 +62,36 @@ class AppFixtures extends Fixture
             $this->sallesCreees[] = $salle;
         }
 
-        // Créer les 3 étages du bâtiment D
-        for ($etageNum = 1; $etageNum <= 3; $etageNum++) {
+        // Créer le 1er étage du bâtiment D avec la salle Secrétariat
+        $etage1 = new Etage();
+        $etage1->setNumeroEtage(1);
+        $etage1->setNombreSalle(6); // 5 salles normales + Secrétariat
+        $etage1->setBatiment($batimentInfo);
+        $manager->persist($etage1);
+
+        // Créer la salle Secrétariat au 1er étage
+        $salleSecretariat = new Salle();
+        $salleSecretariat->setNomSalle('Secretariat');
+        $salleSecretariat->setNombreFenetre(2);
+        $salleSecretariat->setExposition('Nord');
+        $salleSecretariat->setEtage($etage1);
+        $manager->persist($salleSecretariat);
+        $this->sallesCreees[] = $salleSecretariat;
+
+        // Créer les 5 salles normales de l'étage 1
+        $expositions = ['Nord', 'Sud', 'Est', 'Ouest', 'Sud'];
+        for ($salleNum = 1; $salleNum <= 5; $salleNum++) {
+            $salle = new Salle();
+            $salle->setNomSalle("D10{$salleNum}");
+            $salle->setNombreFenetre(rand(2, 8));
+            $salle->setExposition($expositions[$salleNum - 1]);
+            $salle->setEtage($etage1);
+            $manager->persist($salle);
+            $this->sallesCreees[] = $salle;
+        }
+
+        // Créer les étages 2 et 3 du bâtiment D
+        for ($etageNum = 2; $etageNum <= 3; $etageNum++) {
             $etage = new Etage();
             $etage->setNumeroEtage($etageNum);
             $etage->setNombreSalle(5);

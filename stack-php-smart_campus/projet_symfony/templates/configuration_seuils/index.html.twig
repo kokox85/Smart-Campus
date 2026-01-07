@@ -1,0 +1,707 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Configuration des Seuils{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .configuration-container {
+        display: flex;
+        gap: 30px;
+        padding: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .config-section {
+        flex: 1;
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        color: #1a1a1a;
+    }
+
+    .section-subtitle {
+        font-size: 14px;
+        color: #666;
+        margin-bottom: 25px;
+        line-height: 1.5;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 12px;
+    }
+
+    .input-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .input-wrapper label {
+        font-size: 12px;
+        color: #666;
+        font-weight: 500;
+        margin-bottom: 6px;
+    }
+
+    .input-wrapper input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: all 0.2s;
+        box-sizing: border-box;
+    }
+
+    .input-wrapper input:focus {
+        outline: none;
+        border-color: #4a9eff;
+        box-shadow: 0 0 0 3px rgba(74, 158, 255, 0.1);
+    }
+
+    .input-wrapper input:invalid {
+        border-color: #ff4444;
+    }
+
+    .btn-save {
+        width: 100%;
+        padding: 14px;
+        background: #4a9eff;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-save:hover {
+        background: #3a8eef;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(74, 158, 255, 0.3);
+    }
+
+    .btn-save:active {
+        transform: translateY(0);
+    }
+
+    .btn-save:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Preview Section */
+    .preview-section {
+        flex: 1.2;
+    }
+
+    .indicator-preview {
+        margin-bottom: 30px;
+    }
+
+    .indicator-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #1a1a1a;
+    }
+
+    .zone-item {
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+        margin-bottom: 8px;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: all 0.2s;
+    }
+
+    .zone-item:hover {
+        transform: translateX(2px);
+    }
+
+    .zone-critique {
+        background: #ffe5e5;
+        color: #d32f2f;
+        border-left: 4px solid #d32f2f;
+    }
+
+    .zone-alerte {
+        background: #fff3e0;
+        color: #f57c00;
+        border-left: 4px solid #f57c00;
+    }
+
+    .zone-optimal {
+        background: #e8f5e9;
+        color: #388e3c;
+        border-left: 4px solid #388e3c;
+    }
+
+    .zone-label {
+        font-weight: 600;
+        min-width: 80px;
+    }
+
+    .zone-value {
+        margin-left: auto;
+        font-family: 'Courier New', monospace;
+        font-weight: 600;
+    }
+
+    .legend {
+        display: flex;
+        gap: 20px;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 2px solid #f0f0f0;
+        flex-wrap: wrap;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: #666;
+    }
+
+    .legend-color {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+    }
+
+    .flash-messages {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1000;
+        max-width: 400px;
+    }
+
+    .alert {
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        font-size: 14px;
+        animation: slideIn 0.3s ease;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    .alert-success {
+        background: #4caf50;
+        color: white;
+    }
+
+    .alert-error {
+        background: #f44336;
+        color: white;
+    }
+
+    .alert-warning {
+        background: #ff9800;
+        color: white;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #4a9eff;
+        text-decoration: none;
+        font-size: 14px;
+        margin-bottom: 20px;
+        font-weight: 500;
+        transition: gap 0.2s;
+    }
+
+    .back-link:hover {
+        gap: 12px;
+    }
+
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .page-header h1 {
+        font-size: 28px;
+        margin: 0 0 8px 0;
+        color: #1a1a1a;
+    }
+
+    .page-header .subtitle {
+        color: #666;
+        font-size: 15px;
+    }
+
+    .error-text {
+        color: #d32f2f;
+        font-size: 12px;
+        margin-top: 4px;
+        display: none;
+    }
+
+    .input-wrapper.error input {
+        border-color: #d32f2f;
+    }
+
+    .input-wrapper.error .error-text {
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div style="padding: 20px 30px;">
+    <a href="{{ path('app_accueil') }}" class="back-link">
+        Retour
+    </a>
+
+    <div class="page-header">
+        <h1>Configuration des Seuils</h1>
+        <p class="subtitle">Configuration globale pour toutes les salles</p>
+    </div>
+</div>
+
+<div class="configuration-container">
+    <!-- Formulaire de saisie -->
+    <div class="config-section">
+        <h2 class="section-title">Seuils Optimaux (Zone Verte)</h2>
+        <p class="section-subtitle">
+            Définissez les valeurs Min et Max pour la zone optimale. Les autres zones (Alerte et Critique) seront calculées automatiquement.
+        </p>
+
+        <form id="seuilsForm">
+            <!-- Température -->
+            <div class="form-group">
+                <label>Température (°C)</label>
+                <div class="input-row">
+                    <div class="input-wrapper">
+                        <label>Minimum *</label>
+                        <input 
+                            type="number" 
+                            id="temp_opt_min" 
+                            name="temperature_min"
+                            step="0.1" 
+                            min="0" 
+                            max="40"
+                            value="{{ seuils.temperatureOptimaleMin }}"
+                            required
+                        >
+                        <span class="error-text">Valeur entre 0 et 40°C requise</span>
+                    </div>
+                    <div class="input-wrapper">
+                        <label>Maximum *</label>
+                        <input 
+                            type="number" 
+                            id="temp_opt_max" 
+                            name="temperature_max"
+                            step="0.1" 
+                            min="0" 
+                            max="40"
+                            value="{{ seuils.temperatureOptimaleMax }}"
+                            required
+                        >
+                        <span class="error-text">Valeur entre 0 et 40°C requise</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Humidité -->
+            <div class="form-group">
+                <label>Humidité (%)</label>
+                <div class="input-row">
+                    <div class="input-wrapper">
+                        <label>Minimum *</label>
+                        <input 
+                            type="number" 
+                            id="hum_opt_min" 
+                            name="humidite_min"
+                            step="1" 
+                            min="0" 
+                            max="100"
+                            value="{{ seuils.humiditeOptimaleMin }}"
+                            required
+                        >
+                        <span class="error-text">Valeur entre 0 et 100% requise</span>
+                    </div>
+                    <div class="input-wrapper">
+                        <label>Maximum *</label>
+                        <input 
+                            type="number" 
+                            id="hum_opt_max" 
+                            name="humidite_max"
+                            step="1" 
+                            min="0" 
+                            max="100"
+                            value="{{ seuils.humiditeOptimaleMax }}"
+                            required
+                        >
+                        <span class="error-text">Valeur entre 0 et 100% requise</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CO2 -->
+            <div class="form-group">
+                <label>CO₂ (ppm)</label>
+                <div class="input-row">
+                    <div class="input-wrapper">
+                        <label>Minimum *</label>
+                        <input 
+                            type="number" 
+                            id="co2_opt_min" 
+                            name="co2_min"
+                            step="50" 
+                            min="0" 
+                            max="5000"
+                            value="{{ seuils.co2OptimalMin }}"
+                            required
+                        >
+                        <span class="error-text">Valeur entre 0 et 5000 ppm requise</span>
+                    </div>
+                    <div class="input-wrapper">
+                        <label>Maximum *</label>
+                        <input 
+                            type="number" 
+                            id="co2_opt_max" 
+                            name="co2_max"
+                            step="50" 
+                            min="0" 
+                            max="5000"
+                            value="{{ seuils.co2OptimalMax }}"
+                            required
+                        >
+                        <span class="error-text">Valeur entre 0 et 5000 ppm requise</span>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-save" id="btnSave">
+                Enregistrer les Seuils
+            </button>
+        </form>
+    </div>
+
+    <!-- Prévisualisation -->
+    <div class="config-section preview-section">
+        <h2 class="section-title">Prévisualisation des Zones</h2>
+        <p class="section-subtitle">
+            Visualisation automatique des zones calculées selon vos seuils optimaux.
+        </p>
+
+        <!-- Température Preview -->
+        <div class="indicator-preview">
+            <h3 class="indicator-title">Température</h3>
+            <div class="zone-item zone-critique">
+                <span class="zone-label">Critique</span>
+                <span class="zone-value" id="preview-temp-crit-min">< 15.0 °C</span>
+            </div>
+            <div class="zone-item zone-alerte">
+                <span class="zone-label">Alerte</span>
+                <span class="zone-value" id="preview-temp-alert">15.0 - 17.0 °C</span>
+            </div>
+            <div class="zone-item zone-optimal">
+                <span class="zone-label">Optimal</span>
+                <span class="zone-value" id="preview-temp-optimal">17.0 - 22.4 °C</span>
+            </div>
+            <div class="zone-item zone-alerte">
+                <span class="zone-label">Alerte</span>
+                <span class="zone-value" id="preview-temp-alert-high">22.4 - 24.4 °C</span>
+            </div>
+            <div class="zone-item zone-critique">
+                <span class="zone-label">Critique</span>
+                <span class="zone-value" id="preview-temp-crit-max">> 24.4 °C</span>
+            </div>
+        </div>
+
+        <!-- Humidité Preview -->
+        <div class="indicator-preview">
+            <h3 class="indicator-title">Humidité</h3>
+            <div class="zone-item zone-critique">
+                <span class="zone-label">Critique</span>
+                <span class="zone-value" id="preview-hum-crit-min">< 35.0 %</span>
+            </div>
+            <div class="zone-item zone-alerte">
+                <span class="zone-label">Alerte</span>
+                <span class="zone-value" id="preview-hum-alert">35.0 - 40.0 %</span>
+            </div>
+            <div class="zone-item zone-optimal">
+                <span class="zone-label">Optimal</span>
+                <span class="zone-value" id="preview-hum-optimal">40.0 - 60.0 %</span>
+            </div>
+            <div class="zone-item zone-alerte">
+                <span class="zone-label">Alerte</span>
+                <span class="zone-value" id="preview-hum-alert-high">60.0 - 65.0 %</span>
+            </div>
+            <div class="zone-item zone-critique">
+                <span class="zone-label">Critique</span>
+                <span class="zone-value" id="preview-hum-crit-max">> 65.0 %</span>
+            </div>
+        </div>
+
+        <!-- CO2 Preview -->
+        <div class="indicator-preview">
+            <h3 class="indicator-title">CO₂</h3>
+            <div class="zone-item zone-critique">
+                <span class="zone-label">Critique</span>
+                <span class="zone-value" id="preview-co2-crit-min">< 400 ppm</span>
+            </div>
+            <div class="zone-item zone-optimal">
+                <span class="zone-label">Optimal</span>
+                <span class="zone-value" id="preview-co2-optimal">400 - 1000 ppm</span>
+            </div>
+            <div class="zone-item zone-alerte">
+                <span class="zone-label">Alerte</span>
+                <span class="zone-value" id="preview-co2-alert">1000 - 1500 ppm</span>
+            </div>
+            <div class="zone-item zone-critique">
+                <span class="zone-label">Critique</span>
+                <span class="zone-value" id="preview-co2-crit-max">> 1500 ppm</span>
+            </div>
+        </div>
+
+        <!-- Légende -->
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #e8f5e9; border: 2px solid #388e3c;"></div>
+                <span>Zone Verte (Optimal)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #fff3e0; border: 2px solid #f57c00;"></div>
+                <span>Zone Orange (Alerte)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ffe5e5; border: 2px solid #d32f2f;"></div>
+                <span>Zone Rouge (Critique)</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Flash Messages Container -->
+<div class="flash-messages" id="flashMessages"></div>
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Configuration des marges
+    const MARGE_TEMP = 2;
+    const MARGE_HUM = 5;
+    const MARGE_CO2 = 500;
+
+    // Fonction de prévisualisation
+    function updatePreview() {
+        const tempMin = parseFloat(document.getElementById('temp_opt_min').value) || 0;
+        const tempMax = parseFloat(document.getElementById('temp_opt_max').value) || 0;
+        const humMin = parseFloat(document.getElementById('hum_opt_min').value) || 0;
+        const humMax = parseFloat(document.getElementById('hum_opt_max').value) || 0;
+        const co2Min = parseInt(document.getElementById('co2_opt_min').value) || 0;
+        const co2Max = parseInt(document.getElementById('co2_opt_max').value) || 0;
+
+        // Température
+        const tempCritMin = tempMin - MARGE_TEMP;
+        const tempCritMax = tempMax + MARGE_TEMP;
+        
+        document.getElementById('preview-temp-crit-min').textContent = `< ${tempCritMin.toFixed(1)} °C`;
+        document.getElementById('preview-temp-alert').textContent = `${tempCritMin.toFixed(1)} - ${tempMin.toFixed(1)} °C`;
+        document.getElementById('preview-temp-optimal').textContent = `${tempMin.toFixed(1)} - ${tempMax.toFixed(1)} °C`;
+        document.getElementById('preview-temp-alert-high').textContent = `${tempMax.toFixed(1)} - ${tempCritMax.toFixed(1)} °C`;
+        document.getElementById('preview-temp-crit-max').textContent = `> ${tempCritMax.toFixed(1)} °C`;
+
+        // Humidité
+        const humCritMin = humMin - MARGE_HUM;
+        const humCritMax = humMax + MARGE_HUM;
+        
+        document.getElementById('preview-hum-crit-min').textContent = `< ${humCritMin.toFixed(0)} %`;
+        document.getElementById('preview-hum-alert').textContent = `${humCritMin.toFixed(0)} - ${humMin.toFixed(0)} %`;
+        document.getElementById('preview-hum-optimal').textContent = `${humMin.toFixed(0)} - ${humMax.toFixed(0)} %`;
+        document.getElementById('preview-hum-alert-high').textContent = `${humMax.toFixed(0)} - ${humCritMax.toFixed(0)} %`;
+        document.getElementById('preview-hum-crit-max').textContent = `> ${humCritMax.toFixed(0)} %`;
+
+        // CO2
+        const co2CritMax = co2Max + MARGE_CO2;
+        
+        document.getElementById('preview-co2-crit-min').textContent = `< ${co2Min} ppm`;
+        document.getElementById('preview-co2-optimal').textContent = `${co2Min} - ${co2Max} ppm`;
+        document.getElementById('preview-co2-alert').textContent = `${co2Max} - ${co2CritMax} ppm`;
+        document.getElementById('preview-co2-crit-max').textContent = `> ${co2CritMax} ppm`;
+    }
+
+    // Validation personnalisée
+    function validateForm() {
+        let isValid = true;
+
+        // Température
+        const tempMin = parseFloat(document.getElementById('temp_opt_min').value);
+        const tempMax = parseFloat(document.getElementById('temp_opt_max').value);
+        
+        if (tempMin >= tempMax) {
+            showError('temp_opt_max', 'La température maximale doit être supérieure à la minimale');
+            isValid = false;
+        } else {
+            clearError('temp_opt_max');
+        }
+
+        // Humidité
+        const humMin = parseFloat(document.getElementById('hum_opt_min').value);
+        const humMax = parseFloat(document.getElementById('hum_opt_max').value);
+        
+        if (humMin >= humMax) {
+            showError('hum_opt_max', 'L\'humidité maximale doit être supérieure à la minimale');
+            isValid = false;
+        } else {
+            clearError('hum_opt_max');
+        }
+
+        // CO2
+        const co2Min = parseInt(document.getElementById('co2_opt_min').value);
+        const co2Max = parseInt(document.getElementById('co2_opt_max').value);
+        
+        if (co2Min >= co2Max) {
+            showError('co2_opt_max', 'Le CO2 maximal doit être supérieur au minimal');
+            isValid = false;
+        } else {
+            clearError('co2_opt_max');
+        }
+
+        return isValid;
+    }
+
+    function showError(inputId, message) {
+        const input = document.getElementById(inputId);
+        const wrapper = input.closest('.input-wrapper');
+        wrapper.classList.add('error');
+        const errorText = wrapper.querySelector('.error-text');
+        if (errorText) {
+            errorText.textContent = message;
+        }
+    }
+
+    function clearError(inputId) {
+        const input = document.getElementById(inputId);
+        const wrapper = input.closest('.input-wrapper');
+        wrapper.classList.remove('error');
+    }
+
+    // Fonction pour afficher les messages flash
+    function showFlash(message, type = 'success') {
+        const flashDiv = document.createElement('div');
+        flashDiv.className = `alert alert-${type}`;
+        flashDiv.textContent = message;
+        
+        document.getElementById('flashMessages').appendChild(flashDiv);
+        
+        setTimeout(() => {
+            flashDiv.style.animation = 'slideIn 0.3s ease reverse';
+            setTimeout(() => flashDiv.remove(), 300);
+        }, 4000);
+    }
+
+    // Écouteurs d'événements pour la mise à jour en temps réel
+    const inputs = document.querySelectorAll('#temp_opt_min, #temp_opt_max, #hum_opt_min, #hum_opt_max, #co2_opt_min, #co2_opt_max');
+    inputs.forEach(input => {
+        input.addEventListener('input', updatePreview);
+        input.addEventListener('blur', validateForm);
+    });
+
+    // Soumission du formulaire
+    document.getElementById('seuilsForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        if (!validateForm()) {
+            showFlash('Veuillez corriger les erreurs de saisie', 'error');
+            return;
+        }
+
+        const btnSave = document.getElementById('btnSave');
+        btnSave.disabled = true;
+        btnSave.textContent = 'Enregistrement...';
+
+        const formData = {
+            temperature_min: parseFloat(document.getElementById('temp_opt_min').value),
+            temperature_max: parseFloat(document.getElementById('temp_opt_max').value),
+            humidite_min: parseFloat(document.getElementById('hum_opt_min').value),
+            humidite_max: parseFloat(document.getElementById('hum_opt_max').value),
+            co2_min: parseInt(document.getElementById('co2_opt_min').value),
+            co2_max: parseInt(document.getElementById('co2_opt_max').value)
+        };
+
+        try {
+            const response = await fetch('{{ path('app_configuration_seuils_save') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showFlash('Seuils enregistrés avec succès !', 'success');
+                
+                // Redirection après 2 secondes
+                setTimeout(() => {
+                    window.location.href = '{{ path('app_accueil') }}';
+                }, 2000);
+            } else {
+                showFlash(data.message || 'Erreur lors de l\'enregistrement', 'error');
+                if (data.errors) {
+                    data.errors.forEach(error => showFlash(error, 'warning'));
+                }
+            }
+        } catch (error) {
+            showFlash('Erreur de connexion au serveur', 'error');
+        } finally {
+            btnSave.disabled = false;
+            btnSave.innerHTML = 'Enregistrer les Seuils';
+        }
+    });
+
+    // Initialiser la prévisualisation
+    updatePreview();
+});
+</script>
+{% endblock %}

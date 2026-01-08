@@ -363,9 +363,36 @@
                 </tbody>
             </table>
         </div>
+
+        {# Pagination #}
+        <div style="margin: 20px 0; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <strong>Total : <span id="totalDemandes">{{ demandes|length }}</span> demande{{ demandes|length > 1 ? 's' : '' }}</strong>
+                <span id="filteredInfo" style="display: none;">(sur <span id="totalFiltered"></span> affichées)</span>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <button id="prevPage" onclick="changePage(-1)" style="background-color: #4caf50; color: white; border: none; border-radius: 5px; padding: 8px 15px; cursor: pointer;">← Précédent</button>
+                <span style="font-weight: bold;">
+                    Page <span id="currentPage">1</span> sur <span id="totalPages">1</span>
+                </span>
+                <select id="pageSize" onchange="changePageSize()" style="padding: 8px; border-radius: 5px; border: 1px solid #ccc;">
+                    <option value="5">5 par page</option>
+                    <option value="10" selected>10 par page</option>
+                    <option value="20">20 par page</option>
+                    <option value="50">50 par page</option>
+                    <option value="all">Tout afficher</option>
+                </select>
+                <button id="nextPage" onclick="changePage(1)" style="background-color: #4caf50; color: white; border: none; border-radius: 5px; padding: 8px 15px; cursor: pointer;">Suivant →</button>
+            </div>
+        </div>
     </div>
 
     <script>
+        // Variables de pagination
+        let currentPage = 1;
+        let pageSize = 10;
+        let allRows = [];
+
         // Variable pour le filtre actif
         let activeFilter = null;
 
@@ -421,6 +448,8 @@
                 const isHiddenBySearch = row.getAttribute('data-hidden-by-search') === 'true';
                 row.style.display = (isHiddenByFilter || isHiddenBySearch) ? 'none' : '';
             });
+            
+            updatePagination();
         }
 
         // Tri de tableau
@@ -529,6 +558,96 @@
             
             updateDisplay();
         }
+
+        // Fonction d'initialisation de la pagination
+        function initPagination() {
+            const table = document.getElementById('demandesTable');
+            allRows = Array.from(table.querySelectorAll('tbody tr'));
+            updatePagination();
+        }
+
+        // Fonction pour mettre à jour la pagination
+        function updatePagination() {
+            const table = document.getElementById('demandesTable');
+            const rows = table.querySelectorAll('tbody tr');
+            
+            // Compter les lignes visibles (non cachées par les filtres)
+            const visibleRows = Array.from(rows).filter(row => {
+                const isHiddenByFilter = row.getAttribute('data-hidden-by-filter') === 'true';
+                const isHiddenBySearch = row.getAttribute('data-hidden-by-search') === 'true';
+                return !isHiddenByFilter && !isHiddenBySearch;
+            });
+
+            const totalRows = visibleRows.length;
+            const totalPages = pageSize === 'all' ? 1 : Math.ceil(totalRows / parseInt(pageSize));
+            
+            // Réinitialiser la page si nécessaire
+            if (currentPage > totalPages && totalPages > 0) {
+                currentPage = totalPages;
+            }
+            if (currentPage < 1) currentPage = 1;
+            
+            // Afficher/masquer les lignes selon la pagination
+            visibleRows.forEach((row, index) => {
+                if (pageSize === 'all') {
+                    row.style.display = '';
+                } else {
+                    const startIndex = (currentPage - 1) * parseInt(pageSize);
+                    const endIndex = startIndex + parseInt(pageSize);
+                    row.style.display = (index >= startIndex && index < endIndex) ? '' : 'none';
+                }
+            });
+            
+            // Masquer les lignes filtrées
+            rows.forEach(row => {
+                const isHiddenByFilter = row.getAttribute('data-hidden-by-filter') === 'true';
+                const isHiddenBySearch = row.getAttribute('data-hidden-by-search') === 'true';
+                if (isHiddenByFilter || isHiddenBySearch) {
+                    row.style.display = 'none';
+                }
+            });
+            
+            // Mettre à jour l'affichage des informations de pagination
+            document.getElementById('pageInfo').textContent = 
+                pageSize === 'all' ? 'Toutes' : `Page ${currentPage} / ${totalPages}`;
+            
+            // Mettre à jour les boutons
+            document.getElementById('prevPage').disabled = currentPage === 1 || pageSize === 'all';
+            document.getElementById('nextPage').disabled = currentPage === totalPages || pageSize === 'all' || totalPages === 0;
+            
+            // Mettre à jour le compteur total
+            const allTableRows = table.querySelectorAll('tbody tr');
+            document.getElementById('totalCount').textContent = allTableRows.length;
+            
+            // Afficher le nombre de lignes filtrées
+            const filteredCount = totalRows;
+            const filteredInfo = document.getElementById('filteredInfo');
+            if (filteredCount < allTableRows.length) {
+                filteredInfo.textContent = ` (${filteredCount} affichée(s))`;
+                filteredInfo.style.display = 'inline';
+            } else {
+                filteredInfo.style.display = 'none';
+            }
+        }
+
+        // Fonction pour changer de page
+        function changePage(direction) {
+            currentPage += direction;
+            updatePagination();
+        }
+
+        // Fonction pour changer la taille de page
+        function changePageSize() {
+            const select = document.getElementById('pageSize');
+            pageSize = select.value;
+            currentPage = 1;
+            updatePagination();
+        }
+
+        // Initialiser la pagination au chargement de la page
+        document.addEventListener('DOMContentLoaded', function() {
+            initPagination();
+        });
     </script>
 </div>
 {% endblock %}

@@ -79,12 +79,12 @@ final class DonneesSalleController extends AbstractController
         } elseif ($nomNormalise === 'co2') {
             // Si des seuils personnalisés existent, les utiliser
             if ($seuilsPersonnalises) {
-                $min = $seuilsPersonnalises->getCo2OptimalMin();
+                $min = 400.0;  // Base fixe pour le calcul du pourcentage
                 $max = 2000.0;
                 $vertMin = $seuilsPersonnalises->getCo2OptimalMin();
                 $vertMax = $seuilsPersonnalises->getCo2OptimalMax();
                 $critiqueMax = $seuilsPersonnalises->getCo2CritiqueMax();
-                $labelIdeal = sprintf("Idéal: %d-%d ppm", $vertMin, $vertMax);
+                $labelIdeal = sprintf("Idéal: %d-%d ppm", (int)$vertMin, (int)$vertMax);
             }
             // Sinon, valeurs par défaut
             else {
@@ -94,12 +94,17 @@ final class DonneesSalleController extends AbstractController
                 $labelIdeal = "Idéal: 400-1000 ppm";
             }
 
+            // Logique du statut pour le CO2 (comme l'humidité : critique si hors bornes optimales)
             if ($valeur >= $critiqueMax) {
                 $statutClasse = 'danger-haut';
-                $statutLabel = 'Élevé';
+                $statutLabel = 'Critique';
             } elseif ($valeur >= $vertMax) {
                 $statutClasse = 'warning';
                 $statutLabel = 'Modéré';
+            } elseif ($valeur < $vertMin) {
+                // Valeur inférieure au seuil optimal minimum = critique
+                $statutClasse = 'danger-haut';
+                $statutLabel = 'Critique';
             } else {
                 $statutClasse = 'optimal';
                 $statutLabel = 'Optimal';

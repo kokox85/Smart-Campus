@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Gestion des SA V2{% endblock %}
+{% block title %}Gestion des SA{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -80,7 +80,7 @@
 
 {% block body %}
 <div>
-    <h1>Gestion des SA V2</h1>
+    <h1>Gestion des SA</h1>
     
     <div>
         <div>
@@ -109,7 +109,7 @@
     </div>
     
     <div id="stockForm" style="display: none;">
-        <form method="post" action="{{ path('app_gestion_sa_v2') }}">
+        <form method="post" action="{{ path('app_gestion_sa') }}">
             <input type="hidden" name="current_view" value="stock">
             <label for="quantite">Quantité à ajouter :</label>
             <input type="number" id="quantite" name="quantite" value="1" min="1" max="100" required>

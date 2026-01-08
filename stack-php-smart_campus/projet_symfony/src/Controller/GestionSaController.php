@@ -9,9 +9,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class GestionSaV2Controller extends AbstractController
+final class GestionSaController extends AbstractController
 {
-    #[Route('/gestion-sa-v2', name: 'app_gestion_sa_v2', methods: ['GET', 'POST'])]
+    #[Route('/gestion-sa', name: 'app_gestion_sa', methods: ['GET', 'POST'])]
     public function index(Request $request, EntityManagerInterface $em): Response
     {
         $view = 'installes'; // Vue par défaut
@@ -51,13 +51,13 @@ final class GestionSaV2Controller extends AbstractController
         // Récupérer tous les SA pour affichage
         $sas = $em->getRepository(SystemeAcquisition::class)->findAll();
 
-        return $this->render('gestion_sa_v2/index.html.twig', [
+        return $this->render('gestion_sa/index.html.twig', [
             'sas' => $sas,
             'view' => $view,
         ]);
     }
 
-    #[Route('/gestion-sa-v2/change-etat/{id}/{etat}', name: 'app_gestion_sa_v2_change_etat')]
+    #[Route('/gestion-sa/change-etat/{id}/{etat}', name: 'app_gestion_sa_change_etat')]
     public function changeEtat(SystemeAcquisition $sa, string $etat, EntityManagerInterface $em): Response
     {
         $allowedEtats = ['installé-opérationnel', 'installé-hs', 'stock-disponible', 'stock-hs'];
@@ -68,6 +68,6 @@ final class GestionSaV2Controller extends AbstractController
             $this->addFlash('success', 'État mis à jour avec succès.');
         }
         
-        return $this->redirectToRoute('app_gestion_sa_v2');
+        return $this->redirectToRoute('app_gestion_sa');
     }
 }

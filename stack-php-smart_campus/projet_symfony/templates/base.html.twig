@@ -378,6 +378,9 @@
                 {% else %}
                     {# Utilisateur non connecté : page d'accueil publique #}
                     <li class="nav-item"><a href="{{ path('app_page_de_liens') }}">Accueil</a></li>
+                    <li class="nav-item"><a href="{{ path('app_donnees_salle') }}">Données en temps réel</a></li>
+                    <li class="nav-item"><a href="{{ path('app_alerte_user') }}">Alertes</a></li>
+                    <li class="nav-item"><a href="{{ path('app_contact') }}">Contact</a></li>
                 {% endif %}
             </ul>
         </nav>
@@ -399,13 +402,7 @@
                     <div class="user-profile">
                         <div class="user-details">
                             <p class="user-name">
-                                {% if 'ROLE_CM' in app.user.roles %}
-                                    Dr. Cohen
-                                {% elseif 'ROLE_TECHNICIEN' in app.user.roles %}
-                                    Technicien
-                                {% else %}
-                                    {{ app.user.username ?? 'Utilisateur' }}
-                                {% endif %}
+                                {{ app.user.prenom }} {{ app.user.nom }}
                             </p>
                             <p class="user-role">
                                 {% if 'ROLE_CM' in app.user.roles %}

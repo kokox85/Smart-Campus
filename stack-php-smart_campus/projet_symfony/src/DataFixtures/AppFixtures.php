@@ -37,9 +37,61 @@ class AppFixtures extends Fixture
         $batimentInfo->setCodePostal("75013");
         $manager->persist($batimentInfo);
 
-        // Créer les étages du bâtiment Informatique
-        $etages = [];
-        for ($i = 0; $i <= 3; $i++) {
+        // RDC (étage 0) du bâtiment D
+        $etageRDC = new Etage();
+        $etageRDC->setNumeroEtage(0);
+        $etageRDC->setNombreSalle(5);
+        $etageRDC->setBatiment($batimentInfo);
+        $manager->persist($etageRDC);
+
+        $sallesRDC = [
+            ['nom' => 'D001', 'fenetres' => 2, 'expo' => 'Nord'],
+            ['nom' => 'D002', 'fenetres' => 3, 'expo' => 'Sud'],
+            ['nom' => 'D003', 'fenetres' => 4, 'expo' => 'Est'],
+            ['nom' => 'Salle Serveurs D', 'fenetres' => 0, 'expo' => 'Nord'],
+            ['nom' => 'Salle Imprimante D', 'fenetres' => 1, 'expo' => 'Ouest'],
+        ];
+
+        foreach ($sallesRDC as $salleData) {
+            $salle = new Salle();
+            $salle->setNomSalle($salleData['nom']);
+            $salle->setNombreFenetre($salleData['fenetres']);
+            $salle->setExposition($salleData['expo']);
+            $salle->setEtage($etageRDC);
+            $manager->persist($salle);
+            $this->sallesCreees[] = $salle;
+        }
+
+        // Créer le 1er étage du bâtiment D avec la salle Secrétariat
+        $etage1 = new Etage();
+        $etage1->setNumeroEtage(1);
+        $etage1->setNombreSalle(6); // 5 salles normales + Secrétariat
+        $etage1->setBatiment($batimentInfo);
+        $manager->persist($etage1);
+
+        // Créer la salle Secrétariat au 1er étage
+        $salleSecretariat = new Salle();
+        $salleSecretariat->setNomSalle('Secretariat');
+        $salleSecretariat->setNombreFenetre(2);
+        $salleSecretariat->setExposition('Nord');
+        $salleSecretariat->setEtage($etage1);
+        $manager->persist($salleSecretariat);
+        $this->sallesCreees[] = $salleSecretariat;
+
+        // Créer les 5 salles normales de l'étage 1
+        $expositions = ['Nord', 'Sud', 'Est', 'Ouest', 'Sud'];
+        for ($salleNum = 1; $salleNum <= 5; $salleNum++) {
+            $salle = new Salle();
+            $salle->setNomSalle("D10{$salleNum}");
+            $salle->setNombreFenetre(rand(2, 8));
+            $salle->setExposition($expositions[$salleNum - 1]);
+            $salle->setEtage($etage1);
+            $manager->persist($salle);
+            $this->sallesCreees[] = $salle;
+        }
+
+        // Créer les étages 2 et 3 du bâtiment D
+        for ($etageNum = 2; $etageNum <= 3; $etageNum++) {
             $etage = new Etage();
             $etage->setNumeroEtage($i);
             $etage->setNombreSalle(3);

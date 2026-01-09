@@ -142,7 +142,6 @@
                             {% elseif etat == 'stock-disponible' %}disponible
                             {% elseif etat == 'à-installer' %}à installer
                             {% elseif etat == 'à-désinstaller' %}à désinstaller
-                            {% elseif etat == 'à-réparer' %}à réparer
                             {% else %}{{ etat ? etat : '—' }}{% endif %}
                         </td>
                         <td onclick="event.stopPropagation();">
@@ -248,7 +247,7 @@
             } else if (view === 'stock') {
                 shouldShow = (etat === 'stock-hs' || etat === 'stock-disponible');
             } else if (view === 'interventions') {
-                shouldShow = (etat === 'à-installer' || etat === 'à-désinstaller' || etat === 'à-réparer');
+                shouldShow = (etat === 'à-installer' || etat === 'à-désinstaller');
             } else {
                 shouldShow = true;
             }
@@ -301,7 +300,7 @@
                 installes++;
             } else if (etat === 'stock-hs' || etat === 'stock-disponible') {
                 stock++;
-            } else if (etat === 'à-installer' || etat === 'à-désinstaller' || etat === 'à-réparer') {
+            } else if (etat === 'à-installer' || etat === 'à-désinstaller') {
                 interventions++;
             }
         });

@@ -18,16 +18,8 @@ class TestQueryController extends AbstractController
         \App\Service\Capture\Capture $captureService
     ): Response
     {
-        // ------------------------------------------------------------------------
-        // ZONE DE TEST
-        // Écrivez vos requêtes ici pour afficher ce qu'elles retournent dans la vue.
-        // ------------------------------------------------------------------------
-
-        // 3. Tester le service Capture (API externe)
-        // Vous pouvez tester getLast(), getCaptures(), etc.
         try {
-            // Exemple : Récupérer les dernières captures (Temp, Hum, CO2) via l'API
-            $apiCaptures = $captureService->getInterval('2025-12-05','2026-01-04');
+            $apiCaptures = $captureService->getInterval('D001', '2025-12-22', '2025-12-22');
         } catch (\Exception $e) {
             $apiCaptures = [];
             $apiError = $e->getMessage();

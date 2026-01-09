@@ -1,96 +1,150 @@
 <?php
 namespace App\Service\Capture;
 
+use App\Repository\SalleRepository;
 use App\Service\Api\ApiClient;
 use App\Service\Capture\CaptureDTO;
 use Doctrine\DBAL\Query;
+use Doctrine\ORM\EntityManagerInterface;
 
 class Capture
 {
     private ApiClient $api;
-    private array $defaultHeaders = [];
+    private array $databases;
+    private SalleRepository $salleRepository;
 
-    public function __construct(ApiClient $api, array $defaultHeaders = [])
+    public function __construct(ApiClient $api, SalleRepository $salleRepository, array $databases = [])
     {
         $this->api = $api;
-        $this->defaultHeaders = $defaultHeaders;
+        $this->salleRepository = $salleRepository;
+        $this->databases = $databases;
     }
 
-    public function getCaptures(array $filters = []): array
-    {
-        $raw = $this->api->get('/captures', [
-            'headers' => $this->defaultHeaders,
-            'query'   => $filters['query'] ?? [],
-        ]);
 
-        $result = [];
-        foreach ($raw as $cap) {
-            $result[] = $this->mapToDto($cap);
+    public function getCaptures(string $NomSalle,array $headers = []): array
+    {
+        
+        $salle = $this->salleRepository->findOneBy(['nomSalle' => $NomSalle]);
+        if(empty($salle)) {
+            throw new \Exception("Salle non trouvée : " . $NomSalle);
         }
+        else {
+        if($salle->getDbname() !== ""){
+            $headers = [
+                'dbname' => $salle->getDbname(),
+                'username' => 'l2eq1',
+                'userpass' => 'Bemvat-taxxoj-1jyrbi',
+            ];
 
-        return $result;
+            $raw = $this->api->get('/captures', [
+            'headers' => $headers,
+            ]);
+
+            $result = [];
+            foreach ($raw as $cap) {
+                $result[] = $this->mapToDto($cap);
+            }
+
+            return $result;
+        }
+        }
     }
 
-    public function getLast(): array
-    {
 
-        $result = [];
+    public function getLast(string $NomSalle,array $headers = []): array
+    {
+        
+        $salle = $this->salleRepository->findOneBy(['nomSalle' => $NomSalle]);
+        if(empty($salle)) {
+            throw new \Exception("Salle non trouvée : " . $NomSalle);
+        }
+        else {
+        if($salle->getDbname() !== ""){
+            $headers = [
+                'dbname' => $salle->getDbname(),
+                'username' => 'l2eq1',
+                'userpass' => 'Bemvat-taxxoj-1jyrbi',
+            ];
+
+            $result = [];
         
         // cherche la dernière valeur pour température
         $raw = $this->api->get('/captures/last', [
-            'headers' => $this->defaultHeaders,
-            'query' => ['nom' => 'temp',],
+            'headers' => $headers,
+            'query' => ['nom' => 'temp'],
         
         ]);
 
-        foreach ($raw as $cap) {
-            $result[] = $this->mapToDto($cap);
+        if (is_array($raw) && !empty($raw)) {
+            foreach ($raw as $cap) {
+                $result[] = $this->mapToDto($cap);
+            }
         }
 
         // cherche la dernière valeur pour humidité
         $raw = $this->api->get('/captures/last', [
-            'headers' => $this->defaultHeaders,
-            'query' => ['nom' => 'hum',],
+            'headers' => $headers,
+            'query' => ['nom' => 'hum'],
         
         ]);
 
-        foreach ($raw as $cap) {
-            $result[] = $this->mapToDto($cap);
+        if (is_array($raw) && !empty($raw)) {
+            foreach ($raw as $cap) {
+                $result[] = $this->mapToDto($cap);
+            }
         }
 
         // cherche la dernière valeur pour CO2
 
         $raw = $this->api->get('/captures/last', [
-            'headers' => $this->defaultHeaders,
-            'query' => ['nom' => 'co2',],
+            'headers' => $headers,
+            'query' => ['nom' => 'co2'],
         
         ]);
 
-        foreach ($raw as $cap) {
-            $result[] = $this->mapToDto($cap);
-        }   
+        if (is_array($raw) && !empty($raw)) {
+            foreach ($raw as $cap) {
+                $result[] = $this->mapToDto($cap);
+            }
+        }
 
         return $result;
+        }
+        }
     }
 
-    public function getInterval(string $start, string $end): array
+   
+    public function getInterval(string $NomSalle, string $start, string $end): array
     {
-        // Récupère les données comprises entre date1 et date2
-        // D'après la doc API : paramètres date1 et date2 au format YYYY-MM-DD
-        $raw = $this->api->get('/captures/interval', [
-            'headers' => $this->defaultHeaders,
+        
+        $salle = $this->salleRepository->findOneBy(['nomSalle' => $NomSalle]);
+        if(empty($salle)) {
+            throw new \Exception("Salle non trouvée : " . $NomSalle);
+        }
+        else {
+        if($salle->getDbname() !== ""){
+            $headers = [
+                'dbname' => $salle->getDbname(),
+                'username' => 'l2eq1',
+                'userpass' => 'Bemvat-taxxoj-1jyrbi',
+            ];
+
+            $raw = $this->api->get('/captures/interval', [
+            'headers' => $headers,
             'query'   => [
                 'date1' => $start, 
                 'date2' => $end
             ],
-        ]);
+            ]);
 
-        $result = [];
-        foreach ($raw as $cap) {
+            $result = [];
+            foreach ($raw as $cap) {
             $result[] = $this->mapToDto($cap);
         }
 
         return $result;
+        }   
+        }
     }
 
     private function mapToDto(array $cap): CaptureDTO

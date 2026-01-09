@@ -19,14 +19,6 @@ services:
             - '../src/DependencyInjection/'
             - '../src/Entity/'
             - '../src/Kernel.php'
-
-
-    App\Service\Capture\Capture:
-        arguments:
-            $defaultHeaders:
-                dbname: 'sae34bdl2eq1'
-                username: 'l2eq1'
-                userpass: 'Bemvat-taxxoj-1jyrbi'
-
+    
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

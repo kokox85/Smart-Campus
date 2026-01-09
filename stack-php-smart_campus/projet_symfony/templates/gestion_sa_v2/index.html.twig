@@ -5,48 +5,384 @@
 {% block stylesheets %}
     {{ parent() }}
     <style>
-        td {
-            position: relative;
+        .page-container {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            padding: 40px 60px;
+            min-height: calc(100vh - 100px);
+        }
+
+        /* En-tête de la page */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .page-header h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-add-sa {
+            background: linear-gradient(135deg, #6ba6b6 0%, #5a95a5 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(107, 166, 182, 0.3);
+        }
+
+        .btn-add-sa:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(107, 166, 182, 0.4);
+            background: linear-gradient(135deg, #5a95a5 0%, #498594 100%);
+        }
+
+        .btn-add-sa svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Cartes KPI */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.blue {
+            background: linear-gradient(135deg, rgba(107, 166, 182, 0.15) 0%, rgba(107, 166, 182, 0.05) 100%);
+        }
+
+        .stat-icon.orange {
+            background: linear-gradient(135deg, rgba(255, 152, 0, 0.15) 0%, rgba(255, 152, 0, 0.05) 100%);
+        }
+
+        .stat-icon.green {
+            background: linear-gradient(135deg, rgba(46, 204, 113, 0.15) 0%, rgba(46, 204, 113, 0.05) 100%);
+        }
+
+        .stat-icon svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #7f8c8d;
+            margin: 0 0 4px 0;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        /* Boutons de filtrage */
+        .filters-section {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #e8ecf1;
+            background: white;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #7f8c8d;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            border-color: #6ba6b6;
+            background: rgba(107, 166, 182, 0.1);
+            color: #6ba6b6;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 12px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e8ecf1;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #6ba6b6;
+            background-color: white;
+        }
+
+        /* Formulaire d'ajout collapsible */
+        .add-stock-section {
+            background: white;
+            border-radius: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .add-stock-section.form-section-collapsed {
+            display: none;
+        }
+
+        .form-collapsed {
+            display: none;
+        }
+
+        .form-expanded {
+            display: block;
+            padding: 24px;
+        }
+
+        .add-stock-section h3 {
+            color: #2c3e50;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin: 0 0 16px 0;
+        }
+
+        .stock-form {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stock-form label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .stock-form input {
+            padding: 12px 16px;
+            border: 2px solid #e8ecf1;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            width: 120px;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+        }
+
+        .stock-form input:focus {
+            outline: none;
+            border-color: #6ba6b6;
+            background-color: white;
+        }
+
+        .btn-add-stock {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-add-stock:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.3);
+        }
+
+        /* Section du tableau */
+        .table-section {
+            background: white;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 24px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8f9fa;
         }
 
         th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
             cursor: pointer;
             user-select: none;
-            position: relative;
             transition: background-color 0.2s;
+            position: relative;
         }
 
         th:hover {
-            background-color: #e0e0e0;
+            background-color: #e8ecf1;
         }
 
         th.sortable::after {
             content: ' ↕';
             opacity: 0.3;
             font-size: 0.8em;
+            margin-left: 8px;
         }
 
         th.sort-asc::after {
             content: ' ↑';
             opacity: 1;
+            color: #6ba6b6;
         }
 
         th.sort-desc::after {
             content: ' ↓';
             opacity: 1;
+            color: #6ba6b6;
         }
 
+        tbody tr {
+            border-bottom: 1px solid #e8ecf1;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        td {
+            padding: 16px;
+            color: #2c3e50;
+            font-size: 0.95rem;
+            position: relative;
+        }
+
+        td:first-child {
+            font-weight: 600;
+            color: #6ba6b6;
+        }
+
+        /* Badges d'état */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-badge.operationnel {
+            background: rgba(46, 204, 113, 0.1);
+            color: #27ae60;
+        }
+
+        .status-badge.hs {
+            background: rgba(231, 76, 60, 0.1);
+            color: #c0392b;
+        }
+
+        .status-badge.disponible {
+            background: rgba(52, 152, 219, 0.1);
+            color: #2980b9;
+        }
+
+        .status-badge.a-installer,
+        .status-badge.a-desinstaller,
+        .status-badge.a-reparer {
+            background: rgba(255, 152, 0, 0.1);
+            color: #e67e22;
+        }
+
+        /* Menu d'actions */
         .action-menu {
             position: absolute;
             background: white;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
             display: none;
             z-index: 1000;
-            min-width: 150px;
+            min-width: 200px;
             top: 100%;
             right: 0;
+            overflow: hidden;
         }
 
         .action-menu.show {
@@ -54,10 +390,13 @@
         }
 
         .action-menu-item {
-            padding: 10px 15px;
+            padding: 12px 20px;
             cursor: pointer;
-            border-bottom: 1px solid #eee;
-            transition: background-color 0.2s;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #2c3e50;
         }
 
         .action-menu-item:last-child {
@@ -65,60 +404,215 @@
         }
 
         .action-menu-item:hover {
-            background-color: #f5f5f5;
+            background-color: #f8f9fa;
+            color: #6ba6b6;
         }
 
         .action-menu-item.delete {
-            color: #f44336;
+            color: #e74c3c;
         }
 
         .action-menu-item.delete:hover {
-            background-color: #ffebee;
+            background-color: rgba(231, 76, 60, 0.1);
+        }
+
+        .btn-action {
+            background: rgba(107, 166, 182, 0.1);
+            color: #6ba6b6;
+            border: none;
+            border-radius: 8px;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-action:hover {
+            background: #6ba6b6;
+            color: white;
+        }
+
+        /* Pagination */
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 24px;
+            border-top: 2px solid #e8ecf1;
+        }
+
+        .pagination-info {
+            color: #7f8c8d;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .pagination-info strong {
+            color: #2c3e50;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .page-size-select {
+            padding: 8px 12px;
+            border: 2px solid #e8ecf1;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .page-size-select:focus {
+            outline: none;
+            border-color: #6ba6b6;
+        }
+
+        .pagination-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-page {
+            background: white;
+            color: #6ba6b6;
+            border: 2px solid #6ba6b6;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-page:hover:not(:disabled) {
+            background: #6ba6b6;
+            color: white;
+        }
+
+        .btn-page:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .page-info {
+            color: #2c3e50;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.875rem;
+            }
+
+            th, td {
+                padding: 12px;
+            }
         }
     </style>
 {% endblock %}
 
 {% block body %}
-<div>
-    <h1>Gestion des SA V2</h1>
-    
-    <div>
-        <div>
-            <h3>SA installés</h3>
-            <div id="statInstalles">0</div>
+<div class="page-container">
+    {# En-tête de la page #}
+    <div class="page-header">
+        <h1>Gestion des Systèmes d'Acquisition</h1>
+        <div class="header-actions">
+            <button class="btn-add-sa" id="toggleFormBtn" onclick="toggleAddForm()">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20" height="20" id="addIcon">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20" height="20" id="minusIcon" style="display: none;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/>
+                </svg>
+                <span id="btnText">Ajouter au stock</span>
+            </button>
         </div>
-        <div>
-            <h3>Réserve</h3>
-            <div id="statStock">0</div>
+    </div>
+
+    {# Cartes KPI #}
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="#6ba6b6">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+                </svg>
+            </div>
+            <div class="stat-content">
+                <p class="stat-label">SA installés</p>
+                <p class="stat-value" id="statInstalles">0</p>
+            </div>
         </div>
-        <div>
-            <h3>Interventions</h3>
-            <div id="statInterventions">0</div>
+
+        <div class="stat-card">
+            <div class="stat-icon orange">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="#ff9800">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                </svg>
+            </div>
+            <div class="stat-content">
+                <p class="stat-label">Réserve</p>
+                <p class="stat-value" id="statStock">0</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="#2ecc71">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+            </div>
+            <div class="stat-content">
+                <p class="stat-label">Interventions</p>
+                <p class="stat-value" id="statInterventions">0</p>
+            </div>
         </div>
     </div>
-    
-    <div>
-        <button onclick="changeView('all')">Tout</button>
-        <button onclick="changeView('installes')">SA installés</button>
-        <button onclick="changeView('stock')">Réserve & atelier</button>
-        <button onclick="changeView('interventions')">Interventions</button>
+
+    {# Filtres #}
+    <div class="filters-section">
+        <div class="filter-buttons">
+            <button class="filter-btn" onclick="changeView('all')">Tout</button>
+            <button class="filter-btn active" onclick="changeView('installes')">SA installés</button>
+            <button class="filter-btn" onclick="changeView('stock')">Réserve & atelier</button>
+            <button class="filter-btn" onclick="changeView('interventions')">Interventions</button>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" class="search-input" onkeyup="filterTable()" placeholder="Rechercher avec le nom de la salle ou l'ID...">
+        </div>
     </div>
-    
-    <div>
-        <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="Rechercher avec le nom de la salle ou l'ID...">
+
+    {# Formulaire d'ajout collapsible #}
+    <div class="add-stock-section form-section-collapsed" id="addFormSection">
+        <div id="addFormContent" class="form-collapsed">
+            <h3>Ajouter au stock</h3>
+            <form method="post" action="{{ path('app_gestion_sa_v2') }}" class="stock-form">
+                <input type="hidden" name="current_view" value="stock">
+                <label for="quantite">Quantité à ajouter :</label>
+                <input type="number" id="quantite" name="quantite" value="1" min="1" max="100" required>
+                <button type="submit" class="btn-add-stock">Ajouter au stock</button>
+            </form>
+        </div>
     </div>
-    
-    <div id="stockForm" style="display: none;">
-        <form method="post" action="{{ path('app_gestion_sa_v2') }}">
-            <input type="hidden" name="current_view" value="stock">
-            <label for="quantite">Quantité à ajouter :</label>
-            <input type="number" id="quantite" name="quantite" value="1" min="1" max="100" required>
-            <button type="submit">Ajouter au stock</button>
-        </form>
-    </div>
-    
-    <div>
-        <table>
+
+    {# Tableau des SA #}
+    <div class="table-section">
+        <div class="table-container">
+            <table>
             <thead>
                 <tr>
                     <th class="sortable" data-column="0" data-type="alpha">ID</th>
@@ -136,17 +630,54 @@
                         <td class="column-salle">{{ sa.getSalle() ? sa.getSalle().getNomSalle() : '—' }}</td>
                         <td>
                             {% set etat = sa.getEtat() %}
-                            {% if etat == 'installé-opérationnel' %}opérationnel
-                            {% elseif etat == 'installé-hs' %}HS
-                            {% elseif etat == 'stock-hs' %}HS
-                            {% elseif etat == 'stock-disponible' %}disponible
-                            {% elseif etat == 'à-installer' %}à installer
-                            {% elseif etat == 'à-désinstaller' %}à désinstaller
-                            {% elseif etat == 'à-réparer' %}à réparer
-                            {% else %}{{ etat ? etat : '—' }}{% endif %}
+                            {% if etat == 'installé-opérationnel' %}
+                                <span class="status-badge operationnel">
+                                    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                                        <circle cx="6" cy="6" r="6"/>
+                                    </svg>
+                                    opérationnel
+                                </span>
+                            {% elseif etat == 'installé-hs' or etat == 'stock-hs' %}
+                                <span class="status-badge hs">
+                                    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                                        <circle cx="6" cy="6" r="6"/>
+                                    </svg>
+                                    HS
+                                </span>
+                            {% elseif etat == 'stock-disponible' %}
+                                <span class="status-badge disponible">
+                                    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                                        <circle cx="6" cy="6" r="6"/>
+                                    </svg>
+                                    disponible
+                                </span>
+                            {% elseif etat == 'à-installer' %}
+                                <span class="status-badge a-installer">
+                                    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                                        <circle cx="6" cy="6" r="6"/>
+                                    </svg>
+                                    à installer
+                                </span>
+                            {% elseif etat == 'à-désinstaller' %}
+                                <span class="status-badge a-desinstaller">
+                                    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                                        <circle cx="6" cy="6" r="6"/>
+                                    </svg>
+                                    à désinstaller
+                                </span>
+                            {% elseif etat == 'à-réparer' %}
+                                <span class="status-badge a-reparer">
+                                    <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                                        <circle cx="6" cy="6" r="6"/>
+                                    </svg>
+                                    à réparer
+                                </span>
+                            {% else %}
+                                {{ etat ? etat : '—' }}
+                            {% endif %}
                         </td>
                         <td onclick="event.stopPropagation();">
-                            <button onclick="showActions(event, {{ sa.id }})">
+                            <button class="btn-action" onclick="showActions(event, {{ sa.id }})">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <circle cx="12" cy="5" r="2" fill="currentColor"/>
                                     <circle cx="12" cy="12" r="2" fill="currentColor"/>
@@ -180,24 +711,30 @@
                 {% endfor %}
             </tbody>
         </table>
-        
-        <div>
-            <strong>Total : <span id="totalSA">{{ sas|length }}</span> système{{ sas|length > 1 ? 's' : '' }} d'acquisition{{ sas|length > 1 ? 's' : '' }}</strong>
-            <span id="filteredInfo" style="display: none;">(sur <span id="totalFiltered"></span> affichés)</span>
         </div>
 
-        <div>
-            <button id="prevPage" onclick="changePage(-1)">← Précédent</button>
-            <span>
-                Page <span id="currentPage">1</span> sur <span id="totalPages">1</span>
-                <select id="pageSize" onchange="changePageSize()">
+        <div class="pagination-container">
+            <div class="pagination-info">
+                <strong>Total : <span id="totalSA">{{ sas|length }}</span> système{{ sas|length > 1 ? 's' : '' }} d'acquisition{{ sas|length > 1 ? 's' : '' }}</strong>
+                <span id="filteredInfo" style="display: none;"> (sur <span id="totalFiltered"></span> affichés)</span>
+            </div>
+
+            <div class="pagination-controls">
+                <select id="pageSize" class="page-size-select" onchange="changePageSize()">
                     <option value="5" selected>5 par page</option>
                     <option value="10">10 par page</option>
                     <option value="20">20 par page</option>
                     <option value="all">Tout afficher</option>
                 </select>
-            </span>
-            <button id="nextPage" onclick="changePage(1)">Suivant →</button>
+
+                <div class="pagination-buttons">
+                    <button id="prevPage" class="btn-page" onclick="changePage(-1)">← Précédent</button>
+                    <span class="page-info">
+                        Page <span id="currentPage">1</span> sur <span id="totalPages">1</span>
+                    </span>
+                    <button id="nextPage" class="btn-page" onclick="changePage(1)">Suivant →</button>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -210,18 +747,16 @@
 
     function changeView(view) {
         currentView = view;
-        
+
         // Sauvegarder la vue dans sessionStorage
         sessionStorage.setItem('gestionSaView', view);
-        
-        // Gérer l'affichage du formulaire pour la vue stock
-        const stockForm = document.getElementById('stockForm');
-        if (view === 'stock') {
-            stockForm.style.display = 'block';
-        } else {
-            stockForm.style.display = 'none';
-        }
-        
+
+        // Mettre à jour les classes actives des boutons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.target.classList.add('active');
+
         // Gérer l'affichage de la colonne Salle
         const salleColumns = document.querySelectorAll('.column-salle');
         if (view === 'stock') {
@@ -231,10 +766,37 @@
             // Afficher la colonne Salle pour les autres vues
             salleColumns.forEach(col => col.style.display = '');
         }
-        
+
         // Filtrer les lignes selon la vue et mettre à jour la pagination
         filterRowsByView(view);
         updatePagination();
+    }
+
+    // Toggle pour le formulaire d'ajout
+    function toggleAddForm() {
+        const formSection = document.getElementById('addFormSection');
+        const formContent = document.getElementById('addFormContent');
+        const btnText = document.getElementById('btnText');
+        const addIcon = document.getElementById('addIcon');
+        const minusIcon = document.getElementById('minusIcon');
+
+        if (formContent.classList.contains('form-collapsed')) {
+            // Ouvrir le formulaire
+            formSection.classList.remove('form-section-collapsed');
+            formContent.classList.remove('form-collapsed');
+            formContent.classList.add('form-expanded');
+            btnText.textContent = 'Voir moins';
+            addIcon.style.display = 'none';
+            minusIcon.style.display = 'block';
+        } else {
+            // Fermer le formulaire
+            formContent.classList.remove('form-expanded');
+            formContent.classList.add('form-collapsed');
+            formSection.classList.add('form-section-collapsed');
+            btnText.textContent = 'Ajouter au stock';
+            addIcon.style.display = 'block';
+            minusIcon.style.display = 'none';
+        }
     }
 
     function filterRowsByView(view) {

@@ -7,503 +7,615 @@
 {% block stylesheets %}
     {{ parent() }}
     <style>
-        strong {
-            font-weight: bold;
-            color: #000000;
+        :root {
+            --primary: #2c3e50;
+            --accent-green: #2ecc71;
+            --accent-blue: #3498db;
+            --leaf: #27ae60;
+            --energy: #f1c40f;
+            --bg-soft: #f8fafc;
+            --glass: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --shadow-soft: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        body {
+            background-color: var(--bg-soft);
+            overflow-x: hidden;
         }
 
         .page-container {
-            font-family: Arial, sans-serif;
-            background-color: #f5f7fa;
-            padding: 60px 20px;
-            min-height: calc(100vh - 60px);
-        }
-
-        .page-container .hero {
-            text-align: center;
-            margin-bottom: 60px;
-        }
-
-        .page-container .hero h1 {
-            font-size: 2.5em;
-            font-weight: bold;
-            color: #2c3e50;
-            margin-bottom: 20px;
-        }
-
-        .page-container .hero p {
-            font-size: 1.3em;
-            color: #555;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .page-container .guide-section {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .page-container .guide-intro {
-            background-color: #8ecae6;
-            padding: 30px;
-            border-radius: 15px;
-            margin-bottom: 40px;
-            /* Activation de Flexbox pour aligner côte à côte */
-            display: flex;
-            align-items: center; /* Centrer verticalement */
-            gap: 30px; /* Espace entre le texte et le logo */
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-        }
-
-        .page-container .intro-content {
-            /* Permet au contenu de prendre l'espace disponible */
-            flex-grow: 1;
-        }
-
-        .page-container .guide-intro h2 {
-            font-size: 1.8em;
-            color: #2c3e50;
-            margin-bottom: 15px;
-        }
-
-        .page-container .guide-intro .subtitle {
-            text-align: center;
-        }
-
-        .page-container .guide-intro p {
-            font-size: 1.1em;
-            line-height: 1.6;
-            color: #333;
-        }
-
-        /* Style pour le titre de section principal */
-        .page-container .section-title {
-            margin-bottom: 30px;
-        }
-
-        .page-container .section-title h2 {
-            font-size: 1.8em;
-            font-weight: bold; /* Assure que le titre est bien en gras */
-            color: #2c3e50; /* Couleur des autres titres (bleu foncé) */
-            text-align: center;
-            margin: 0; /* Réinitialise les marges pour le centrage */
-        }
-
-
-        .page-container .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 25px;
-            margin-bottom: 40px;
-        }
-
-        .page-container .feature-card {
-            background-color: white;
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .page-container .feature-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
-        }
-
-        .page-container .feature-card h3 {
-            font-size: 1.4em;
-            color: #2c3e50;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .page-container .feature-card .icon {
-            font-size: 1.5em;
-        }
-
-        .page-container .feature-card p {
-            font-size: 1em;
-            line-height: 1.5;
-            color: #555;
-            margin-bottom: 15px;
-        }
-
-        .page-container .feature-card ul {
-            list-style: none;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
             padding: 0;
-            margin: 0;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
         }
 
-        .page-container .feature-card ul li {
-            padding: 8px 0;
-            color: #666;
-            border-bottom: 1px solid #eee;
+        /* --- Background Décoratif (Formes / Blobs) --- */
+        .deco-blob {
+            position: absolute;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.6;
+            animation: float 20s infinite ease-in-out;
         }
 
-        .page-container .feature-card ul li:last-child {
-            border-bottom: none;
+        .blob-1 {
+            top: -10%;
+            left: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--accent-green) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
         }
 
-        .page-container .feature-card ul li::before {
-            content: "✓ ";
-            color: #4caf50;
-            font-weight: bold;
-            margin-right: 8px;
+        .blob-2 {
+            bottom: -10%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--accent-blue) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+            animation-delay: -5s;
         }
 
-        .page-container .workflow-section {
-            background-color: #98c1d9;
-            padding: 40px;
-            border-radius: 15px;
-            margin-top: 40px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        .blob-3 {
+            top: 40%;
+            left: 20%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, var(--energy) 0%, rgba(0,0,0,0) 70%);
+            opacity: 0.3;
+            animation-delay: -10s;
         }
 
-        .page-container .workflow-section h2 {
-            font-size: 1.8em;
-            color: #2c3e50;
-            margin-bottom: 25px;
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -50px) rotate(10deg); }
+            66% { transform: translate(-20px, 20px) rotate(-5deg); }
+        }
+
+        /* --- Hero Section --- */
+        .hero {
             text-align: center;
-        }
-
-
-        .page-container .workflow-steps {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .page-container .workflow-step {
-            background-color: white;
-            padding: 20px;
-            border-radius: 10px;
-            display: flex;
-            align-items: start;
-            gap: 20px;
-        }
-
-        .page-container .workflow-step .step-number {
-            background-color: #4caf50;
-            color: white;
-            font-size: 1.5em;
-            font-weight: bold;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .page-container .workflow-step .step-content h4 {
-            font-size: 1.2em;
-            color: #2c3e50;
-            margin-bottom: 8px;
-        }
-
-        .page-container .workflow-step .step-content p {
-            font-size: 1em;
-            color: #555;
-            line-height: 1.5;
-        }
-
-        /* --- STYLES DU LOGO FLEXIBLE (Desktop) --- */
-        .page-container .logo {
-            flex-shrink: 0;
-            background-color: transparent;
-            padding-left: 10px;
-            max-width: 300px;
-        }
-
-        .page-container .logo img.site-logo {
-            height: auto;
-            max-height: 150px;
-            max-width: 100%;
-            width: auto;
-            display: block;
-            margin-left: auto;
-        }
-
-        @media (max-width: 992px) {
-            .page-container .guide-intro {
-                /* Passage en colonne sur les petits écrans */
-                flex-direction: column;
-                text-align: center;
-            }
-
-            .page-container .intro-content {
-                min-width: 100%;
-            }
-
-            .page-container .logo {
-                width: 100%;
-                margin-top: 20px;
-                text-align: center;
-                padding-left: 0;
-                max-width: none;
-            }
-
-            .page-container .logo img.site-logo {
-                margin: 0 auto;
-                max-width: 80%; /* Occupe max 80% de la largeur du viewport/conteneur */
-                width: auto;
-                max-height: 180px;
-            }
-
-            .page-container .hero h1 {
-                font-size: 2em;
-            }
-
-            .page-container .features-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-
-        .page-container .link {
-            background-color: white;
-            border-radius: 10px;
-            padding: 30px;
-            margin-left: auto;
-            margin-right: auto;
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            flex-wrap: wrap;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-            margin-top: 30px;
-        }
-
-        .page-container .link .button-action {
-            background-color: #5cb85c;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            padding: 12px 30px;
-            font-size: 1.1em;
-            font-weight: bold;
-            text-decoration: none;
-            cursor: pointer;
-            transition: background-color 0.3s, transform 0.2s;
-            display: inline-block;
-            text-align: center;
-            min-width: 220px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        }
-
-        .page-container .link .button-action:hover {
-            background-color: #4CAF50;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-        }
-
-        /* Styles pour les objectifs */
-        .objectives-grid {
+            padding: 100px 20px 60px;
             position: relative;
         }
 
-        .objective-card {
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent-green) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 24px;
+            letter-spacing: -1px;
+            animation: fadeUp 0.8s ease-out;
         }
 
-        .objective-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15) !important;
+        .hero p {
+            font-size: 1.25rem;
+            color: #64748b;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+            animation: fadeUp 0.8s ease-out 0.2s backwards;
         }
 
-        /* Traits verts verticaux entre les cartes - uniquement sur desktop */
-        @media (min-width: 1100px) {
-            .objectives-grid::before,
-            .objectives-grid::after {
-                content: '';
-                position: absolute;
-                width: 4px;
-                height: 80%;
-                background: linear-gradient(180deg, #27ae60, #2ecc71);
-                z-index: 0;
-                top: 10%;
-            }
+        .hero::after {
+            content: '';
+            display: block;
+            width: 2px;
+            height: 80px;
+            background: linear-gradient(to bottom, var(--accent-green), transparent);
+            margin: 40px auto 0;
+            opacity: 0.5;
+        }
 
-            .objectives-grid::before {
-                left: calc(33.33% - 6px);
-            }
+        /* --- Intro Section (Glassmorphism) --- */
+        .wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
 
-            .objectives-grid::after {
-                left: calc(66.66% + 4px);
-            }
+        .guide-intro {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 60px;
+            margin-bottom: 60px;
+            display: flex;
+            align-items: center;
+            gap: 60px;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.3s ease;
+        }
+        
+        .guide-intro:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.1);
+        }
 
-            .objective-card {
-                position: relative;
-                z-index: 1;
+        .intro-content { flex: 1; }
+
+        .intro-content h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 20px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .intro-content h2::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 40%;
+            height: 4px;
+            background: var(--accent-green);
+            border-radius: 2px;
+        }
+
+        .intro-content p {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #475569;
+        }
+
+        .logo-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Effet cercle tech derrière logo */
+        .logo-tech-circle {
+            position: absolute;
+            width: 280px;
+            height: 280px;
+            border: 2px dashed rgba(46, 204, 113, 0.3);
+            border-radius: 50%;
+            animation: spin 20s linear infinite;
+            z-index: -1;
+        }
+        
+        .logo-tech-circle::before {
+             content: '';
+             position: absolute;
+             top: -2px; left: -2px; right: -2px; bottom: -2px;
+             border-radius: 50%;
+             border: 2px solid transparent;
+             border-top-color: var(--accent-blue);
+             transform: rotate(45deg);
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .site-logo {
+            max-width: 100%;
+            height: auto;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1));
+            transition: transform 0.3s;
+        }
+
+        /* --- Actions Buttons --- */
+        .actions-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 0 0 80px;
+            flex-wrap: wrap;
+        }
+
+        .btn-modern {
+            position: relative;
+            background: white;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--primary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 1;
+        }
+
+        .btn-modern::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 0%; height: 100%;
+            background: linear-gradient(90deg, var(--accent-green), #27ae60);
+            transition: width 0.3s ease;
+            z-index: -1;
+            border-radius: 50px;
+        }
+
+        .btn-modern:hover {
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(46, 204, 113, 0.3);
+        }
+
+        .btn-modern:hover::before {
+            width: 100%;
+        }
+        
+        /* Secondary styled button */
+        .btn-modern.secondary::before {
+            background: linear-gradient(90deg, var(--accent-blue), #2980b9);
+        }
+        
+        .btn-modern.secondary:hover {
+            box-shadow: 0 10px 25px rgba(52, 152, 219, 0.3);
+        }
+
+        /* --- Section Titles --- */
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        .section-header h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: inline-block;
+            background: white;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-header::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 2px;
+            background: #cbd5e1;
+            z-index: 0;
+            transition: width 0.6s ease;
+        }
+
+        /* --- Objectives Grid & Roadmap --- */
+        .objectives-container {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto 100px;
+        }
+
+        .objectives-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Nouveau container pour la marche en ligne droite */
+        .walker-track {
+            position: relative;
+            width: 100%;
+            height: 100px;
+            margin-top: 20px;
+            overflow: hidden; /* Pour que le bonhomme disparaisse proprement aux bords */
+        }
+
+        /* Ligne de sol pointillée */
+        .walker-track::after {
+            content: '';
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-image: linear-gradient(to right, #cbd5e1 50%, rgba(255,255,255,0) 0%);
+            background-position: bottom;
+            background-size: 20px 2px;
+            background-repeat: repeat-x;
+            z-index: 1;
+        }
+
+        .walker-gif {
+            position: absolute;
+            bottom: 5px; /* Ajusté pour marcher sur la ligne */
+            left: -100px;
+            height: 80px; /* Taille du GIF ajustée */
+            width: auto;
+            z-index: 2;
+            mix-blend-mode: darken;
+            filter: contrast(1.1) brightness(1.05);
+            /* Augmenter la durée à 20s ou ajuster selon la vitesse souhaitée */
+            animation: walkRightOnly 15s linear infinite;
+        }
+
+        /* Animation : Gauche vers Droite uniquement, puis recommence */
+        @keyframes walkRightOnly {
+            0% {
+                left: -100px;
+                transform: scaleX(1); /* Regarde vers la droite */
+                opacity: 1;
             }
+            95% {
+                opacity: 1;
+            }
+            99% {
+                left: 100%; /* Arrive au bout à droite */
+                transform: scaleX(1);
+                opacity: 0; /* Disparait doucement */
+            }
+            100% {
+                left: 100%;
+                opacity: 0;
+            }
+        }
+        
+        /* Supprimer l'ancienne animation walkStraight si elle existe encore */
+
+        /* Responsive Adjustments */
+        @media (max-width: 1024px) {
+            .objectives-grid {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            }
+            .walker-track {
+                display: none; /* Cacher l'animation sur mobile si besoin */
+            }
+        }
+
+        /* --- Features (Grid Masonry Style) --- */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 80px;
+        }
+
+        .feature-item {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-item:hover {
+            border-color: var(--accent-green);
+            box-shadow: 0 10px 30px rgba(46, 204, 113, 0.15);
+        }
+
+        .feature-item h3 {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .feature-icon-small {
+            width: 32px; height: 32px;
+            color: var(--accent-green);
+        }
+
+        .feature-item p {
+            color: #64748b;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .feature-item strong { color: var(--leaf); }
+
+        /* Animation Classes */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .hero h1 { font-size: 2.5rem; }
+            .guide-intro { flex-direction: column-reverse; text-align: center; padding: 40px; }
+            .intro-content h2::after { left: 50%; transform: translateX(-50%); }
+            .logo-tech-circle { width: 200px; height: 200px; }
         }
     </style>
 {% endblock %}
 
 {% block body %}
+    <!-- Éléments de fond décoratifs -->
+    <div class="deco-blob blob-1"></div>
+    <div class="deco-blob blob-2"></div>
+    <div class="deco-blob blob-3"></div>
+
     <div class="page-container">
-        <div class="hero">
-            <h1>Bienvenue sur Smart Campus</h1>
-            <p>Plateforme d'acquisition des données des salles pour un campus intelligent et plus vert</p>
-        </div>
+        
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Smart Campus IUT</h1>
+            <p>Une intelligence collective pour un campus plus vert. <br>Surveillez, analysez et optimisez l'énergie de demain.</p>
+        </section>
 
-        <div class="guide-section">
-            <div class="guide-intro">
-
+        <div class="wrapper">
+            
+            <!-- Intro Card -->
+            <div class="guide-intro reveal">
                 <div class="intro-content">
-                    <div class = "subtitle">
-                        <h2>Présentation du projet</h2>
-                    </div>
-
+                    <h2>Vision du projet</h2>
+                    <p>
+                        Bienvenue sur la plateforme de gestion énergétique. Cet outil fusionne technologie et écologie pour vous permettre de suivre 
+                        en temps réel la consommation de chaque salle. 
+                    </p>
                     <p style="margin-top: 15px;">
-                        Bienvenue sur plateforme de gestion énergétique de l'IUT. Cet outil vous permet de suivre en temps réel la consommation
-                        d'énergie de chaque salle, de détecter les anomalies et d'optimiser le confort thermique tout en réduisant l'empreinte
-                        carbone de l'établissement. Grâce à des capteurs intelligents et des tableaux de bord intuitifs, prenez des décisions
-                        éclairées pour atteindre nos objectifs de sobriété énergétique
+                        Grâce à des capteurs intelligents et des tableaux de bord intuitifs, prenez des décisions éclairées pour réduire l'empreinte carbone 
+                        et améliorer le confort thermique de l'établissement.
                     </p>
                 </div>
-
-                <div class = "logo">
-                    <img src="/img/logo_smart_campus.png" alt="Smart Campus" class="site-logo">
+                <div class="logo-container">
+                    <div class="logo-tech-circle"></div>
+                    <img src="/img/logo_smart_campus.png" alt="Smart Campus Logo" class="site-logo">
                 </div>
-
             </div>
 
-            <div class="link">
-                <a href="{{ path('app_donnees_salle') }}" id="LinkDonnées" class="button-action"> Consulter les Données </a>
-                <a href="{{ path('app_alerte')}}" id="LinkAlertes" class="button-action"> Consulter les Alertes </a>
+            <!-- Call to Action -->
+            <div class="actions-container reveal">
+                <a href="{{ path('app_donnees_salle') }}" class="btn-modern secondary">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                    Consulter les Données
+                </a>
+                <a href="{{ path('app_alerte')}}" class="btn-modern">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    Voir les Alertes
+                </a>
             </div>
 
-            <div class="section-title" style="margin-top: 50px; margin-bottom: 40px; text-align: center;">
-                <h2 style="background-color: #e1e6e2ff; padding: 20px; border-radius: 10px; display: inline-block;">Nos objectifs pour un IUT plus durable</h2>
+            <!-- Objectifs Section -->
+            <div class="section-header reveal">
+                <h2>Nos Objectifs 2026</h2>
             </div>
-
-            <div class="objectives-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; margin-bottom: 50px;">
-                <!-- CARTE 1 : Réduction Consommation -->
-                <div class="objective-card" style="background-color: #ffffffff; padding: 30px; border-radius: 15px; text-align: center; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);">
-                    <div style="margin-bottom: 20px; display: flex; justify-content: center;">
-                        <!-- Nouveau Logo : Graphique tendance baissière et éclair -->
-                        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#2c3e50" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M13 2L3 14H12L11 22L21 10H12L13 2Z" fill="#3498db" fill-opacity="0.1" stroke="#3498db"/>
-                            <path d="M20 20L15 20" stroke="#e74c3c" stroke-width="2"/>
-                            <path d="M20 16L15 16" stroke="#e74c3c" stroke-width="2"/>
-                            <path d="M23 7L16 14" stroke="#2c3e50" />
-                            <circle cx="16" cy="14" r="1.5" fill="#2c3e50" stroke="none"/>
-                        </svg>
+            
+            <!-- Conteneur Wrapper pour la roadmap -->
+            <div class="objectives-container">
+                
+                <div class="objectives-grid">
+                    <!-- Carte 1 -->
+                    <div class="obj-card blue reveal" style="transition-delay: 0.1s;">
+                        <div class="icon-box">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#3498db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                                <polyline points="17 6 23 6 23 12"></polyline>
+                            </svg>
+                        </div>
+                        <h3>Réduction Énergie</h3>
+                        <p>Diminuer la consommation globale de l'IUT de <strong>20%</strong> grâce à une surveillance continue et proactive.</p>
                     </div>
-                    <h3 style="font-size: 1.5em; color: #2c3e50; margin-bottom: 20px; font-weight: bold;">Réduction de la consommation</h3>
-                    <p style="font-size: 1.1em; line-height: 1.6; color: #333;">
-                        Diminuer la consommation énergétique globale de l'IUT de <strong>20% d'ici 2026</strong> grâce à une surveillance continue et des actions ciblées
-                    </p>
-                </div>
 
-                <!-- CARTE 2 : Confort Thermique -->
-                <div class="objective-card" style="background-color: #ffffffff; padding: 30px; border-radius: 15px; text-align: center; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);">
-                    <div style="margin-bottom: 20px; display: flex; justify-content: center;">
-                        <!-- Nouveau Logo : Maison avec thermomètre -->
-                        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#2c3e50" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#ffec99" fill-opacity="0.2"/>
-                            <path d="M14 15.5c0 1.38-1.12 2.5-2.5 2.5s-2.5-1.12-2.5-2.5a2.5 2.5 0 0 1 1.25-2.17V8.5a1.25 1.25 0 1 1 2.5 0v4.83c.75.43 1.25 1.25 1.25 2.17z" fill="#e74c3c"/>
-                            <path d="M12 8.5v4" stroke="white" stroke-width="1"/>
-                            <path d="M9 3H5" stroke="#3498db" />
-                            <path d="M19 3h-4" stroke="#e74c3c" />
-                        </svg>
+                    <!-- Carte 2 -->
+                    <div class="obj-card energy reveal" style="transition-delay: 0.2s;">
+                        <div class="icon-box">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#f1c40f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <path d="M12 18v-6"></path>
+                                <path d="M8 15a4 4 0 1 1 8 0"></path>
+                            </svg>
+                        </div>
+                        <h3>Confort Thermique</h3>
+                        <p>Maintenir une température idéale <strong>(19-21°C)</strong> pour assurer le bien-être optimal des étudiants.</p>
                     </div>
-                    <h3 style="font-size: 1.5em; color: #2c3e50; margin-bottom: 20px; font-weight: bold;">Confort thermique</h3>
-                    <p style="font-size: 1.1em; line-height: 1.6; color: #333;">
-                        Maintenir une température optimale dans toutes les salles <strong>(19-21°C)</strong> pour assurer le bien-être des étudiants et du personnel
-                    </p>
-                </div>
 
-                <!-- CARTE 3 : Réduction CO2 -->
-                <div class="objective-card" style="background-color: #ffffffff; padding: 30px; border-radius: 15px; text-align: center; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);">
-                    <div style="margin-bottom: 20px; display: flex; justify-content: center;">
-                        <!-- Nouveau Logo : Feuille protégeant un nuage -->
-                        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#27ae60" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" stroke="#95a5a6" fill="#ecf0f1"/>
-                            <path d="M12 16.5c-1.5-2-3-3.5-3-6 0-1.66 1.34-3 3-3s3 1.34 3 3c0 2.5-1.5 4-3 6z" fill="#27ae60" stroke="#2c3e50"/>
-                            <path d="M12 16.5v-6" stroke="#ffffff"/>
-                        </svg>
+                    <!-- Carte 3 -->
+                    <div class="obj-card green reveal" style="transition-delay: 0.3s;">
+                        <div class="icon-box">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#2ecc71" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+                                <line x1="4" y1="22" x2="4" y2="15"></line>
+                            </svg>
+                        </div>
+                        <h3>Réduction CO2</h3>
+                        <p>Réduire les émissions de CO2 de <strong>25%</strong> en optimisant intelligemment nos systèmes CVC.</p>
                     </div>
-                    <h3 style="font-size: 1.5em; color: #2c3e50; margin-bottom: 20px; font-weight: bold;">Réduction CO2</h3>
-                    <p style="font-size: 1.1em; line-height: 1.6; color: #333;">
-                        Réduire les émissions de CO2 de <strong>25%</strong> en optimisant l'utilisation des systèmes de chauffage et de climatisation
-                    </p>
                 </div>
+
+                <!-- Animation GIF Marche en ligne droite -->
+                <div class="walker-track reveal">
+                    <img src="{{ asset('img/stickman_walking.gif') }}" 
+                         alt="Animation marche" 
+                         class="walker-gif">
+                </div>
+
+                <!-- Features Section -->
+                <div class="section-header reveal">
+                    <h2>Les Bons Gestes</h2>
+                </div>
+
+                <div class="features-grid">
+                    <div class="feature-item reveal" style="transition-delay: 0.1s;">
+                        <h3>
+                            <svg class="feature-icon-small" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                            </svg>
+                            Maîtriser la Température
+                        </h3>
+                        <p>La zone de confort est cruciale : <strong>19-21°C en hiver</strong>. Chaque degré compte pour la planète et pour la facture.</p>
+                        <p>En hiver, privilégiez un pull avant d'augmenter le thermostat. En été, utilisez les stores intelligemment.</p>
+                    </div>
+
+                    <div class="feature-item reveal" style="transition-delay: 0.2s;">
+                        <h3>
+                            <svg class="feature-icon-small" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                            </svg>
+                            Aérer Intelligemment
+                        </h3>
+                        <p><strong>CO2 > 1000 ppm = Danger</strong> pour la concentration.</p>
+                        <p>La technique efficace : ouvrez grand pendant <strong>5-10 min</strong> toutes les 2h. C'est bien plus efficace qu'une fenêtre entrouverte toute la journée.</p>
+                    </div>
+
+                    <div class="feature-item reveal" style="transition-delay: 0.3s;">
+                        <h3>
+                            <svg class="feature-icon-small" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                            Halte au Gaspillage
+                        </h3>
+                        <p>Les appareils en veille sont des vampires énergétiques. </p>
+                        <p>En quittant une salle : <strong>Écrans, PC, Lumières -> OFF</strong>. Un geste simple pour une économie massive.</p>
+                    </div>
+                </div>
+
             </div>
 
-            <div class="section-title" style="margin-top: 50px;">
-                <h2>Les bons gestes</h2>
-            </div>
-
-            <div class="features-grid">
-
-                <div class="feature-card">
-                    <h3> Maîtriser la température</h3>
-                    <p>
-                        La température de confort se situe entre <strong>19°C et 21°C en hiver</strong> et entre <strong> 24°C et 28°C en été.</strong>
-                    </p>
-                    <p>
-                        Le respect de ces seuils permet de réduire significativement la consommation énergétique du
-                        bâtiment.
-                    </p>
-                    <p>
-                        En période froide, privilégiez une tenue vestimentaire adaptée avant d'augmenter
-                        le chauffage.
-                    </p>
-                    <p>
-                        En été, fermez les stores pendant les heures les plus chaudes et créez des courants
-                        d'air naturels.
-                    </p>
-                    <p>
-                        Ces gestes simples contribuent à une réduction de <strong>25% des coûts énergétiques</strong>
-                        liés au chauffage et à la climatisation.
-                    </p>
-                </div>
-
-                <div class="feature-card">
-                    <h3> Aérer intelligemment</h3>
-                    <p>
-                        Le renouvellement de l'air est essentiel pour maintenir un environnement
-                        de travail sain.
-                    </p>
-                    <p>
-                        <strong>Lorsque le taux de CO2 dépasse 1000 ppm</strong>, la concentration
-                        et les performances cognitives diminuent.
-                    </p>
-                    <p>
-                        <strong>Aérez pendant 5 à 10 minutes toutes
-                        les 2 heures</strong> en ouvrant largement les fenêtres pour créer un courant d'air.
-                        Cette méthode est plus efficace qu'une fenêtre entrouverte en permanence.
-                    </p>
-                    <p>
-                        Consultez régulièrement les capteurs de votre salle : un indicateur rouge signale
-                        la nécessité d'aérer immédiatement.
-                    </p>
-                </div>
-
-                <div class="feature-card">
-                    <h3> Éteindre les équipements inutilisés</h3>
-                    <p>
-                        Les équipements en veille représentent une part importante de la consommation
-                        électrique du campus.
-                    </p>
-                    <p>
-                        <strong>En quittant une salle, assurez-vous d'éteindre systématiquement
-                        les écrans, vidéoprojecteurs, ordinateurs et éclairages.</strong> Les appareils en veille
-                        continuent de consommer de l'énergie inutilement.
-                    </p>
-                    <p>
-                        Cette vigilance collective permet
-                        à l'établissement de réaliser des économies substantielles et de respecter ses
-                        engagements en matière de sobriété énergétique.
-                    </p>
-
-                </div>
-            </div>
         </div>
     </div>
+
+    <script>
+        // Simple Scroll Reveal Animation
+        document.addEventListener('DOMContentLoaded', () => {
+            const reveals = document.querySelectorAll('.reveal');
+
+            const revealOnScroll = () => {
+                const windowHeight = window.innerHeight;
+                const elementVisible = 150;
+
+                reveals.forEach((reveal) => {
+                    const elementTop = reveal.getBoundingClientRect().top;
+                    if (elementTop < windowHeight - elementVisible) {
+                        reveal.classList.add('active');
+                    }
+                });
+            };
+
+            window.addEventListener('scroll', revealOnScroll);
+            revealOnScroll(); // Trigger once on load
+        });
+    </script>
 {% endblock %}

@@ -1,159 +1,777 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}alerte{% endblock %}
+{% block title %}Centre d'Alertes{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        :root {
+            --color-text: #2c3e50;
+            --color-primary: #6ba6b6;
+            --color-red: #dc2626;
+            --color-red-light: #fef2f2;
+            --color-red-badge: #fee2e2;
+            --color-orange: #ea580c;
+            --color-orange-light: #fff7ed;
+            --color-orange-badge: #ffedd5;
+            --color-blue: #2563eb;
+            --color-blue-light: #eff6ff;
+            --color-blue-badge: #dbeafe;
+            --color-gray: #6b7280;
+            --color-gray-light: #f9fafb;
+            --color-green: #16a34a;
+            --color-green-light: #f0fdf4;
+        }
+
+        .alerts-page {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            min-height: calc(100vh - 100px);
+        }
+
+        /* Header Section */
+        .alerts-header {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        @media (min-width: 768px) {
+            .alerts-header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: flex-end;
+            }
+        }
+
+        .alerts-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--color-text);
+            margin: 0 0 8px 0;
+        }
+
+        .alerts-header p {
+            color: rgba(44, 62, 80, 0.6);
+            font-weight: 500;
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        /* KPI Cards */
+        .kpi-container {
+            display: flex;
+            gap: 16px;
+            width: 100%;
+        }
+
+        @media (min-width: 768px) {
+            .kpi-container {
+                width: auto;
+            }
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 16px 20px;
+            border-radius: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #f3f4f6;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .kpi-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .kpi-icon.critical {
+            background: var(--color-red-badge);
+            color: var(--color-red);
+        }
+
+        .kpi-icon.active {
+            background: rgba(107, 166, 182, 0.15);
+            color: var(--color-primary);
+        }
+
+        .kpi-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--color-text);
+            line-height: 1;
+        }
+
+        .kpi-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: rgba(44, 62, 80, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Filters Section */
+        .filters-section {
+            background: white;
+            padding: 24px;
+            border-radius: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #f3f4f6;
+            margin-bottom: 32px;
+        }
+
+        .filters-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            width: 90%;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(44, 62, 80, 0.4);
+            width: 20px;
+            height: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            background: var(--color-gray-light);
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--color-text);
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            box-shadow: 0 0 0 3px rgba(107, 166, 182, 0.2);
+        }
+
+        .search-input::placeholder {
+            color: rgba(44, 62, 80, 0.4);
+        }
+
+        .filters-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: stretch;
+        }
+
+        .filter-select {
+            flex: 1 1 160px;
+            min-width: 160px;
+            padding: 14px 16px;
+            background: var(--color-gray-light);
+            border: none;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: rgba(44, 62, 80, 0.7);
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .filter-select:focus {
+            box-shadow: 0 0 0 3px rgba(107, 166, 182, 0.2);
+        }
+
+        .btn-filter {
+            flex: 0 0 auto;
+            padding: 14px 32px;
+            background: var(--color-primary);
+            color: white;
+            font-weight: 700;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(107, 166, 182, 0.3);
+            white-space: nowrap;
+        }
+
+        .btn-filter:hover {
+            background: #5a95a5;
+            transform: translateY(-2px);
+        }
+
+        .btn-reset {
+            flex: 0 0 auto;
+            padding: 14px 16px;
+            background: #f3f4f6;
+            border: none;
+            border-radius: 16px;
+            font-weight: 700;
+            color: rgba(44, 62, 80, 0.6);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-reset:hover {
+            background: #e5e7eb;
+            color: var(--color-text);
+        }
+
+        .btn-reset svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .filters-row {
+                flex-direction: column;
+            }
+
+            .filter-select {
+                flex: 1 1 auto;
+                min-width: 100%;
+            }
+
+            .btn-filter,
+            .btn-reset {
+                width: 100%;
+            }
+        }
+
+        /* Alerts Grid */
+        .alerts-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        @media (min-width: 768px) {
+            .alerts-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Alert Card */
+        .alert-card {
+            position: relative;
+            background: white;
+            padding: 24px;
+            border-radius: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #f3f4f6;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .alert-card:hover {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-color: rgba(107, 166, 182, 0.3);
+        }
+
+        .alert-card:hover .alert-title {
+            color: var(--color-primary);
+        }
+
+        /* Accent Bar */
+        .alert-accent {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+        }
+
+        .alert-accent.critique { background: var(--color-red); }
+        .alert-accent.moyen { background: var(--color-orange); }
+        .alert-accent.faible { background: var(--color-blue); }
+
+        .alert-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            padding-left: 8px;
+        }
+
+        .alert-badges {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .badges-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .severity-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .severity-badge.critique {
+            background: var(--color-red-badge);
+            color: var(--color-red);
+        }
+
+        .severity-badge.moyen {
+            background: var(--color-orange-badge);
+            color: var(--color-orange);
+        }
+
+        .severity-badge.faible {
+            background: var(--color-blue-badge);
+            color: var(--color-blue);
+        }
+
+        .severity-badge svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .type-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: var(--color-gray-light);
+            color: rgba(44, 62, 80, 0.5);
+        }
+
+        .type-badge svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .alert-title {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--color-text);
+            margin: 12px 0 0 0;
+            transition: color 0.2s;
+        }
+
+        .alert-datetime {
+            text-align: right;
+        }
+
+        .alert-date {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--color-text);
+        }
+
+        .alert-time {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: rgba(44, 62, 80, 0.4);
+        }
+
+        .alert-content {
+            padding-left: 8px;
+            margin-bottom: 24px;
+        }
+
+        .alert-message {
+            color: rgba(44, 62, 80, 0.7);
+            font-weight: 500;
+            line-height: 1.6;
+            margin: 0 0 12px 0;
+        }
+
+        .alert-location {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: rgba(44, 62, 80, 0.5);
+        }
+
+        .alert-location .room {
+            color: var(--color-text);
+        }
+
+        .alert-actions {
+            display: flex;
+            gap: 12px;
+            padding-left: 8px;
+        }
+
+        .btn-details {
+            padding: 14px 24px;
+            background: var(--color-primary);
+            color: white;
+            font-weight: 700;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(107, 166, 182, 0.3);
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-details:hover {
+            background: #5a95a5;
+            transform: translateY(-2px);
+        }
+
+        /* Empty State */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 24px;
+            border: 2px dashed #e5e7eb;
+        }
+
+        .empty-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--color-green-light);
+            color: var(--color-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+        }
+
+        .empty-icon svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--color-text);
+            margin: 0 0 8px 0;
+        }
+
+        .empty-state p {
+            color: rgba(44, 62, 80, 0.5);
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .empty-state .btn-clear {
+            margin-top: 16px;
+            color: var(--color-primary);
+            font-weight: 700;
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .empty-state .btn-clear:hover {
+            text-decoration: none;
+        }
+
+        /* Results info */
+        .results-info {
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            color: rgba(44, 62, 80, 0.6);
+            font-weight: 600;
+        }
+
+        .results-info strong {
+            color: var(--color-text);
+        }
+    </style>
+{% endblock %}
 
 {% block body %}
-<style>
-    article{
-        background-color: #ff0015ff;
-    }
-    .filtres-container {
-        background-color: #f5f5f5;
-        padding: 20px;
-        margin-bottom: 30px;
-        border-radius: 8px;
-    }
-    .filtres-form {
-        display: flex;
-        gap: 15px;
-        align-items: flex-end;
-        flex-wrap: wrap;
-    }
-    .filtre-group {
-        display: flex;
-        flex-direction: column;
-        min-width: 150px;
-    }
-    .filtre-group label {
-        margin-bottom: 5px;
-        font-weight: 500;
-        font-size: 14px;
-    }
-    .filtre-group select,
-    .filtre-group input {
-        padding: 8px;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-        font-size: 14px;
-    }
-    .btn-filtrer {
-        padding: 8px 20px;
-        background-color: #007bff;
-        color: white;
-        border: none;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 14px;
-    }
-    .btn-filtrer:hover {
-        background-color: #0056b3;
-    }
-    .btn-reset {
-        padding: 8px 20px;
-        background-color: #6c757d;
-        color: white;
-        border: none;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 14px;
-        text-decoration: none;
-        display: inline-block;
-    }
-    .btn-reset:hover {
-        background-color: #545b62;
-    }
-</style>
-<div>
-    <h1> Gestion des alertes </h1>
-    <p> Surveillez et gérez les alertes de vos bâtiments en temps réel. </p>
+<div class="alerts-page">
+    
+    {# 1. Header & KPIs #}
+    <div class="alerts-header">
+        <div>
+            <h1>Centre d'Alertes</h1>
+            <p>Surveillez les anomalies et intervenez rapidement.</p>
+        </div>
+        
+        <div class="kpi-container">
+            {# KPI Critiques #}
+            <div class="kpi-card">
+                <div class="kpi-icon critical">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="kpi-value">{{ alertesCritiques|default(0) }}</p>
+                    <p class="kpi-label">Critiques</p>
+                </div>
+            </div>
+            
+            {# KPI Actives #}
+            <div class="kpi-card">
+                <div class="kpi-icon active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="kpi-value">{{ alerteNb }}</p>
+                    <p class="kpi-label">Actives</p>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    {# Formulaire de filtres #}
-    <div class="filtres-container">
-        <form method="get" action="{{ path('app_alerte') }}" class="filtres-form">
-            <div class="filtre-group">
-                <label for="type_alerte">Type d'alerte</label>
-                <select name="type_alerte" id="type_alerte">
-                    <option value="">Tous les types</option>
-                    <option value="temp" {% if filtres.type_alerte == 'temp' %}selected{% endif %}>Température</option>
-                    <option value="co2" {% if filtres.type_alerte == 'co2' %}selected{% endif %}>CO2</option>
-                    <option value="hum" {% if filtres.type_alerte == 'hum' %}selected{% endif %}>Humidité</option>
-                </select>
+    {# 2. Filtres #}
+    <div class="filters-section">
+        <form method="get" action="{{ path('app_alerte') }}" class="filters-form">
+            
+            {# Barre de recherche - Pleine largeur en haut #}
+            <div class="search-wrapper">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="m21 21-4.35-4.35"/>
+                </svg>
+                <input 
+                    type="text" 
+                    name="recherche" 
+                    class="search-input" 
+                    placeholder="Rechercher une salle, un problème..."
+                    value="{{ filtres.recherche|default('') }}"
+                >
             </div>
 
-            <div class="filtre-group">
-                <label for="batiment">Bâtiment</label>
-                <select name="batiment" id="batiment">
-                    <option value="">Tous les bâtiments</option>
+            {# Ligne des filtres #}
+            <div class="filters-row">
+                <select name="gravite" class="filter-select">
+                    <option value="">Gravité (Tout)</option>
+                    <option value="Critique" {% if filtres.gravite == 'Critique' %}selected{% endif %}>Critique</option>
+                    <option value="Moyen" {% if filtres.gravite == 'Moyen' %}selected{% endif %}>Moyen</option>
+                </select>
+
+                <select name="type_alerte" class="filter-select">
+                    <option value="">Type (Tout)</option>
+                    <option value="temp" {% if filtres.type_alerte == 'temp' %}selected{% endif %}>Température</option>
+                    <option value="hum" {% if filtres.type_alerte == 'hum' %}selected{% endif %}>Humidité</option>
+                    <option value="co2" {% if filtres.type_alerte == 'co2' %}selected{% endif %}>CO2</option>
+                </select>
+
+                <select name="batiment" class="filter-select">
+                    <option value="">Bâtiment (Tout)</option>
                     {% for batiment in batiments %}
                         <option value="{{ batiment.id }}" {% if filtres.batiment == batiment.id %}selected{% endif %}>
                             {{ batiment.nomBatiment }}
                         </option>
                     {% endfor %}
                 </select>
-            </div>
 
-            <div class="filtre-group">
-                <label for="salle">Salle</label>
-                <select name="salle" id="salle">
-                    <option value="">Toutes les salles</option>
+                <select name="salle" class="filter-select">
+                    <option value="">Salle (Tout)</option>
                     {% for salle in salles %}
                         <option value="{{ salle.id }}" {% if filtres.salle == salle.id %}selected{% endif %}>
                             {{ salle.nomSalle }}
                         </option>
                     {% endfor %}
                 </select>
-            </div>
 
-            <div class="filtre-group">
-                <label for="gravite">Gravité</label>
-                <select name="gravite" id="gravite">
-                    <option value="">Toutes les gravités</option>
-                    <option value="Critique" {% if filtres.gravite == 'Critique' %}selected{% endif %}>Critique</option>
-                    <option value="Moyen" {% if filtres.gravite == 'Moyen' %}selected{% endif %}>Moyen</option>
-                </select>
-            </div>
+                <input type="date" name="date" class="filter-select" value="{{ filtres.date|default('') }}" placeholder="Date">
 
-            <div class="filtre-group">
-                <label for="date">Date</label>
-                <input type="date" name="date" id="date" value="{{ filtres.date }}">
-            </div>
+                <button type="submit" class="btn-filter">
+                    Filtrer
+                </button>
 
-            <button type="submit" class="btn-filtrer">Filtrer</button>
-            <a href="{{ path('app_alerte') }}" class="btn-reset">Réinitialiser</a>
+                <a href="{{ path('app_alerte') }}" class="btn-reset" title="Réinitialiser les filtres">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+                        <path d="M21 3v5h-5"/>
+                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+                        <path d="M8 16H3v5"/>
+                    </svg>
+                </a>
+            </div>
         </form>
     </div>
 
-    <h3> Nombre total d'alertes : {{ alerteNb }} </h3>
-    <div class="liste-alertes">
-    {% for alerte in alertes %}
-        <article>
-            {% if alerte.donnee.Nom == 'temp' %}
-            <section>
-                <h2> Température Élevée !</h2>
-                <p>{{ alerte.Criticite }}</p>
-            </section>
-            {% elseif alerte.donnee.Nom == 'co2' %}
-            <section>
-                <h2> CO2 Élevé !</h2>
-                <p>{{ alerte.Criticite }}</p>
-            </section>
-            {% elseif alerte.donnee.Nom == 'hum' %}
-                <section>
-                    <h2> Humidité Élevée !</h2>
-                    <p>{{ alerte.Criticite }}</p>
-                </section>
-            {% endif %}
-            <h3>Salle {{ alerte.donnee.salle.NomSalle }}</h3>
-            <h4>Batiment {{alerte.donnee.salle.Etage.Batiment.NomBatiment}}</h4>
-            {% if alerte.donnee.Nom == 'temp' %}
-                <p>Température critique à {{ alerte.donnee.Valeur }}</p>
-            {% elseif alerte.donnee.Nom == 'co2' %}
-                <p>Niveau de CO2 critique à {{ alerte.donnee.Valeur }}</p>
-            {% elseif alerte.donnee.Nom == 'hum' %}
-                <p>Humidité critique à {{ alerte.donnee.Valeur }}</p>
-            {% endif %}
-        </article>
-    {% endfor %}
+    {# Info résultats #}
+    <p class="results-info">
+        <strong>{{ alerteNb }}</strong> alerte{% if alerteNb > 1 %}s{% endif %} trouvée{% if alerteNb > 1 %}s{% endif %}
+    </p>
+
+    {# 3. Liste des Alertes #}
+    <div class="alerts-grid">
+        {% if alertes is empty %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                </div>
+                <h3>Tout est calme</h3>
+                <p>Aucune alerte active ne correspond à vos filtres.</p>
+                <a href="{{ path('app_alerte') }}" class="btn-clear">Effacer les filtres</a>
+            </div>
+        {% else %}
+            {% for alerte in alertes %}
+                {% set typeNom = alerte.donnee.nom %}
+                {% set criticite = alerte.criticite|lower %}
+                
+                <div class="alert-card">
+                    {# Accent latéral coloré #}
+                    <div class="alert-accent {{ criticite }}"></div>
+
+                    <div class="alert-card-header">
+                        <div class="alert-badges">
+                            <div class="badges-row">
+                                {# Badge Gravité #}
+                                <span class="severity-badge {{ criticite }}">
+                                    {% if criticite == 'critique' %}
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                            <line x1="12" y1="9" x2="12" y2="13"/>
+                                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                                        </svg>
+                                    {% else %}
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="10"/>
+                                            <line x1="12" y1="8" x2="12" y2="12"/>
+                                            <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                        </svg>
+                                    {% endif %}
+                                    {{ alerte.criticite }}
+                                </span>
+
+                                {# Badge Type #}
+                                <span class="type-badge">
+                                    {% if typeNom == 'temp' %}
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>
+                                        </svg>
+                                        Température
+                                    {% elseif typeNom == 'hum' %}
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>
+                                        </svg>
+                                        Humidité
+                                    {% elseif typeNom == 'co2' %}
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/>
+                                            <path d="M9.6 4.6A2 2 0 1 1 11 8H2"/>
+                                            <path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+                                        </svg>
+                                        CO2
+                                    {% else %}
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <circle cx="12" cy="12" r="10"/>
+                                            <path d="M12 16v-4"/>
+                                            <path d="M12 8h.01"/>
+                                        </svg>
+                                        {{ typeNom }}
+                                    {% endif %}
+                                </span>
+                            </div>
+
+                            {# Titre de l'alerte #}
+                            <h3 class="alert-title">
+                                {% if typeNom == 'temp' %}
+                                    Température Élevée !
+                                {% elseif typeNom == 'hum' %}
+                                    Humidité Élevée !
+                                {% elseif typeNom == 'co2' %}
+                                    Niveau CO2 Élevé !
+                                {% else %}
+                                    Alerte {{ typeNom }}
+                                {% endif %}
+                            </h3>
+                        </div>
+
+                        {# Date/Heure #}
+                        <div class="alert-datetime">
+                            <p class="alert-date">{{ alerte.donnee.dateCapture|date('d/m/Y') }}</p>
+                            <p class="alert-time">{{ alerte.donnee.dateCapture|date('H:i') }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="alert-content">
+                        {# Message descriptif #}
+                        <p class="alert-message">
+                            {% if typeNom == 'temp' %}
+                                Température critique détectée : <strong>{{ alerte.donnee.valeur }}°C</strong>
+                            {% elseif typeNom == 'hum' %}
+                                Niveau d'humidité critique : <strong>{{ alerte.donnee.valeur }}%</strong>
+                            {% elseif typeNom == 'co2' %}
+                                Niveau de CO2 critique : <strong>{{ alerte.donnee.valeur }} ppm</strong>
+                            {% else %}
+                                Valeur mesurée : <strong>{{ alerte.donnee.valeur }}</strong>
+                            {% endif %}
+                            {% if alerte.donnee.description %}
+                                — {{ alerte.donnee.description }}
+                            {% endif %}
+                        </p>
+
+                        {# Localisation #}
+                        <div class="alert-location">
+                            <span>{{ alerte.salle.etage.batiment.nomBatiment }}</span>
+                            <span>•</span>
+                            <span class="room">{{ alerte.salle.nomSalle }}</span>
+                        </div>
+                    </div>
+
+                    {# Actions #}
+                    <div class="alert-actions">
+                        <a href="{{ path('app_info_salle', {'nomSalle': alerte.salle.nomSalle}) }}" class="btn-details">
+                            Voir la salle
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
     </div>
+
 </div>
 {% endblock %}

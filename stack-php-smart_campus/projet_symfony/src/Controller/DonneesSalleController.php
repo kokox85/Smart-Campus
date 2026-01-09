@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Repository\BatimentRepository;
 use App\Repository\SalleRepository;
 use App\Repository\DonneesRepository;
+use App\Repository\SeuilsSalleRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,7 +17,7 @@ final class DonneesSalleController extends AbstractController
      * Calcule le pourcentage de remplissage de la barre de progression
      * et détermine la classe et le label de statut (pour la couleur et l'affichage).
      */
-    private function calculerPourcentageEtStatut(string $nom, float $valeur): array
+    private function calculerPourcentageEtStatut(string $nom, float $valeur, ?SeuilsSalleRepository $seuilsRepository = null): array
     {
         // Normaliser le nom en minuscules pour la comparaison (ex: 'temperature', 'co2').
         $nomNormalise = strtolower($nom);
@@ -27,22 +28,35 @@ final class DonneesSalleController extends AbstractController
         $dateActuelle = new \DateTime();
         $mois = (int) $dateActuelle->format('m');
 
+        // Récupérer les seuils globaux personnalisés si disponibles
+        $seuilsPersonnalises = null;
+        if ($seuilsRepository) {
+            $seuilsPersonnalises = $seuilsRepository->findGlobalSeuils();
+        }
+
         // --- 1. Définition des bornes et du statut (Couleur) ---
 
         if ($nomNormalise === 'temperature') {
-            // La logique saisonnière de la Température est conservée
-
-            // Hiver (Novembre (11) à Mai (5))
-            if ($mois >= 11 || $mois <= 5) {
+            // Si des seuils personnalisés existent, les utiliser
+            if ($seuilsPersonnalises) {
+                $min = 0.0; $max = 40.0;
+                $vertMin = $seuilsPersonnalises->getTemperatureOptimaleMin();
+                $vertMax = $seuilsPersonnalises->getTemperatureOptimaleMax();
+                $jauneFroidMin = $seuilsPersonnalises->getTemperatureCritiqueMin();
+                $jauneChaudMax = $seuilsPersonnalises->getTemperatureCritiqueMax();
+                $labelIdeal = sprintf("Idéal: %.1f-%.1f°C", $vertMin, $vertMax);
+            }
+            // Sinon, utiliser la logique saisonnière par défaut
+            elseif ($mois >= 11 || $mois <= 5) {
+                // Hiver (Novembre (11) à Mai (5))
                 $min = 0.0; $max = 40.0;
                 $vertMin = 17.0; $vertMax = 21.0;
-
                 $jauneFroidMin = 14.0;
                 $jauneChaudMax = 23.0;
                 $labelIdeal = "Idéal: 17-21°C";
             }
-            // Été (Juin (6) à Octobre (10))
             else {
+                // Été (Juin (6) à Octobre (10))
                 $min = 0.0; $max = 40.0;
                 $vertMin = 24.0; $vertMax = 28.0;
                 $jauneFroidMin = 22.0;
@@ -50,7 +64,7 @@ final class DonneesSalleController extends AbstractController
                 $labelIdeal = "Idéal: 24-28°C";
             }
 
-            // Logique du statut pour la Température (commun aux deux saisons)
+            // Logique du statut pour la Température
             if ($valeur < $jauneFroidMin || $valeur > $jauneChaudMax) {
                 $statutClasse = 'danger-haut';
                 $statutLabel = 'Critique';
@@ -63,35 +77,58 @@ final class DonneesSalleController extends AbstractController
             }
 
         } elseif ($nomNormalise === 'co2') {
-            $min = 400.0; $max = 2000.0;
-            $labelIdeal = "Idéal: 440-1000 ppm";
+            // Si des seuils personnalisés existent, les utiliser
+            if ($seuilsPersonnalises) {
+                $min = 400.0;  // Base fixe pour le calcul du pourcentage
+                $max = 2000.0;
+                $vertMin = $seuilsPersonnalises->getCo2OptimalMin();
+                $vertMax = $seuilsPersonnalises->getCo2OptimalMax();
+                $critiqueMax = $seuilsPersonnalises->getCo2CritiqueMax();
+                $labelIdeal = sprintf("Idéal: %d-%d ppm", (int)$vertMin, (int)$vertMax);
+            }
+            // Sinon, valeurs par défaut
+            else {
+                $min = 400.0; $max = 2000.0;
+                $vertMin = 400; $vertMax = 1000;
+                $critiqueMax = 1500;
+                $labelIdeal = "Idéal: 400-1000 ppm";
+            }
 
-            if ($valeur >= 1500) {
+            // Logique du statut pour le CO2 (comme l'humidité : critique si hors bornes optimales)
+            if ($valeur >= $critiqueMax) {
                 $statutClasse = 'danger-haut';
-                $statutLabel = 'Élevé';
-            } elseif ($valeur >= 1000) {
+                $statutLabel = 'Critique';
+            } elseif ($valeur >= $vertMax) {
                 $statutClasse = 'warning';
                 $statutLabel = 'Modéré';
+            } elseif ($valeur < $vertMin) {
+                // Valeur inférieure au seuil optimal minimum = critique
+                $statutClasse = 'danger-haut';
+                $statutLabel = 'Critique';
             } else {
                 $statutClasse = 'optimal';
                 $statutLabel = 'Optimal';
             }
 
         } elseif ($nomNormalise === 'humidite') {
-
-            $min = 20.0;
-            $max = 80.0;
-
-            $vertMin = 40.0;
-            $vertMax = 60.0;
-
-            $jauneMin = 35.0;
-            $jauneMax = 65.0;
-
-            $labelIdeal = "Idéal: 40-60%";
+            // Si des seuils personnalisés existent, les utiliser
+            if ($seuilsPersonnalises) {
+                $min = 20.0; $max = 80.0;
+                $vertMin = $seuilsPersonnalises->getHumiditeOptimaleMin();
+                $vertMax = $seuilsPersonnalises->getHumiditeOptimaleMax();
+                $jauneMin = $seuilsPersonnalises->getHumiditeCritiqueMin();
+                $jauneMax = $seuilsPersonnalises->getHumiditeCritiqueMax();
+                $labelIdeal = sprintf("Idéal: %.0f-%.0f%%", $vertMin, $vertMax);
+            }
+            // Sinon, valeurs par défaut
+            else {
+                $min = 20.0; $max = 80.0;
+                $vertMin = 40.0; $vertMax = 60.0;
+                $jauneMin = 35.0; $jauneMax = 65.0;
+                $labelIdeal = "Idéal: 40-60%";
+            }
 
             // Logique du statut pour l'Humidité
-            // La plage Critique (Rouge) commence maintenant si < 35% OU >= 65%
             if ($valeur < $jauneMin || $valeur >= $jauneMax) {
                 $statutClasse = 'danger-haut';
                 $statutLabel = 'Critique';
@@ -141,6 +178,7 @@ final class DonneesSalleController extends AbstractController
         BatimentRepository $batimentRepository,
         SalleRepository    $salleRepository,
         DonneesRepository  $donneesRepository,
+        SeuilsSalleRepository $seuilsRepository,
         Request            $request
     ): Response
     {
@@ -190,7 +228,8 @@ final class DonneesSalleController extends AbstractController
 
                     $resultat = $this->calculerPourcentageEtStatut(
                         $donnee->getNom(),
-                        (float) $donnee->getValeur()
+                        (float) $donnee->getValeur(),
+                        $seuilsRepository
                     );
 
                     $donneesAvecPourcentage[] = [
@@ -223,6 +262,7 @@ final class DonneesSalleController extends AbstractController
         BatimentRepository $batimentRepository,
         SalleRepository    $salleRepository,
         DonneesRepository  $donneesRepository,
+        SeuilsSalleRepository $seuilsRepository,
         Request            $request
     ): Response
     {
@@ -284,7 +324,8 @@ final class DonneesSalleController extends AbstractController
 
                     $resultat = $this->calculerPourcentageEtStatut(
                         $donnee->getNom(),
-                        (float) $donnee->getValeur()
+                        (float) $donnee->getValeur(),
+                        $seuilsRepository
                     );
 
                     $donneesAvecPourcentage[] = [

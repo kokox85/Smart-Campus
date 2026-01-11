@@ -352,6 +352,8 @@
 
                     const salles = await response.json();
 
+                    // Filtrer les salles pour ne garder que celles avec un dbname non vide
+
                     salleSelect.innerHTML = '<option value="">-- Choisir une salle --</option>';
 
                     if (salles.length === 0) {

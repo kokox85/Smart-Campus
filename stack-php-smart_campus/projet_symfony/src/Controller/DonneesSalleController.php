@@ -4,8 +4,9 @@ namespace App\Controller;
 
 use App\Repository\BatimentRepository;
 use App\Repository\SalleRepository;
+use App\Repository\SystemeAcquisitionRepository;
 use App\Repository\DonneesRepository;
-    use App\Service\Capture\Capture as CaptureService;
+use App\Service\Capture\Capture as CaptureService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -164,12 +165,7 @@ final class DonneesSalleController extends AbstractController
                     // Récupération via API (Capture retourne maintenant des DTOs)
                     $captures = [];
                     try {
-                        $captures = $captureService->getCaptures([
-                            'query' => [
-                                'nomsa' => $salleChoisie->getNomSalle(),
-                                'limit' => 100,
-                            ],
-                        ]);
+                        $captures = $captureService->getLast($salleChoisie->getNomSalle());
                     } catch (\Exception $e) {
                         $captures = [];
                     }
@@ -183,40 +179,114 @@ final class DonneesSalleController extends AbstractController
                 if (!empty($donnees)) {
                     $derniereDate = $donnees[0]->getDateCapture();
 
-                    $systeme = $donnees[0]->getSystemeAcquisition();
-                    if ($systeme) {
-                        $capteur = $systeme->getEtat();
-                        $dateCreationCapteur = $systeme->getDateCreation();
+                }
+
+
+                // `getSystemesAcquisition()` retourne une Collection (OneToMany).
+                // Récupérer le premier `SystemeAcquisition` s'il existe.
+                $systemes = $salleChoisie->getSystemesAcquisition();
+                if ($systemes && !$systemes->isEmpty()) {
+                    $sa = $systemes->first();
+                    if (is_object($sa)) {
+                        if (method_exists($sa, 'getNomSysteme')) {
+                            $capteur = $sa->getNomSysteme();
+                        } elseif (method_exists($sa, 'getEtat')) {
+                            $capteur = $sa->getEtat();
+                        }
+
+                        if (method_exists($sa, 'getDateCreation')) {
+                            $dateCreationCapteur = $sa->getDateCreation();
+                        }
                     }
                 }
 
-                //Traitement des données, en ne gardant que la lecture la plus récente pour chaque type
-                foreach ($donnees as $donnee) {
-                    $nomDonnee = strtolower($donnee->getNom());
+                // Traitement des données : trier par date (plus récentes d'abord),
+                // normaliser les noms (ex. 'temp' -> 'temperature', 'hum' -> 'humidite')
+                // et ne garder que la lecture la plus récente par type.
+                if (!empty($donnees) && is_array($donnees)) {
+                    usort($donnees, function($a, $b) {
+                        return $b->getDateCapture() <=> $a->getDateCapture();
+                    });
 
-                    if (in_array($nomDonnee, ['occupation', 'lumière'])) {
-                        continue;
+                    foreach ($donnees as $donnee) {
+                        $nomRaw = strtolower((string) $donnee->getNom());
+
+                        // Normalisation des noms de capteurs retournés par le DTO/API
+                        $nomDonnee = $nomRaw;
+                        if (in_array($nomRaw, ['temp', 't', 'temperature'])) {
+                            $nomDonnee = 'temperature';
+                        } elseif (in_array($nomRaw, ['hum', 'h', 'humidite', 'humidity'])) {
+                            $nomDonnee = 'humidite';
+                        } elseif ($nomRaw === 'co2') {
+                            $nomDonnee = 'co2';
+                        }
+
+                        // Ignorer types non pertinents
+                        if (in_array($nomDonnee, ['occupation', 'lumière', 'lumiere'])) {
+                            continue;
+                        }
+
+                        // Déjà traité ? (on veut une seule lecture la plus récente par type)
+                        if (in_array($nomDonnee, $typesTraites)) {
+                            continue;
+                        }
+
+                        // Valeur en float (sécuriser si chaîne ou null)
+                        $valRaw = $donnee->getValeur();
+                        $valFloat = is_numeric($valRaw) ? (float) $valRaw : 0.0;
+
+                        $resultat = $this->calculerPourcentageEtStatut(
+                            $nomDonnee,
+                            $valFloat
+                        );
+
+                        $donneesAvecPourcentage[] = [
+                            // Fournir un objet/array simplifié avec un nom normalisé
+                            // pour que le template Twig reconnaisse 'temperature'/'humidite'/'co2'
+                            'donnee'      => [
+                                'nom' => $nomDonnee,
+                                'valeur' => $valRaw,
+                                'dateCapture' => $donnee->getDateCapture(),
+                            ],
+                            'pourcentage' => $resultat['pourcentage'],
+                            'statutClasse' => $resultat['statutClasse'],
+                            'statutLabel' => $resultat['statutLabel'],
+                            'labelIdeal' => $resultat['labelIdeal'],
+                        ];
+
+                        $typesTraites[] = $nomDonnee;
                     }
-                    if (in_array($nomDonnee, $typesTraites)) {
-                        continue;
-                    }
-
-                    $resultat = $this->calculerPourcentageEtStatut(
-                        $donnee->getNom(),
-                        (float) $donnee->getValeur()
-                    );
-
-                    $donneesAvecPourcentage[] = [
-                        'donnee'      => $donnee,
-                        'pourcentage' => $resultat['pourcentage'],
-                        'statutClasse' => $resultat['statutClasse'],
-                        'statutLabel' => $resultat['statutLabel'],
-                        'labelIdeal' => $resultat['labelIdeal'],
-                    ];
-
-                    $typesTraites[] = $nomDonnee;
                 }
             }
+        }
+
+        // Forcer un ordre d'affichage constant : température, humidite, co2
+        if (!empty($donneesAvecPourcentage) && is_array($donneesAvecPourcentage)) {
+            $ordre = ['temperature', 'humidite', 'co2'];
+            $donneesTriees = [];
+
+            foreach ($ordre as $nomType) {
+                foreach ($donneesAvecPourcentage as $k => $entry) {
+                    $entryNom = null;
+                    if (is_array($entry['donnee'])) {
+                        $entryNom = strtolower((string) ($entry['donnee']['nom'] ?? ''));
+                    } elseif (is_object($entry['donnee']) && method_exists($entry['donnee'], 'getNom')) {
+                        $entryNom = strtolower((string) $entry['donnee']->getNom());
+                    }
+
+                    if ($entryNom === $nomType) {
+                        $donneesTriees[] = $entry;
+                        unset($donneesAvecPourcentage[$k]);
+                    }
+                }
+            }
+
+            // Append any remaining entries (other sensor types) after the ordered ones
+            foreach ($donneesAvecPourcentage as $entry) {
+                $donneesTriees[] = $entry;
+            }
+
+            $donneesAvecPourcentage = $donneesTriees;
         }
 
         return $this->render('donnees_salle/index.html.twig', [
@@ -239,11 +309,14 @@ final class DonneesSalleController extends AbstractController
         $data = [];
         foreach ($salles as $salle) {
             $nomSalle = $salle->getNomSalle() ?? 'Salle sans nom';
-
-            $data[] = [
+            if($salle->getDbname() != null)
+            {
+                $data[] = [
                 'id' => $salle->getId(),
                 'nom' => $nomSalle,
             ];
+            }
+            
         }
 
         return $this->json($data);

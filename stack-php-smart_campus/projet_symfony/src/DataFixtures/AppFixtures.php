@@ -113,7 +113,7 @@ class AppFixtures extends Fixture
         $this->systemesAcquisition[] = $saInactif1;
 
         $saInactif2 = new SystemeAcquisition();
-        $saInactif2->setEtat('à-réparer');
+        $saInactif2->setEtat('stock-hs');
         $saInactif2->setDateCreation(new \DateTime('-6 months'));
         $manager->persist($saInactif2);
         $this->systemesAcquisition[] = $saInactif2;

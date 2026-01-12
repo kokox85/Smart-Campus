@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Service\DonneesSalle;
+
+use App\Entity\SeuilsSalle;
+use App\Entity\Donnees;
+
+/**
+ * Service pour traiter les données de capteurs stockées en base de données
+ */
+class DonneesDbProcessingService
+{
+    private DonneesStatutCalculator $statutCalculator;
+
+    public function __construct(DonneesStatutCalculator $statutCalculator)
+    {
+        $this->statutCalculator = $statutCalculator;
+    }
+
+    /**
+     * Traite les données provenant de la base de données (entity Donnees)
+     */
+    public function traiterDonneesDb(array $donnees, ?SeuilsSalle $seuils = null): array
+    {
+        if (empty($donnees)) {
+            return [];
+        }
+
+        $donneesTraitees = [];
+        $typesTraites = [];
+
+        foreach ($donnees as $donnee) {
+            if (!$donnee instanceof Donnees) {
+                continue;
+            }
+
+            $nomDonnee = strtolower($donnee->getNom());
+
+            // Ignorer les types non pertinents
+            if (in_array($nomDonnee, ['occupation', 'lumière', 'lumiere'])) {
+                continue;
+            }
+
+            // Ne garder qu'une lecture par type (la plus récente)
+            if (in_array($nomDonnee, $typesTraites)) {
+                continue;
+            }
+
+            $resultat = $this->statutCalculator->calculerPourcentageEtStatut(
+                $donnee->getNom(),
+                (float) $donnee->getValeur(),
+                $seuils
+            );
+
+            $donneesTraitees[] = [
+                'donnee' => $donnee,
+                'pourcentage' => $resultat['pourcentage'],
+                'statutClasse' => $resultat['statutClasse'],
+                'statutLabel' => $resultat['statutLabel'],
+                'labelIdeal' => $resultat['labelIdeal'],
+            ];
+
+            $typesTraites[] = $nomDonnee;
+        }
+
+        return $this->trierParOrdreAffichage($donneesTraitees);
+    }
+
+    /**
+     * Trie les données dans l'ordre d'affichage souhaité
+     */
+    private function trierParOrdreAffichage(array $donnees): array
+    {
+        if (empty($donnees)) {
+            return [];
+        }
+
+        $ordre = ['temperature', 'humidite', 'co2'];
+        $donneesTriees = [];
+
+        foreach ($ordre as $nomType) {
+            foreach ($donnees as $k => $entry) {
+                $entryNom = null;
+                if (isset($entry['donnee']) && is_object($entry['donnee']) && method_exists($entry['donnee'], 'getNom')) {
+                    $entryNom = strtolower((string) $entry['donnee']->getNom());
+                }
+
+                if ($entryNom === $nomType) {
+                    $donneesTriees[] = $entry;
+                    unset($donnees[$k]);
+                }
+            }
+        }
+
+        // Ajouter les autres types à la fin
+        foreach ($donnees as $entry) {
+            $donneesTriees[] = $entry;
+        }
+
+        return $donneesTriees;
+    }
+}

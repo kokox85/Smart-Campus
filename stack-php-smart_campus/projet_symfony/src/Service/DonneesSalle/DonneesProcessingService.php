@@ -2,6 +2,8 @@
 
 namespace App\Service\DonneesSalle;
 
+use App\Entity\SeuilsSalle;
+
 /**
  * Service pour traiter et normaliser les données de capteurs
  */
@@ -47,7 +49,7 @@ class DonneesProcessingService
     /**
      * Traite les données brutes et ajoute les statuts et pourcentages
      */
-    public function traiterDonnees(array $donnees): array
+    public function traiterDonnees(array $donnees, ?SeuilsSalle $seuils = null): array
     {
         if (empty($donnees)) {
             return [];
@@ -78,7 +80,7 @@ class DonneesProcessingService
             $valRaw = $donnee->getValeur();
             $valFloat = is_numeric($valRaw) ? (float) $valRaw : 0.0;
 
-            $resultat = $this->statutCalculator->calculerPourcentageEtStatut($nomNormalise, $valFloat);
+            $resultat = $this->statutCalculator->calculerPourcentageEtStatut($nomNormalise, $valFloat, $seuils);
 
             $donneesTraitees[] = [
                 'donnee' => [

@@ -7,6 +7,7 @@ use App\Repository\SalleRepository;
 use App\Service\Capture\Capture as CaptureService;
 use App\Service\DonneesSalle\DonneesProcessingService;
 use App\Service\DonneesSalle\SystemeAcquisitionInfoService;
+use App\Repository\SeuilsSalleRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -24,7 +25,8 @@ final class DonneesSalleController extends AbstractController
         BatimentRepository $batimentRepository,
         SalleRepository    $salleRepository,
         CaptureService     $captureService,
-        Request            $request
+        Request            $request,
+        SeuilsSalleRepository $seuilsRepository, 
     ): Response
     {
         $batiments = $batimentRepository->findAll();
@@ -52,8 +54,11 @@ final class DonneesSalleController extends AbstractController
                 if (!empty($captures)) {
                     $derniereDate = $captures[0]->getDateCapture();
                     
+                    // Récupération des seuils configurés
+                    $seuils = $seuilsRepository->findOneBy([]);
+                    
                     // Traitement des données via le service
-                    $donneesAvecPourcentage = $this->donneesProcessing->traiterDonnees($captures);
+                    $donneesAvecPourcentage = $this->donneesProcessing->traiterDonnees($captures, $seuils);
                 }
 
                 // Récupération des infos du système d'acquisition

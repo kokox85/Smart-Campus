@@ -1,0 +1,72 @@
+{# filepath: /Users/eduard/PhpstormProjects/smart-campus/stack-php-smart_campus/projet_symfony/templates/capture/index.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Liste des Captures{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <h1>📊 Captures des Capteurs</h1>
+    
+    <div id="loading" class="text-center my-5">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Chargement...</span>
+        </div>
+    </div>
+
+    <table id="captures-table" class="table table-striped" style="display: none;">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Valeur</th>
+                <th>Date Capture</th>
+                <th>Localisation</th>
+                <th>Description</th>
+                <th>Système ID</th>
+            </tr>
+        </thead>
+        <tbody id="captures-body"></tbody>
+    </table>
+    
+    <div id="error-message" class="alert alert-danger" style="display: none;"></div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const loading = document.getElementById('loading');
+    const table = document.getElementById('captures-table');
+    const tbody = document.getElementById('captures-body');
+    const errorMsg = document.getElementById('error-message');
+
+    fetch('/api/captures')
+        .then(response => {
+            if (!response.ok) throw new Error('Erreur de chargement');
+            return response.json();
+        })
+        .then(captures => {
+            loading.style.display = 'none';
+            table.style.display = 'table';
+            
+            captures.forEach(capture => {
+                const row = `
+                    <tr>
+                        <td>${capture.id}</td>
+                        <td><span class="badge bg-primary">${capture.nom}</span></td>
+                        <td><strong>${capture.valeur}</strong></td>
+                        <td>${new Date(capture.dateCapture).toLocaleString('fr-FR')}</td>
+                        <td>${capture.localisation}</td>
+                        <td>${capture.description}</td>
+                        <td><span class="badge bg-secondary">ESP-${capture.idSystemeAcquisition}</span></td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        })
+        .catch(error => {
+            loading.style.display = 'none';
+            errorMsg.textContent = 'Erreur lors du chargement des captures: ' + error.message;
+            errorMsg.style.display = 'block';
+        });
+});
+</script>
+{% endblock %}

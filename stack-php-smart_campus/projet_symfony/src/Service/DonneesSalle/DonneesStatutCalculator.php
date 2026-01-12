@@ -2,59 +2,56 @@
 
 namespace App\Service\DonneesSalle;
 
+use App\Entity\SeuilsSalle;
+use App\Repository\SeuilsSalleRepository;
+
 /**
- * Service pour calculer les statuts et pourcentages des données de capteurs
+ * Service pour calculer les pourcentages et statuts des données de capteurs.
+ * Utilise des seuils configurables stockés en base de données.
  */
 class DonneesStatutCalculator
 {
+    public function __construct(
+        private SeuilsSalleRepository $seuilsRepository
+    ) {}
+
     /**
      * Calcule le pourcentage de remplissage de la barre de progression
-     * et détermine la classe et le label de statut
+     * et détermine la classe et le label de statut (pour la couleur et l'affichage).
      */
-    public function calculerPourcentageEtStatut(string $nom, float $valeur): array
+    public function calculerPourcentageEtStatut(string $nom, float $valeur, ?SeuilsSalle $seuils = null): array
     {
+        // Si pas de seuils fournis, utiliser les seuils par défaut depuis le repository
+        if ($seuils === null) {
+            $seuils = $this->seuilsRepository->findOneBy([]) ?? $this->creerSeuilsParDefaut();
+        }
+
         $nomNormalise = strtolower($nom);
 
-        $statutClasse = 'optimal';
-        $statutLabel = 'Optimal';
-        $labelIdeal = '';
-        $dateActuelle = new \DateTime();
-        $mois = (int) $dateActuelle->format('m');
-
         if ($nomNormalise === 'temperature') {
-            return $this->calculerTemperature($valeur, $mois);
+            return $this->calculerTemperature($valeur, $seuils);
         } elseif ($nomNormalise === 'co2') {
-            return $this->calculerCO2($valeur);
+            return $this->calculerCO2($valeur, $seuils);
         } elseif ($nomNormalise === 'humidite') {
-            return $this->calculerHumidite($valeur);
+            return $this->calculerHumidite($valeur, $seuils);
         }
 
         return ['pourcentage' => 0, 'statutClasse' => 'optimal', 'statutLabel' => '—', 'labelIdeal' => '—'];
     }
 
-    private function calculerTemperature(float $valeur, int $mois): array
+    private function calculerTemperature(float $valeur, SeuilsSalle $seuils): array
     {
-        // Hiver (Novembre à Mai)
-        if ($mois >= 11 || $mois <= 5) {
-            $min = 0.0;
-            $max = 40.0;
-            $vertMin = 17.0;
-            $vertMax = 21.0;
-            $jauneFroidMin = 14.0;
-            $jauneChaudMax = 23.0;
-            $labelIdeal = "Idéal: 17-21°C";
-        } else {
-            // Été (Juin à Octobre)
-            $min = 0.0;
-            $max = 40.0;
-            $vertMin = 24.0;
-            $vertMax = 28.0;
-            $jauneFroidMin = 22.0;
-            $jauneChaudMax = 30.0;
-            $labelIdeal = "Idéal: 24-28°C";
-        }
+        $min = 0.0;
+        $max = 40.0;
+        
+        $vertMin = $seuils->getTemperatureOptimaleMin();
+        $vertMax = $seuils->getTemperatureOptimaleMax();
+        $critMin = $seuils->getTemperatureCritiqueMin();
+        $critMax = $seuils->getTemperatureCritiqueMax();
+        
+        $labelIdeal = "Idéal: {$vertMin}-{$vertMax}°C";
 
-        if ($valeur < $jauneFroidMin || $valeur > $jauneChaudMax) {
+        if ($valeur < $critMin || $valeur > $critMax) {
             $statutClasse = 'danger-haut';
             $statutLabel = 'Critique';
         } elseif ($valeur < $vertMin || $valeur > $vertMax) {
@@ -73,16 +70,21 @@ class DonneesStatutCalculator
         ];
     }
 
-    private function calculerCO2(float $valeur): array
+    private function calculerCO2(float $valeur, SeuilsSalle $seuils): array
     {
         $min = 400.0;
         $max = 2000.0;
-        $labelIdeal = "Idéal: 440-1000 ppm";
+        
+        $vertMin = $seuils->getCo2OptimalMin();
+        $vertMax = $seuils->getCo2OptimalMax();
+        $critMax = $seuils->getCo2CritiqueMax();
+        
+        $labelIdeal = "Idéal: {$vertMin}-{$vertMax} ppm";
 
-        if ($valeur >= 1500) {
+        if ($valeur >= $critMax) {
             $statutClasse = 'danger-haut';
             $statutLabel = 'Élevé';
-        } elseif ($valeur >= 1000) {
+        } elseif ($valeur >= $vertMax) {
             $statutClasse = 'warning';
             $statutLabel = 'Modéré';
         } else {
@@ -98,17 +100,19 @@ class DonneesStatutCalculator
         ];
     }
 
-    private function calculerHumidite(float $valeur): array
+    private function calculerHumidite(float $valeur, SeuilsSalle $seuils): array
     {
         $min = 20.0;
         $max = 80.0;
-        $vertMin = 40.0;
-        $vertMax = 60.0;
-        $jauneMin = 35.0;
-        $jauneMax = 65.0;
-        $labelIdeal = "Idéal: 40-60%";
 
-        if ($valeur < $jauneMin || $valeur >= $jauneMax) {
+        $vertMin = $seuils->getHumiditeOptimaleMin();
+        $vertMax = $seuils->getHumiditeOptimaleMax();
+        $critMin = $seuils->getHumiditeCritiqueMin();
+        $critMax = $seuils->getHumiditeCritiqueMax();
+
+        $labelIdeal = "Idéal: {$vertMin}-{$vertMax}%";
+
+        if ($valeur < $critMin || $valeur >= $critMax) {
             $statutClasse = 'danger-haut';
             $statutLabel = 'Critique';
         } elseif ($valeur < $vertMin || $valeur > $vertMax) {
@@ -132,7 +136,7 @@ class DonneesStatutCalculator
         if ($valeur <= $min) {
             return 0;
         }
-
+        
         if ($valeur >= $max) {
             return 100;
         }
@@ -144,11 +148,27 @@ class DonneesStatutCalculator
 
         $pourcentage = (($valeur - $min) / $plage) * 100;
 
-        // Garder au moins 5% pour la visibilité
+        // Garder au moins 5% si la valeur est supérieure à min (pour la visibilité de la barre)
         if ($pourcentage < 1 && $valeur > $min) {
             $pourcentage = 5;
         }
 
         return (int) round($pourcentage);
+    }
+
+    /**
+     * Crée un objet SeuilsSalle avec les valeurs par défaut
+     */
+    private function creerSeuilsParDefaut(): SeuilsSalle
+    {
+        $seuils = new SeuilsSalle();
+        $seuils->setTemperatureOptimaleMin(19.0);
+        $seuils->setTemperatureOptimaleMax(21.0);
+        $seuils->setHumiditeOptimaleMin(40.0);
+        $seuils->setHumiditeOptimaleMax(60.0);
+        $seuils->setCo2OptimalMin(400);
+        $seuils->setCo2OptimalMax(1000);
+        
+        return $seuils;
     }
 }

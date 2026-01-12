@@ -6,177 +6,368 @@
     {{ parent() }}
     <style>
         .page-container {
-            font-family: Arial, sans-serif;
-            background-color: #f5f7fa;
-            text-align: center;
-            padding: 60px;
-            min-height: calc(100vh - 60px);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            padding: 40px 60px;
+            min-height: calc(100vh - 100px);
         }
 
-        .page-container h1 {
-            font-size: 2em;
-            font-weight: bold;
-            margin-bottom: 40px;
+        /* En-tête de la page */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
         }
 
-        .page-container .alert {
-            max-width: 1000px;
-            margin: 0 auto 20px;
-            padding: 15px;
-            border-radius: 5px;
-            font-size: 1em;
+        .page-header h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0;
         }
 
-        .page-container .alert-success {
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Boutons */
+        .btn {
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6ba6b6 0%, #5a95a5 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a95a5 0%, #498594 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
+        }
+
+        .btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Alertes */
+        .alert {
+            max-width: 100%;
+            margin-bottom: 24px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .alert-success {
             background-color: #d4edda;
             color: #155724;
-            border: 1px solid #c3e6cb;
+            border-left: 4px solid #2ecc71;
         }
 
-        .page-container .alert-error {
+        .alert-error {
             background-color: #f8d7da;
             color: #721c24;
-            border: 1px solid #f5c6cb;
+            border-left: 4px solid #e74c3c;
         }
 
-        .page-container .card {
-            background-color: #8ecae6;
-            padding: 30px 40px;
-            border-radius: 20px;
-            max-width: 1000px;
-            margin: 20px auto;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        .alert svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
         }
 
-        .page-container .card p {
-            font-size: 1.1em;
-            margin-bottom: 20px;
-            line-height: 1.5;
+        /* Sections */
+        .info-section {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
         }
 
-        .page-container .card strong {
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #6ba6b6;
+        }
+
+        .section-header svg {
+            width: 28px;
+            height: 28px;
+            color: #6ba6b6;
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
             color: #2c3e50;
-            font-size: 1.2em;
+            margin: 0;
         }
 
-        .page-container button {
-            background-color: #4caf50;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            padding: 12px 30px;
-            font-size: 1em;
-            cursor: pointer;
-            transition: background-color 0.3s;
-            margin: 10px;
+        /* Grid d'informations */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
         }
 
-        .page-container button:hover {
-            background-color: #43a047;
+        .info-item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px;
+            border-radius: 16px;
+            border-left: 4px solid #6ba6b6;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
 
-        .page-container .btn-danger {
-            background-color: #f44336;
+        .info-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(107, 166, 182, 0.2);
         }
 
-        .page-container .btn-danger:hover {
-            background-color: #d32f2f;
+        .info-item .label {
+            font-size: 0.875rem;
+            color: #6c757d;
+            font-weight: 500;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
-        .page-container .btn-warning {
-            background-color: #ff9800;
+        .info-item .value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2c3e50;
         }
 
-        .page-container .btn-warning:hover {
-            background-color: #f57c00;
+        /* Card d'action */
+        .action-card {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            text-align: center;
         }
 
-        .page-container .btn-secondary {
-            background-color: #2196F3;
+        .action-card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0 0 16px 0;
         }
 
-        .page-container .btn-secondary:hover {
-            background-color: #1976D2;
+        .action-card p {
+            font-size: 1rem;
+            color: #7f8c8d;
+            margin: 0 0 12px 0;
+            line-height: 1.6;
         }
 
-        .page-container form {
+        .action-card .highlight {
+            background: linear-gradient(135deg, rgba(107, 166, 182, 0.1) 0%, rgba(107, 166, 182, 0.05) 100%);
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin: 16px 0;
             display: inline-block;
         }
 
-        .page-container .info-card {
-            background-color: #fff;
-            padding: 25px 40px;
-            border-radius: 15px;
-            max-width: 1000px;
-            margin: 20px auto;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            text-align: left;
+        .action-card .highlight strong {
+            color: #6ba6b6;
+            font-size: 1.125rem;
         }
 
-        .page-container .info-card h2 {
-            color: #2c3e50;
-            font-size: 1.3em;
-            margin-bottom: 15px;
-            border-bottom: 2px solid #8ecae6;
-            padding-bottom: 10px;
+        .action-card .warning-text {
+            color: #f39c12;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 12px 0;
         }
 
-        .page-container .info-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 15px;
+        .action-card .info-text {
+            color: #6c757d;
+            font-size: 0.9rem;
+            font-style: italic;
         }
 
-        .page-container .info-item {
-            background-color: #f8f9fa;
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 4px solid #8ecae6;
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 24px;
         }
 
-        .page-container .info-item .label {
-            font-size: 0.9em;
-            color: #666;
-            margin-bottom: 5px;
+        /* Status badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
-        .page-container .info-item .value {
-            font-size: 1.2em;
-            font-weight: bold;
-            color: #2c3e50;
+        .status-badge.success {
+            background: rgba(46, 204, 113, 0.15);
+            color: #27ae60;
+        }
+
+        .status-badge.warning {
+            background: rgba(243, 156, 18, 0.15);
+            color: #f39c12;
+        }
+
+        .status-badge.danger {
+            background: rgba(231, 76, 60, 0.15);
+            color: #c0392b;
+        }
+
+        .status-badge.info {
+            background: rgba(52, 152, 219, 0.15);
+            color: #2980b9;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-container {
+                padding: 20px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .page-header h1 {
+                font-size: 1.75rem;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
         }
     </style>
 {% endblock %}
 
 {% block body %}
 <div class="page-container">
-    <h1>Salle {{ salle.getNomSalle() }}</h1>
+    <div class="page-header">
+        <h1>Salle {{ salle.getNomSalle() }}</h1>
+        <div class="header-actions">
+            <a href="{{ path('app_gestion_salle') }}" class="btn btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                </svg>
+                Retour
+            </a>
+        </div>
+    </div>
 
     {% for message in app.flashes('success') %}
-        <div class="alert alert-success">{{ message }}</div>
+        <div class="alert alert-success">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            {{ message }}
+        </div>
     {% endfor %}
 
     {% for message in app.flashes('error') %}
-        <div class="alert alert-error">{{ message }}</div>
+        <div class="alert alert-error">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            {{ message }}
+        </div>
     {% endfor %}
 
-    <div class="info-card">
-        <h2><svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 8px;">
-            <rect x="5" y="2" width="14" height="20" rx="2" stroke="currentColor" stroke-width="2" fill="none"/>
-            <path d="M9 2 L9 6 L15 6 L15 2" stroke="currentColor" stroke-width="2" fill="white"/>
-            <line x1="8" y1="10" x2="16" y2="10" stroke="currentColor" stroke-width="2"/>
-            <line x1="8" y1="14" x2="16" y2="14" stroke="currentColor" stroke-width="2"/>
-            <line x1="8" y1="18" x2="13" y2="18" stroke="currentColor" stroke-width="2"/>
-        </svg> Informations de la salle</h2>
+    {# Informations de la salle #}
+    <div class="info-section">
+        <div class="section-header">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+            </svg>
+            <h2>Informations de la salle</h2>
+        </div>
         <div class="info-grid">
             <div class="info-item">
                 <div class="label">Nom de la salle</div>
                 <div class="value">{{ salle.getNomSalle() }}</div>
             </div>
             <div class="info-item">
+                <div class="label">Bâtiment</div>
+                <div class="value">{{ salle.getEtage() and salle.getEtage().getBatiment() ? salle.getEtage().getBatiment().getNomBatiment() : '—' }}</div>
+            </div>
+            <div class="info-item">
                 <div class="label">Étage</div>
-                <div class="value">{{ salle.getEtage() ? salle.getEtage().getNumeroEtage() : '—' }}</div>
+                <div class="value">{{ salle.getEtage() ? 'Étage ' ~ salle.getEtage().getNumeroEtage() : '—' }}</div>
             </div>
             <div class="info-item">
                 <div class="label">Nombre de fenêtres</div>
@@ -189,90 +380,165 @@
         </div>
     </div>
 
-    <div class="card">
-        <p>Modifier les informations de la salle {{ salle.getNomSalle() }}</p>
-        <button onclick="window.location.href='../modifier-salle/{{ salle.getNomSalle() }}';" class="btn-secondary">Modifier</button>
-        <p>Supprimer la salle {{ salle.getNomSalle() }}</p>
-        <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.getNomSalle()}) }}" onsubmit="return confirmerSuppression();">
-            <input type="hidden" name="action" value="supprimer">
-            <button type="submit" class="btn-danger">Supprimer</button>
-        </form>
-    </div>
-
-    {# Afficher les demandes en cours #}
+    {# Demande d'installation en cours #}
     {% if demandeInstallationEnCours %}
-        <div class="card">
-            <p><strong>Demande d'installation en cours</strong></p>
-            <p>Date de demande : {{ demandeInstallationEnCours.getDateDemande()|date('d/m/Y H:i') }}</p>
+        <div class="action-card">
+            <h3>
+                <span class="status-badge warning">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="12" r="10"/>
+                    </svg>
+                    Demande d'installation en cours
+                </span>
+            </h3>
+            <p>Date de demande : {{ demandeInstallationEnCours.getDateDemande()|date('d/m/Y à H:i') }}</p>
             {% if demandeInstallationEnCours.getSystemeAcquisition() %}
-                <p>SA assigné : #{{ demandeInstallationEnCours.getSystemeAcquisition().getId() }}</p>
+                <div class="highlight">
+                    <strong>SA assigné : #{{ demandeInstallationEnCours.getSystemeAcquisition().getId() }}</strong>
+                </div>
             {% else %}
-                <p style="color: orange;"><strong><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 5px;">
-                    <circle cx="12" cy="12" r="10" stroke="orange" stroke-width="2" fill="none"/>
-                    <path d="M12 6v6l4 2" stroke="orange" stroke-width="2" stroke-linecap="round"/>
-                </svg> En attente d'un SA disponible</strong></p>
-                <p style="font-size: 0.9em;">Un SA sera automatiquement assigné dès qu'une désinstallation sera validée.</p>
+                <p class="warning-text">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    En attente d'un SA disponible
+                </p>
+                <p class="info-text">Un SA sera automatiquement assigné dès qu'une désinstallation sera validée.</p>
             {% endif %}
-            <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.getNomSalle()}) }}" onsubmit="return confirmerAnnullation();">
-                <input type="hidden" name="action" value="annuler">
-                <button type="submit" class="btn-warning">Annuler la demande d'installation</button>
-            </form>
+            <div class="action-buttons">
+                <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.getNomSalle()}) }}" onsubmit="return confirm('Voulez-vous vraiment annuler cette demande d\'installation ?');">
+                    <input type="hidden" name="action" value="annuler">
+                    <button type="submit" class="btn btn-warning">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                        Annuler la demande
+                    </button>
+                </form>
+            </div>
         </div>
     {% endif %}
 
+    {# Demande de désinstallation en cours #}
     {% if demandeDesinstallationEnCours %}
-        <div class="card">
-            <p><strong>Demande de désinstallation en cours</strong></p>
-            <p>Date de demande : {{ demandeDesinstallationEnCours.getDateDemande()|date('d/m/Y H:i') }}</p>
-            <p>SA concerné : #{{ demandeDesinstallationEnCours.getSystemeAcquisition().getId() }}</p>
-            <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.getNomSalle()}) }}" onsubmit="return confirmerAnnullation();">
-                <input type="hidden" name="action" value="annuler">
-                <button type="submit" class="btn-warning">Annuler la demande de désinstallation</button>
-            </form>
+        <div class="action-card">
+            <h3>
+                <span class="status-badge danger">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="12" r="10"/>
+                    </svg>
+                    Demande de désinstallation en cours
+                </span>
+            </h3>
+            <p>Date de demande : {{ demandeDesinstallationEnCours.getDateDemande()|date('d/m/Y à H:i') }}</p>
+            <div class="highlight">
+                <strong>SA concerné : #{{ demandeDesinstallationEnCours.getSystemeAcquisition().getId() }}</strong>
+            </div>
+            <div class="action-buttons">
+                <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.getNomSalle()}) }}" onsubmit="return confirm('Voulez-vous vraiment annuler cette demande de désinstallation ?');">
+                    <input type="hidden" name="action" value="annuler">
+                    <button type="submit" class="btn btn-warning">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                        Annuler la demande
+                    </button>
+                </form>
+            </div>
         </div>
     {% endif %}
 
-    {# Bouton d'installation si aucun SA n'est installé et aucune demande d'installation en cours #}
+    {# Installation d'un SA #}
     {% if not hasAnySA and not demandeInstallationEnCours %}
-        <div class="card">
-            <p>Aucun SA n'est installé dans la salle {{ salle.getNomSalle() }}.</p>
-            <p>Pour installer un système d'acquisition, cliquer sur le bouton ci-dessous :</p>
-            <p><strong>SA disponibles en stock : {{ nbSaDisponibles }}</strong></p>
+        <div class="action-card">
+            <h3>
+                <span class="status-badge info">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="12" r="10"/>
+                    </svg>
+                    Aucun SA installé
+                </span>
+            </h3>
+            <p>Cette salle ne dispose pas encore de système d'acquisition.</p>
+            <p>Vous pouvez demander l'installation d'un SA.</p>
+            <div class="highlight">
+                <strong>SA disponibles en stock : {{ nbSaDisponibles }}</strong>
+            </div>
             {% if nbSaBientotDisponibles > 0 %}
-                <p style="color: orange;"><em>+ {{ nbSaBientotDisponibles }} SA bientôt disponibles (désinstallation en cours)</em></p>
+                <p class="warning-text">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    + {{ nbSaBientotDisponibles }} SA bientôt disponible{{ nbSaBientotDisponibles > 1 ? 's' : '' }} (désinstallation en cours)
+                </p>
             {% endif %}
-            <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.getNomSalle()}) }}" onsubmit="return confirmerInstallation();">
-                <input type="hidden" name="action" value="installer">
-                <button type="submit">Installer un SA</button>
-            </form>
+            <div class="action-buttons">
+                <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.getNomSalle()}) }}" onsubmit="return confirm('Voulez-vous vraiment créer une demande d\'installation de SA pour cette salle ?');">
+                    <input type="hidden" name="action" value="installer">
+                    <button type="submit" class="btn btn-success">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        Demander l'installation
+                    </button>
+                </form>
+            </div>
         </div>
     {% endif %}
 
-    {# Bouton de désinstallation si un SA est installé et aucune demande de désinstallation en cours #}
+    {# Désinstallation d'un SA #}
     {% if saInstalle and not demandeDesinstallationEnCours %}
-        <div class="card">
-            <p>Un SA est installé dans la salle {{ salle.getNomSalle() }}.</p>
-            <p>Cliquer sur le bouton ci-dessous afin de créer la demande de désinstallation du système d'acquisition.</p>
-            <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.getNomSalle()}) }}" onsubmit="return confirmerDesinstallation();">
-                <input type="hidden" name="action" value="desinstaller">
-                <button type="submit" class="btn-danger">Désinstaller</button>
-            </form>
+        <div class="action-card">
+            <h3>
+                <span class="status-badge success">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="12" r="10"/>
+                    </svg>
+                    SA installé
+                </span>
+            </h3>
+            <p>Un système d'acquisition est actuellement installé dans cette salle.</p>
+            <p>Vous pouvez demander sa désinstallation si nécessaire.</p>
+            <div class="action-buttons">
+                <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.getNomSalle()}) }}" onsubmit="return confirm('Voulez-vous vraiment créer une demande de désinstallation du SA de cette salle ?');">
+                    <input type="hidden" name="action" value="desinstaller">
+                    <button type="submit" class="btn btn-danger">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                        Demander la désinstallation
+                    </button>
+                </form>
+            </div>
         </div>
     {% endif %}
 
-    <script>
-        function confirmerInstallation() {
-            return confirm("Voulez-vous vraiment faire une demande d'installation ?");
-        }
-        function confirmerAnnullation() {
-            return confirm("Voulez-vous vraiment annuler la demande en cours ?");
-        }
-        function confirmerDesinstallation() {
-            return confirm("Voulez-vous vraiment faire une demande de désinstallation ?");
-        }
-        function confirmerSuppression() {
-            return confirm("Êtes-vous sûr de vouloir supprimer définitivement cette salle ? Cette action est irréversible.");
-        }
-    </script>
+    {# Actions de gestion #}
+    <div class="info-section">
+        <div class="section-header">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <h2>Actions de gestion</h2>
+        </div>
+        <div class="action-buttons">
+            <a href="{{ path('app_modifier_salle', {'nom_salle': salle.getNomSalle()}) }}" class="btn btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+                Modifier la salle
+            </a>
+            <form method="POST" action="{{ path('app_info_salle', {'nomSalle': salle.getNomSalle()}) }}" onsubmit="return confirm('⚠️ ATTENTION ⚠️\n\nÊtes-vous ABSOLUMENT SÛR de vouloir supprimer définitivement cette salle ?\n\nCette action est IRRÉVERSIBLE et supprimera :\n- Toutes les informations de la salle\n- L\'historique des demandes\n- Les données associées\n\nTapez OUI dans votre tête si vous êtes certain.');" style="display: inline;">
+                <input type="hidden" name="action" value="supprimer">
+                <button type="submit" class="btn btn-danger">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                    Supprimer la salle
+                </button>
+            </form>
+        </div>
+    </div>
 </div>
 {% endblock %}

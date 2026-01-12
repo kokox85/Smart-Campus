@@ -80,6 +80,66 @@ final class DonneesSalleController extends AbstractController
         ]);
     }
 
+    #[Route('/donnees-embed', name: 'app_donnees_salle_embed')]
+    public function embed(
+        BatimentRepository $batimentRepository,
+        SalleRepository    $salleRepository,
+        CaptureService     $captureService,
+        Request            $request,
+        SeuilsSalleRepository $seuilsRepository, 
+    ): Response
+    {
+        $batiments = $batimentRepository->findAll();
+        $idBatimentChoisi = $request->request->get('batiment');
+        $idSalleChoisie = $request->request->get('salle');
+
+        $donneesAvecPourcentage = [];
+        $salleChoisie = null;
+        $derniereDate = null;
+        $capteur = null;
+        $dateCreationCapteur = null;
+
+        if ($idSalleChoisie) {
+            $salleChoisie = $salleRepository->find($idSalleChoisie);
+
+            if ($salleChoisie) {
+                // Récupération des données via API
+                $captures = [];
+                try {
+                    $captures = $captureService->getLast($salleChoisie->getNomSalle());
+                } catch (\Exception $e) {
+                    $captures = [];
+                }
+
+                if (!empty($captures)) {
+                    $derniereDate = $captures[0]->getDateCapture();
+                    
+                    // Récupération des seuils configurés
+                    $seuils = $seuilsRepository->findOneBy([]);
+                    
+                    // Traitement des données via le service
+                    $donneesAvecPourcentage = $this->donneesProcessing->traiterDonnees($captures, $seuils);
+                }
+
+                // Récupération des infos du système d'acquisition
+                $infoCapteur = $this->saInfoService->getInfosCapteur($salleChoisie);
+                $capteur = $infoCapteur['capteur'];
+                $dateCreationCapteur = $infoCapteur['dateCreation'];
+            }
+        }
+
+        return $this->render('donnees_salle/embed.html.twig', [
+            'batiments'           => $batiments,
+            'donnees'             => $donneesAvecPourcentage,
+            'idSalleChoisie'      => $idSalleChoisie,
+            'salleChoisie'        => $salleChoisie,
+            'derniereDate'        => $derniereDate,
+            'capteur'             => $capteur,
+            'dateCreationCapteur' => $dateCreationCapteur,
+            'idBatimentChoisi'    => $idBatimentChoisi,
+        ]);
+    }
+
     #[Route('/salles-par-batiment/{idBatiment}', name: 'app_salles_par_batiment', methods: ['GET'])]
     public function getSallesParBatiment(int $idBatiment, SalleRepository $salleRepository): Response
     {

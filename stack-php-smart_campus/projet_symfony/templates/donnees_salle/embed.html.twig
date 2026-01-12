@@ -181,12 +181,6 @@
     <div class="page-container">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <h1 style="margin: 0;">Données de la salle</h1>
-            {% if is_granted('ROLE_CM') %}
-                <a href="{{ path('app_configuration_seuils') }}" 
-                   style="padding: 10px 20px; background: #4ca6ff; color: white; text-decoration: none; border-radius: 10px; font-weight: 600; transition: 0.2s;">
-                    Configurer les Seuils
-                </a>
-            {% endif %}
         </div>
 
         <form method="POST">

@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Gestion des SA V2{% endblock %}
+{% block title %}Gestion des SA{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -961,7 +961,7 @@
     }
 
     function changeEtat(saId, nouvelEtat) {
-        window.location.href = '/gestion-sa-v2/change-etat/' + saId + '/' + nouvelEtat;
+        window.location.href = '/gestion-sa/change-etat/' + saId + '/' + nouvelEtat;
     }
 
     function deleteSa(saId) {

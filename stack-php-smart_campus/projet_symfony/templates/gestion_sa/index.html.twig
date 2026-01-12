@@ -600,7 +600,7 @@
     <div class="add-stock-section form-section-collapsed" id="addFormSection">
         <div id="addFormContent" class="form-collapsed">
             <h3>Ajouter au stock</h3>
-            <form method="post" action="{{ path('app_gestion_sa_v2') }}" class="stock-form">
+            <form method="post" action="{{ path('app_gestion_sa') }}" class="stock-form">
                 <input type="hidden" name="current_view" value="stock">
                 <label for="quantite">Quantité à ajouter :</label>
                 <input type="number" id="quantite" name="quantite" value="1" min="1" max="100" required>

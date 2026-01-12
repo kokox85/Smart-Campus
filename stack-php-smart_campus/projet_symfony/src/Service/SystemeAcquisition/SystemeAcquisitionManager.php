@@ -1,0 +1,142 @@
+<?php
+
+namespace App\Service\SystemeAcquisition;
+
+use App\Entity\SystemeAcquisition;
+use Doctrine\ORM\EntityManagerInterface;
+
+/**
+ * Service de gestion des Systèmes d'Acquisition
+ * Centralise la logique métier liée aux SA
+ */
+class SystemeAcquisitionManager
+{
+    private EntityManagerInterface $em;
+
+    public function __construct(EntityManagerInterface $em)
+    {
+        $this->em = $em;
+    }
+
+    /**
+     * Crée plusieurs systèmes d'acquisition en stock
+     * 
+     * @param int $quantite Nombre de SA à créer
+     * @return array Tableau avec 'success' (bool) et 'message' (string)
+     */
+    public function createSystemesAcquisition(int $quantite): array
+    {
+        // Validation
+        if ($quantite < 1 || $quantite > 100) {
+            return [
+                'success' => false,
+                'message' => 'La quantité doit être entre 1 et 100.'
+            ];
+        }
+
+        // Création des SA
+        for ($i = 0; $i < $quantite; $i++) {
+            $sa = new SystemeAcquisition();
+            $sa->setDateCreation(new \DateTime());
+            $sa->setEtat('stock-disponible');
+            $this->em->persist($sa);
+        }
+
+        $this->em->flush();
+
+        $message = $quantite === 1 
+            ? 'Un nouveau SA a été ajouté au stock.'
+            : "$quantite nouveaux SA ont été ajoutés au stock.";
+
+        return [
+            'success' => true,
+            'message' => $message
+        ];
+    }
+
+    /**
+     * Change l'état d'un système d'acquisition
+     * 
+     * @param SystemeAcquisition $sa
+     * @param string $nouvelEtat
+     * @return array Tableau avec 'success' (bool) et 'message' (string)
+     */
+    public function changeEtat(SystemeAcquisition $sa, string $nouvelEtat): array
+    {
+        $allowedEtats = [
+            'installé-opérationnel', 
+            'installé-hs', 
+            'stock-disponible', 
+            'stock-hs',
+            'à-installer',
+            'à-désinstaller',
+            'à-réparer'
+        ];
+
+        if (!in_array($nouvelEtat, $allowedEtats)) {
+            return [
+                'success' => false,
+                'message' => 'État invalide. États autorisés : ' . implode(', ', $allowedEtats)
+            ];
+        }
+
+        $sa->setEtat($nouvelEtat);
+        $this->em->flush();
+
+        return [
+            'success' => true,
+            'message' => 'État mis à jour avec succès.'
+        ];
+    }
+
+    /**
+     * Récupère tous les systèmes d'acquisition
+     * 
+     * @return SystemeAcquisition[]
+     */
+    public function getAllSystemesAcquisition(): array
+    {
+        return $this->em->getRepository(SystemeAcquisition::class)->findAll();
+    }
+
+    /**
+     * Récupère les SA par état
+     * 
+     * @param string $etat
+     * @return SystemeAcquisition[]
+     */
+    public function getSystemesAcquisitionByEtat(string $etat): array
+    {
+        return $this->em->getRepository(SystemeAcquisition::class)->findBy(['etat' => $etat]);
+    }
+
+    /**
+     * Récupère les statistiques des SA
+     * 
+     * @return array Statistiques par état
+     */
+    public function getStatistics(): array
+    {
+        $all = $this->getAllSystemesAcquisition();
+        
+        $stats = [
+            'total' => count($all),
+            'installé-opérationnel' => 0,
+            'installé-hs' => 0,
+            'stock-disponible' => 0,
+            'stock-hs' => 0,
+            'à-installer' => 0,
+            'à-désinstaller' => 0,
+            'à-réparer' => 0,
+        ];
+
+        foreach ($all as $sa) {
+            $etat = $sa->getEtat();
+            if (isset($stats[$etat])) {
+                $stats[$etat]++;
+            }
+        }
+
+        return $stats;
+    }
+}

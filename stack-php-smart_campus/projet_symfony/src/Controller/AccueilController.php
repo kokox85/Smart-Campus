@@ -75,7 +75,7 @@ class AccueilController extends AbstractController
         $saIntervention = $qb3->select('COUNT(sa.id)')
             ->from(\App\Entity\SystemeAcquisition::class, 'sa')
             ->where('sa.etat IN (:etats)')
-            ->setParameter('etats', ['à-installer', 'à-désinstaller', 'à-réparer'])
+            ->setParameter('etats', ['à-installer', 'à-désinstaller'])
             ->getQuery()
             ->getSingleScalarResult();
 

@@ -69,8 +69,7 @@ class SystemeAcquisitionManager
             'stock-disponible', 
             'stock-hs',
             'à-installer',
-            'à-désinstaller',
-            'à-réparer'
+            'à-désinstaller'
         ];
 
         if (!in_array($nouvelEtat, $allowedEtats)) {
@@ -127,7 +126,6 @@ class SystemeAcquisitionManager
             'stock-hs' => 0,
             'à-installer' => 0,
             'à-désinstaller' => 0,
-            'à-réparer' => 0,
         ];
 
         foreach ($all as $sa) {

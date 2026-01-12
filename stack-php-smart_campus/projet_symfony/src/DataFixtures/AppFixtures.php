@@ -37,61 +37,9 @@ class AppFixtures extends Fixture
         $batimentInfo->setCodePostal("75013");
         $manager->persist($batimentInfo);
 
-        // RDC (étage 0) du bâtiment D
-        $etageRDC = new Etage();
-        $etageRDC->setNumeroEtage(0);
-        $etageRDC->setNombreSalle(5);
-        $etageRDC->setBatiment($batimentInfo);
-        $manager->persist($etageRDC);
-
-        $sallesRDC = [
-            ['nom' => 'D001', 'fenetres' => 2, 'expo' => 'Nord'],
-            ['nom' => 'D002', 'fenetres' => 3, 'expo' => 'Sud'],
-            ['nom' => 'D003', 'fenetres' => 4, 'expo' => 'Est'],
-            ['nom' => 'Salle Serveurs D', 'fenetres' => 0, 'expo' => 'Nord'],
-            ['nom' => 'Salle Imprimante D', 'fenetres' => 1, 'expo' => 'Ouest'],
-        ];
-
-        foreach ($sallesRDC as $salleData) {
-            $salle = new Salle();
-            $salle->setNomSalle($salleData['nom']);
-            $salle->setNombreFenetre($salleData['fenetres']);
-            $salle->setExposition($salleData['expo']);
-            $salle->setEtage($etageRDC);
-            $manager->persist($salle);
-            $this->sallesCreees[] = $salle;
-        }
-
-        // Créer le 1er étage du bâtiment D avec la salle Secrétariat
-        $etage1 = new Etage();
-        $etage1->setNumeroEtage(1);
-        $etage1->setNombreSalle(6); // 5 salles normales + Secrétariat
-        $etage1->setBatiment($batimentInfo);
-        $manager->persist($etage1);
-
-        // Créer la salle Secrétariat au 1er étage
-        $salleSecretariat = new Salle();
-        $salleSecretariat->setNomSalle('Secretariat');
-        $salleSecretariat->setNombreFenetre(2);
-        $salleSecretariat->setExposition('Nord');
-        $salleSecretariat->setEtage($etage1);
-        $manager->persist($salleSecretariat);
-        $this->sallesCreees[] = $salleSecretariat;
-
-        // Créer les 5 salles normales de l'étage 1
-        $expositions = ['Nord', 'Sud', 'Est', 'Ouest', 'Sud'];
-        for ($salleNum = 1; $salleNum <= 5; $salleNum++) {
-            $salle = new Salle();
-            $salle->setNomSalle("D10{$salleNum}");
-            $salle->setNombreFenetre(rand(2, 8));
-            $salle->setExposition($expositions[$salleNum - 1]);
-            $salle->setEtage($etage1);
-            $manager->persist($salle);
-            $this->sallesCreees[] = $salle;
-        }
-
-        // Créer les étages 2 et 3 du bâtiment D
-        for ($etageNum = 2; $etageNum <= 3; $etageNum++) {
+        // Créer les étages du bâtiment Informatique
+        $etages = [];
+        for ($i = 0; $i <= 3; $i++) {
             $etage = new Etage();
             $etage->setNumeroEtage($i);
             $etage->setNombreSalle(3);
@@ -114,7 +62,7 @@ class AppFixtures extends Fixture
             ['equipe' => 'L1-1', 'salle' => 'D304', 'sa' => 'ESP-013+024', 'dbname' => 'sae34bdl1eq1', 'username' => 'l1eq1'],
             ['equipe' => 'L1-2', 'salle' => 'C101', 'sa' => 'ESP-021+022', 'dbname' => 'sae34bdl1eq2', 'username' => 'l1eq2'],
             ['equipe' => 'L1-3', 'salle' => 'D109', 'sa' => 'ESP-023+012', 'dbname' => 'sae34bdl1eq3', 'username' => 'l1eq3'],
-            ['equipe' => 'L2-1', 'salle' => 'Secrétariat', 'sa' => 'ESP-015', 'dbname' => 'sae34bdl2eq1', 'username' => 'l2eq1'],
+            ['equipe' => 'L2-1', 'salle' => 'Secretariat', 'sa' => 'ESP-015', 'dbname' => 'sae34bdl2eq1', 'username' => 'l2eq1'],
             ['equipe' => 'L2-2', 'salle' => 'D001', 'sa' => 'ESP-020', 'dbname' => 'sae34bdl2eq2', 'username' => 'l2eq2'],
             ['equipe' => 'L2-3', 'salle' => 'D002', 'sa' => 'ESP-014', 'dbname' => 'sae34bdl2eq3', 'username' => 'l2eq3'],
         ];
@@ -165,7 +113,7 @@ class AppFixtures extends Fixture
         $this->systemesAcquisition[] = $saInactif1;
 
         $saInactif2 = new SystemeAcquisition();
-        $saInactif2->setEtat('à-désinstaller');
+        $saInactif2->setEtat('à-réparer');
         $saInactif2->setDateCreation(new \DateTime('-6 months'));
         $manager->persist($saInactif2);
         $this->systemesAcquisition[] = $saInactif2;

@@ -59,20 +59,28 @@ final class HistoriqueController extends AbstractController
             $debut = new \DateTime($dateDebut);
             $fin = new \DateTime($dateFin);
 
-            // Récupérer les données depuis l'API entre les deux dates
-            // Format attendu par l'API : YYYY-MM-DD
-            $donneesEntities = $captureService->getInterval(
-                $debut->format('Y-m-d'),
-                $fin->format('Y-m-d')
-            );
+            $donneesEntities = [];
+
+            // On vérifie que la salle possède bien un nom de base de données pour l'API
+            if ($salle && $salle->getDbname()) {
+                try {
+                    // Récupérer les données depuis l'API entre les deux dates
+                    // Ajout du nom de la salle en 1er argument pour correspondre à la signature de getInterval
+                    $donneesEntities = $captureService->getInterval(
+                        $salle->getNomSalle(),
+                        $debut->format('Y-m-d'),
+                        $fin->format('Y-m-d')
+                    );
+                } catch (\Exception $e) {
+                    $donneesEntities = [];
+                }
+            }
 
             // Séparer et formater les données par type pour JavaScript
             // Filtrer uniquement les données correspondant à la salle sélectionnée
             foreach ($donneesEntities as $captureDTO) {
-                // Filtrer par localisation (nom de la salle)
-                // La localisation de l'API doit correspondre au nom de la salle
                 if ($captureDTO->localisation !== $salle->getNomSalle()) {
-                    continue; // Ignorer les données qui ne sont pas pour cette salle
+                    continue; 
                 }
 
                 $timestamp = $captureDTO->getDateCapture()->getTimestamp() * 1000; // milliseconds pour JS
@@ -86,11 +94,12 @@ final class HistoriqueController extends AbstractController
                 $nomLower = strtolower($captureDTO->getNom());
 
                 // Support des différents formats de noms (temp/temperature, hum/humidite)
-                if ($nomLower === 'temperature' || $nomLower === 'temp') {
+                // On utilise str_contains pour être plus souple (ex: "temperature_sensor_1")
+                if (str_contains($nomLower, 'temp')) {
                     $donneesTemperature[] = $point;
-                } elseif ($nomLower === 'co2') {
+                } elseif (str_contains($nomLower, 'co2')) {
                     $donneesCO2[] = $point;
-                } elseif ($nomLower === 'humidite' || $nomLower === 'hum') {
+                } elseif (str_contains($nomLower, 'hum')) {
                     $donneesHumidite[] = $point;
                 }
             }

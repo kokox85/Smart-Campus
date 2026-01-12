@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Gestion des SA V2{% endblock %}
+{% block title %}Gestion des SA{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -665,7 +665,7 @@
                                     </svg>
                                     à désinstaller
                                 </span>
-                            {% elseif etat == 'à-réparer' %}
+                            {% elseif etat == 'stock-hs' %}
                                 <span class="status-badge a-reparer">
                                     <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
                                         <circle cx="6" cy="6" r="6"/>
@@ -810,7 +810,7 @@
             } else if (view === 'stock') {
                 shouldShow = (etat === 'stock-hs' || etat === 'stock-disponible');
             } else if (view === 'interventions') {
-                shouldShow = (etat === 'à-installer' || etat === 'à-désinstaller' || etat === 'à-réparer');
+                shouldShow = (etat === 'à-installer' || etat === 'à-désinstaller');
             } else {
                 shouldShow = true;
             }
@@ -863,7 +863,7 @@
                 installes++;
             } else if (etat === 'stock-hs' || etat === 'stock-disponible') {
                 stock++;
-            } else if (etat === 'à-installer' || etat === 'à-désinstaller' || etat === 'à-réparer') {
+            } else if (etat === 'à-installer' || etat === 'à-désinstaller') {
                 interventions++;
             }
         });
@@ -961,7 +961,7 @@
     }
 
     function changeEtat(saId, nouvelEtat) {
-        window.location.href = '/gestion-sa-v2/change-etat/' + saId + '/' + nouvelEtat;
+        window.location.href = '/gestion-sa/change-etat/' + saId + '/' + nouvelEtat;
     }
 
     function deleteSa(saId) {

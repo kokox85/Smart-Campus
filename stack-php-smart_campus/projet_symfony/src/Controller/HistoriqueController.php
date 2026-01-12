@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Repository\DonneesRepository;
 use App\Repository\SalleRepository;
 use App\Repository\BatimentRepository;
+use App\Service\Capture\Capture;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,11 +17,12 @@ final class HistoriqueController extends AbstractController
 {
     #[Route('/historique', name: 'app_historique')]
     public function index(
-        Request $request, 
+        Request $request,
         ChartBuilderInterface $chartBuilder,
-        DonneesRepository $donneesRepository, 
+        DonneesRepository $donneesRepository,
         SalleRepository $salleRepository,
-        BatimentRepository $batimentRepository
+        BatimentRepository $batimentRepository,
+        Capture $captureService
     ): Response
     {
         // Récupérer tous les bâtiments pour le formulaire de sélection
@@ -56,35 +58,48 @@ final class HistoriqueController extends AbstractController
             $salle = $salleRepository->find($salleId);
             $debut = new \DateTime($dateDebut);
             $fin = new \DateTime($dateFin);
-            
-            // Récupérer TOUTES les données brutes (toutes les 15 min)
-            $donneesEntities = $donneesRepository->createQueryBuilder('d')
-                ->where('d.salle = :salle')
-                ->andWhere('d.dateCapture BETWEEN :debut AND :fin')
-                ->setParameter('salle', $salle)
-                ->setParameter('debut', $debut)
-                ->setParameter('fin', $fin)
-                ->orderBy('d.dateCapture', 'ASC')
-                ->getQuery()
-                ->getResult();
+
+            $donneesEntities = [];
+
+            // On vérifie que la salle possède bien un nom de base de données pour l'API
+            if ($salle && $salle->getDbname()) {
+                try {
+                    // Récupérer les données depuis l'API entre les deux dates
+                    // Ajout du nom de la salle en 1er argument pour correspondre à la signature de getInterval
+                    $donneesEntities = $captureService->getInterval(
+                        $salle->getNomSalle(),
+                        $debut->format('Y-m-d'),
+                        $fin->format('Y-m-d')
+                    );
+                } catch (\Exception $e) {
+                    $donneesEntities = [];
+                }
+            }
 
             // Séparer et formater les données par type pour JavaScript
-            foreach ($donneesEntities as $donnee) {
-                $timestamp = $donnee->getDateCapture()->getTimestamp() * 1000; // milliseconds pour JS
-                $value = is_numeric($donnee->getValeur()) ? (float)$donnee->getValeur() : 0.0;
-                
+            // Filtrer uniquement les données correspondant à la salle sélectionnée
+            foreach ($donneesEntities as $captureDTO) {
+                if ($captureDTO->localisation !== $salle->getNomSalle()) {
+                    continue; 
+                }
+
+                $timestamp = $captureDTO->getDateCapture()->getTimestamp() * 1000; // milliseconds pour JS
+                $value = is_numeric($captureDTO->getValeur()) ? (float)$captureDTO->getValeur() : 0.0;
+
                 $point = [
                     'x' => $timestamp,
                     'y' => round($value, 2)
                 ];
-                
-                $nomLower = strtolower($donnee->getNom());
-                
-                if ($nomLower === 'temperature') {
+
+                $nomLower = strtolower($captureDTO->getNom());
+
+                // Support des différents formats de noms (temp/temperature, hum/humidite)
+                // On utilise str_contains pour être plus souple (ex: "temperature_sensor_1")
+                if (str_contains($nomLower, 'temp')) {
                     $donneesTemperature[] = $point;
-                } elseif ($nomLower === 'co2') {
+                } elseif (str_contains($nomLower, 'co2')) {
                     $donneesCO2[] = $point;
-                } elseif ($nomLower === 'humidite') {
+                } elseif (str_contains($nomLower, 'hum')) {
                     $donneesHumidite[] = $point;
                 }
             }

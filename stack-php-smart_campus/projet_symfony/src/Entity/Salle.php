@@ -24,6 +24,9 @@ class Salle
     #[ORM\Column(length: 255)]
     private ?string $exposition = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $dbname = null;
+
     #[ORM\ManyToOne(targetEntity: Etage::class, inversedBy: 'salles')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Etage $etage = null;
@@ -97,6 +100,18 @@ class Salle
     public function setExposition(string $exposition): static
     {
         $this->exposition = $exposition;
+
+        return $this;
+    }
+
+    public function getDbname(): ?string
+    {
+        return $this->dbname;
+    }
+
+    public function setDbname(?string $dbname): static
+    {
+        $this->dbname = $dbname;
 
         return $this;
     }

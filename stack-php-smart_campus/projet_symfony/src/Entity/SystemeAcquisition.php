@@ -22,6 +22,9 @@ class SystemeAcquisition
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $etat = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $nomSa = null;
+
     #[ORM\ManyToOne(targetEntity: Salle::class, inversedBy: 'systemesAcquisition')]
     #[ORM\JoinColumn(nullable: true)]
     private ?Salle $salle = null;
@@ -69,6 +72,18 @@ class SystemeAcquisition
     public function setEtat(?string $etat): static
     {
         $this->etat = $etat;
+
+        return $this;
+    }
+
+    public function getNomSa(): ?string
+    {
+        return $this->nomSa;
+    }
+
+    public function setNomSa(?string $nomSa): static
+    {
+        $this->nomSa = $nomSa;
 
         return $this;
     }

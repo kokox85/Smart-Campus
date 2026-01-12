@@ -79,6 +79,10 @@
             margin-bottom: 8px;
         }
 
+        .info-card p {
+            margin-bottom: 10px;
+        }
+
         /* ------- GRILLE DES INDICATEURS ------- */
 
         .info-grid {
@@ -175,7 +179,9 @@
 </head>
 <body>
     <div class="page-container">
-        <h1>Données de la salle</h1>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h1 style="margin: 0;">Données de la salle</h1>
+        </div>
 
         <form method="POST">
             <select id="id_batiment" name="batiment">
@@ -218,7 +224,7 @@
                 </p>
 
                 {% if dateCreationCapteur is defined and dateCreationCapteur %}
-                    <p>
+                    <p style="margin-top: -10px;">
                         <span style="font-weight: 600;">Créé le :</span>
                         {{ dateCreationCapteur|date('d/m/Y') }}
                     </p>
@@ -292,11 +298,11 @@
                             </div>
 
                             {# DESCRIPTION (par exemple : 'Température ambiante') #}
-                            {% if d.description %}
+                            {# {% if d.description %}
                                 <div class="label" style="margin-top:-5px; font-size:0.9em; color:#888;">
                                     {{ d.description }}
                                 </div>
-                            {% endif %}
+                            {% endif %} #}
 
                             {# Affichage de la barre de progression #}
                             <div class="progress-container" aria-hidden="true">
@@ -358,6 +364,8 @@
                     }
 
                     const salles = await response.json();
+
+                    // Filtrer les salles pour ne garder que celles avec un dbname non vide
 
                     salleSelect.innerHTML = '<option value="">-- Choisir une salle --</option>';
 

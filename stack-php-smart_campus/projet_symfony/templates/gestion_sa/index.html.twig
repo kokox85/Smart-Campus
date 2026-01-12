@@ -274,6 +274,7 @@
             width: 100%;
             border-collapse: collapse;
         }
+        }
 
         thead {
             background: #f8f9fa;
@@ -373,15 +374,13 @@
 
         /* Menu d'actions */
         .action-menu {
-            position: absolute;
+            position: fixed;
             background: white;
             border-radius: 16px;
             box-shadow: 0 8px 32px rgba(0,0,0,0.15);
             display: none;
-            z-index: 1000;
+            z-index: 9999;
             min-width: 200px;
-            top: 100%;
-            right: 0;
             overflow: hidden;
         }
 
@@ -945,6 +944,15 @@
         
         // Afficher le menu pour ce SA
         const menu = document.getElementById('menu-' + saId);
+        const button = event.currentTarget;
+        const buttonRect = button.getBoundingClientRect();
+        
+        // Positionner le menu à gauche du bouton
+        const menuLeft = buttonRect.left - 210; // 200px (largeur) + 10px (marge)
+        const menuTop = buttonRect.top;
+        
+        menu.style.left = menuLeft + 'px';
+        menu.style.top = menuTop + 'px';
         menu.classList.add('show');
     }
 
@@ -980,6 +988,11 @@
     document.addEventListener('click', () => {
         closeAllMenus();
     });
+
+    // Fermer les menus au scroll
+    document.addEventListener('scroll', () => {
+        closeAllMenus();
+    }, true); // true pour capturer le scroll dans tous les conteneurs
 
     // Tri de tableau
     let sortDirection = {};

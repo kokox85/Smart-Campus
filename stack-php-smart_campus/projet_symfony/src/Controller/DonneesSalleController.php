@@ -5,7 +5,6 @@ namespace App\Controller;
 use App\Repository\BatimentRepository;
 use App\Repository\SalleRepository;
 use App\Repository\SystemeAcquisitionRepository;
-use App\Repository\DonneesRepository;
 use App\Service\Capture\Capture as CaptureService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -142,7 +141,6 @@ final class DonneesSalleController extends AbstractController
     public function index(
         BatimentRepository $batimentRepository,
         SalleRepository    $salleRepository,
-        DonneesRepository  $donneesRepository,
         CaptureService     $captureService,
         Request            $request
     ): Response

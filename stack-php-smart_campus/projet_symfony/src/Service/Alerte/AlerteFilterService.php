@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Service\Alerte;
+
+use App\Repository\AlerteRepository;
+use Symfony\Component\HttpFoundation\Request;
+
+class AlerteFilterService
+{
+    public function __construct(
+        private AlerteRepository $alerteRepository
+    ) {
+    }
+
+    /**
+     * Récupère les alertes filtrées selon les paramètres de la requête
+     *
+     * @param Request $request
+     * @return array
+     */
+    public function getFilteredAlertes(Request $request): array
+    {
+        $typeAlerte = $request->query->get('type_alerte');
+        $batimentId = $request->query->get('batiment');
+        $salleId = $request->query->get('salle');
+        $gravite = $request->query->get('gravite');
+        $date = $request->query->get('date');
+
+        $queryBuilder = $this->alerteRepository->createQueryBuilder('a')
+            ->leftJoin('a.donnee', 'd')
+            ->leftJoin('a.salle', 's')
+            ->leftJoin('s.etage', 'e')
+            ->leftJoin('e.batiment', 'b')
+            ->addSelect('d', 's', 'e', 'b');
+
+        $this->applyFilters($queryBuilder, $typeAlerte, $batimentId, $salleId, $gravite, $date);
+
+        return $queryBuilder->getQuery()->getResult();
+    }
+
+    /**
+     * Applique les filtres au QueryBuilder
+     */
+    private function applyFilters(
+        $queryBuilder,
+        ?string $typeAlerte,
+        ?string $batimentId,
+        ?string $salleId,
+        ?string $gravite,
+        ?string $date
+    ): void {
+        if ($typeAlerte && $typeAlerte !== '') {
+            $queryBuilder->andWhere('d.nom = :typeAlerte')
+                ->setParameter('typeAlerte', $typeAlerte);
+        }
+
+        if ($batimentId && $batimentId !== '') {
+            $queryBuilder->andWhere('b.id = :batimentId')
+                ->setParameter('batimentId', $batimentId);
+        }
+
+        if ($salleId && $salleId !== '') {
+            $queryBuilder->andWhere('s.id = :salleId')
+                ->setParameter('salleId', $salleId);
+        }
+
+        if ($gravite && $gravite !== '') {
+            $queryBuilder->andWhere('a.criticite = :gravite')
+                ->setParameter('gravite', $gravite);
+        }
+
+        if ($date && $date !== '') {
+            $this->applyDateFilter($queryBuilder, $date);
+        }
+    }
+
+    /**
+     * Applique le filtre de date
+     */
+    private function applyDateFilter($queryBuilder, string $date): void
+    {
+        $dateObj = \DateTime::createFromFormat('Y-m-d', $date);
+        if ($dateObj) {
+            $dateDebut = $dateObj->format('Y-m-d 00:00:00');
+            $dateFin = $dateObj->format('Y-m-d 23:59:59');
+            $queryBuilder->andWhere('d.dateCapture BETWEEN :dateDebut AND :dateFin')
+                ->setParameter('dateDebut', $dateDebut)
+                ->setParameter('dateFin', $dateFin);
+        }
+    }
+
+    /**
+     * Extrait les filtres de la requête sous forme de tableau
+     *
+     * @param Request $request
+     * @return array
+     */
+    public function extractFilters(Request $request): array
+    {
+        return [
+            'type_alerte' => $request->query->get('type_alerte'),
+            'batiment' => $request->query->get('batiment'),
+            'salle' => $request->query->get('salle'),
+            'gravite' => $request->query->get('gravite'),
+            'date' => $request->query->get('date'),
+        ];
+    }
+}

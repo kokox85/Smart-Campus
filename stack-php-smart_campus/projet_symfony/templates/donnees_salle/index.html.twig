@@ -293,11 +293,11 @@
                             </div>
 
                             {# DESCRIPTION (par exemple : 'Température ambiante') #}
-                            {% if d.description %}
+                            {# {% if d.description %}
                                 <div class="label" style="margin-top:-5px; font-size:0.9em; color:#888;">
                                     {{ d.description }}
                                 </div>
-                            {% endif %}
+                            {% endif %} #}
 
                             {# Affichage de la barre de progression #}
                             <div class="progress-container" aria-hidden="true">
@@ -359,6 +359,8 @@
                     }
 
                     const salles = await response.json();
+
+                    // Filtrer les salles pour ne garder que celles avec un dbname non vide
 
                     salleSelect.innerHTML = '<option value="">-- Choisir une salle --</option>';
 

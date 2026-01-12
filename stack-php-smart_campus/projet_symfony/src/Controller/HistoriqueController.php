@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Repository\DonneesRepository;
 use App\Repository\SalleRepository;
 use App\Repository\BatimentRepository;
+use App\Service\Capture\Capture;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,11 +17,12 @@ final class HistoriqueController extends AbstractController
 {
     #[Route('/historique', name: 'app_historique')]
     public function index(
-        Request $request, 
+        Request $request,
         ChartBuilderInterface $chartBuilder,
-        DonneesRepository $donneesRepository, 
+        DonneesRepository $donneesRepository,
         SalleRepository $salleRepository,
-        BatimentRepository $batimentRepository
+        BatimentRepository $batimentRepository,
+        Capture $captureService
     ): Response
     {
         // Récupérer tous les bâtiments pour le formulaire de sélection
@@ -56,35 +58,39 @@ final class HistoriqueController extends AbstractController
             $salle = $salleRepository->find($salleId);
             $debut = new \DateTime($dateDebut);
             $fin = new \DateTime($dateFin);
-            
-            // Récupérer TOUTES les données brutes (toutes les 15 min)
-            $donneesEntities = $donneesRepository->createQueryBuilder('d')
-                ->where('d.salle = :salle')
-                ->andWhere('d.dateCapture BETWEEN :debut AND :fin')
-                ->setParameter('salle', $salle)
-                ->setParameter('debut', $debut)
-                ->setParameter('fin', $fin)
-                ->orderBy('d.dateCapture', 'ASC')
-                ->getQuery()
-                ->getResult();
+
+            // Récupérer les données depuis l'API entre les deux dates
+            // Format attendu par l'API : YYYY-MM-DD
+            $donneesEntities = $captureService->getInterval(
+                $debut->format('Y-m-d'),
+                $fin->format('Y-m-d')
+            );
 
             // Séparer et formater les données par type pour JavaScript
-            foreach ($donneesEntities as $donnee) {
-                $timestamp = $donnee->getDateCapture()->getTimestamp() * 1000; // milliseconds pour JS
-                $value = is_numeric($donnee->getValeur()) ? (float)$donnee->getValeur() : 0.0;
-                
+            // Filtrer uniquement les données correspondant à la salle sélectionnée
+            foreach ($donneesEntities as $captureDTO) {
+                // Filtrer par localisation (nom de la salle)
+                // La localisation de l'API doit correspondre au nom de la salle
+                if ($captureDTO->localisation !== $salle->getNomSalle()) {
+                    continue; // Ignorer les données qui ne sont pas pour cette salle
+                }
+
+                $timestamp = $captureDTO->getDateCapture()->getTimestamp() * 1000; // milliseconds pour JS
+                $value = is_numeric($captureDTO->getValeur()) ? (float)$captureDTO->getValeur() : 0.0;
+
                 $point = [
                     'x' => $timestamp,
                     'y' => round($value, 2)
                 ];
-                
-                $nomLower = strtolower($donnee->getNom());
-                
-                if ($nomLower === 'temperature') {
+
+                $nomLower = strtolower($captureDTO->getNom());
+
+                // Support des différents formats de noms (temp/temperature, hum/humidite)
+                if ($nomLower === 'temperature' || $nomLower === 'temp') {
                     $donneesTemperature[] = $point;
                 } elseif ($nomLower === 'co2') {
                     $donneesCO2[] = $point;
-                } elseif ($nomLower === 'humidite') {
+                } elseif ($nomLower === 'humidite' || $nomLower === 'hum') {
                     $donneesHumidite[] = $point;
                 }
             }

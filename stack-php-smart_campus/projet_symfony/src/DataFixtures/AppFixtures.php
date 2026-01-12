@@ -62,7 +62,7 @@ class AppFixtures extends Fixture
             ['equipe' => 'L1-1', 'salle' => 'D304', 'sa' => 'ESP-013+024', 'dbname' => 'sae34bdl1eq1', 'username' => 'l1eq1'],
             ['equipe' => 'L1-2', 'salle' => 'C101', 'sa' => 'ESP-021+022', 'dbname' => 'sae34bdl1eq2', 'username' => 'l1eq2'],
             ['equipe' => 'L1-3', 'salle' => 'D109', 'sa' => 'ESP-023+012', 'dbname' => 'sae34bdl1eq3', 'username' => 'l1eq3'],
-            ['equipe' => 'L2-1', 'salle' => 'Secrétariat', 'sa' => 'ESP-015', 'dbname' => 'sae34bdl2eq1', 'username' => 'l2eq1'],
+            ['equipe' => 'L2-1', 'salle' => 'Secretariat', 'sa' => 'ESP-015', 'dbname' => 'sae34bdl2eq1', 'username' => 'l2eq1'],
             ['equipe' => 'L2-2', 'salle' => 'D001', 'sa' => 'ESP-020', 'dbname' => 'sae34bdl2eq2', 'username' => 'l2eq2'],
             ['equipe' => 'L2-3', 'salle' => 'D002', 'sa' => 'ESP-014', 'dbname' => 'sae34bdl2eq3', 'username' => 'l2eq3'],
         ];
@@ -113,7 +113,7 @@ class AppFixtures extends Fixture
         $this->systemesAcquisition[] = $saInactif1;
 
         $saInactif2 = new SystemeAcquisition();
-        $saInactif2->setEtat('stock-hs');
+        $saInactif2->setEtat('à-réparer');
         $saInactif2->setDateCreation(new \DateTime('-6 months'));
         $manager->persist($saInactif2);
         $this->systemesAcquisition[] = $saInactif2;

@@ -128,6 +128,8 @@ class Capture
     {
         
         $salle = $this->salleRepository->findOneBy(['nomSalle' => $NomSalle]);
+
+        // Si la salle n'existe pas
         if(empty($salle)) {
             throw new \Exception("Salle non trouvée : " . $NomSalle);
         }

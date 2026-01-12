@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accès interdit - Smart Campus</title>
+</head>
+<body>
+    <div>
+        <h1>403 - Accès interdit</h1>
+        <p>Vous n'avez pas les droits nécessaires pour accéder à cette page.</p>
+        
+        {% if app.user %}
+            <p>Votre rôle actuel : 
+                {% if 'ROLE_CM' in app.user.roles %}
+                    <strong>Chargé de Mission</strong>
+                {% elseif 'ROLE_TECHNICIEN' in app.user.roles %}
+                    <strong>Technicien</strong>
+                {% else %}
+                    <strong>Utilisateur</strong>
+                {% endif %}
+            </p>
+            <p>Cette page nécessite un rôle différent ou des permissions supplémentaires.</p>
+        {% endif %}
+        
+        <a href="{{ path('app_accueil') }}">
+            <button type="button">Retour à l'accueil</button>
+        </a>
+    </div>
+</body>
+</html>

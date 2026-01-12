@@ -4,7 +4,7 @@ namespace App\Controller\SaController;
 
 use App\Entity\SystemeAcquisition;
 use App\Repository\SystemeAcquisitionRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Service\SystemeAcquisition\SystemeAcquisitionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -12,12 +12,15 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class InfoSaController extends AbstractController
 {
+    public function __construct(
+        private SystemeAcquisitionManager $saManager
+    ) {}
+
     #[Route('/info-sa/{id}', name: 'app_info_sa', methods: ['GET', 'POST'])]
     public function index(
         int $id,
         SystemeAcquisitionRepository $systemeAcquisitionRepository,
-        Request $request,
-        EntityManagerInterface $manager
+        Request $request
     ): Response
     {
         // Récupération du SA
@@ -34,16 +37,13 @@ final class InfoSaController extends AbstractController
             if ($action === 'changer_etat') {
                 $nouvelEtat = $request->request->get('etat');
                 
-                $etatsValides = ['stock-disponible', 'stock-hs', 'installé-opérationnel', 'installé-hs', 'à-installer', 'à-désinstaller', 'à-réparer'];
+                // Utiliser le service pour changer l'état
+                $result = $this->saManager->changeEtat($sa, $nouvelEtat);
                 
-                if (in_array($nouvelEtat, $etatsValides)) {
-                    $sa->setEtat($nouvelEtat);
-                    $manager->persist($sa);
-                    $manager->flush();
-                    
-                    $this->addFlash('success', 'État mis à jour avec succès.');
+                if ($result['success']) {
+                    $this->addFlash('success', $result['message']);
                 } else {
-                    $this->addFlash('error', 'État invalide.');
+                    $this->addFlash('error', $result['message']);
                 }
                 
                 return $this->redirectToRoute('app_info_sa', ['id' => $id]);

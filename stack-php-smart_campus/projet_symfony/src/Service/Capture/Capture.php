@@ -12,11 +12,21 @@ class Capture
     private ApiClient $api;
     private array $databases;
     private SalleRepository $salleRepository;
+    private string $apiUsername;
+    private string $apiPassword;
 
-    public function __construct(ApiClient $api, SalleRepository $salleRepository, array $databases = [])
+    public function __construct(
+        ApiClient $api, 
+        SalleRepository $salleRepository, 
+        string $apiUsername,
+        string $apiPassword,
+        array $databases = []
+    )
     {
         $this->api = $api;
         $this->salleRepository = $salleRepository;
+        $this->apiUsername = $apiUsername;
+        $this->apiPassword = $apiPassword;
         $this->databases = $databases;
     }
 
@@ -32,8 +42,8 @@ class Capture
         if($salle->getDbname() !== ""){
             $headers = [
                 'dbname' => $salle->getDbname(),
-                'username' => 'l2eq1',
-                'userpass' => 'Bemvat-taxxoj-1jyrbi',
+                'username' => $this->apiUsername,
+                'userpass' => $this->apiPassword,
             ];
 
             $raw = $this->api->get('/captures', [
@@ -62,8 +72,8 @@ class Capture
         if($salle->getDbname() !== ""){
             $headers = [
                 'dbname' => $salle->getDbname(),
-                'username' => 'l2eq1',
-                'userpass' => 'Bemvat-taxxoj-1jyrbi',
+                'username' => $this->apiUsername,
+                'userpass' => $this->apiPassword,
             ];
 
             $result = [];
@@ -125,8 +135,8 @@ class Capture
         if($salle->getDbname() !== ""){
             $headers = [
                 'dbname' => $salle->getDbname(),
-                'username' => 'l2eq1',
-                'userpass' => 'Bemvat-taxxoj-1jyrbi',
+                'username' => $this->apiUsername,
+                'userpass' => $this->apiPassword,
             ];
 
             $raw = $this->api->get('/captures/interval', [

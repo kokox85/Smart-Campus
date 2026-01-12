@@ -274,7 +274,6 @@
             width: 100%;
             border-collapse: collapse;
         }
-        }
 
         thead {
             background: #f8f9fa;
@@ -623,7 +622,7 @@
             </thead>
             <tbody id="tableBody">
                 {% for sa in sas %}
-                    <tr data-etat="{{ sa.getEtat() ? sa.getEtat() : '' }}" onclick="goToSaInfo({{ sa.id }})">
+                    <tr data-etat="{{ sa.getEtat() ? sa.getEtat() : '' }}" onclick="viewInformations({{ sa.id }})">
                         <td>#{{ sa.id }}</td>
                         <td>{{ sa.getSalle() and sa.getSalle().getEtage() and sa.getSalle().getEtage().getBatiment() ? sa.getSalle().getEtage().getBatiment().getNomBatiment() : '—' }}</td>
                         <td class="column-salle">{{ sa.getSalle() ? sa.getSalle().getNomSalle() : '—' }}</td>
@@ -685,7 +684,10 @@
                             </button>
                             <div class="action-menu" id="menu-{{ sa.id }}">
                                 <div class="action-menu-item" onclick="viewInformations({{ sa.id }})">Informations</div>
-                                <div class="action-menu-item" onclick="viewDemande({{ sa.id }})">Voir demande</div>
+                                
+                                {% if sa.getEtat() == 'à-installer' or sa.getEtat() == 'à-désinstaller' %}
+                                    <div class="action-menu-item" onclick="viewDemande({{ sa.id }})">Voir demande</div>
+                                {% endif %}
                                 
                                 {% if sa.getEtat() == 'installé-hs' %}
                                     <div class="action-menu-item" onclick="changeEtat({{ sa.id }}, 'installé-opérationnel')">Marquer opérationnel</div>
@@ -954,10 +956,6 @@
         menu.style.left = menuLeft + 'px';
         menu.style.top = menuTop + 'px';
         menu.classList.add('show');
-    }
-
-    function goToSaInfo(saId) {
-        window.location.href = '/info-sa/' + saId;
     }
 
     function viewInformations(saId) {

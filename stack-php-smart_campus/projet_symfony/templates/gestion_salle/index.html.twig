@@ -663,7 +663,13 @@
                 <p class="stat-value">
                     {% set equipees = 0 %}
                     {% for salle in salles %}
-                        {% if salle.systemesAcquisition|length > 0 %}
+                        {% set hasSaInstalle = false %}
+                        {% for sa in salle.systemesAcquisition %}
+                            {% if sa.etat == 'installé-opérationnel' or sa.etat == 'installé-hs' or sa.etat == 'à-désinstaller' %}
+                                {% set hasSaInstalle = true %}
+                            {% endif %}
+                        {% endfor %}
+                        {% if hasSaInstalle %}
                             {% set equipees = equipees + 1 %}
                         {% endif %}
                     {% endfor %}

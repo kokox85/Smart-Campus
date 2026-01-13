@@ -2,26 +2,29 @@
 
 namespace App\Controller;
 
+use App\Service\Documentation\DocumentationService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-class DocumentationSAController extends AbstractController
+final class DocumentationSAController extends AbstractController
 {
+    public function __construct(
+        private readonly DocumentationService $documentationService
+    ) {
+    }
+
     #[Route('/documentation-sa', name: 'app_documentation_sa')]
     public function index(): Response
     {
-        // Lire le fichier README.md
-        $readmePath = $this->getParameter('kernel.project_dir') . '/public/sa-documentation/README.md';
-        
-        if (!file_exists($readmePath)) {
-            throw $this->createNotFoundException('Le fichier README.md n\'existe pas.');
+        $result = $this->documentationService->getDocumentationContent();
+
+        if (!$result['success']) {
+            throw $this->createNotFoundException($result['error']);
         }
-        
-        $markdownContent = file_get_contents($readmePath);
-        
+
         return $this->render('documentation_sa/index.html.twig', [
-            'markdown_content' => $markdownContent,
+            'markdown_content' => $result['content'],
         ]);
     }
 }

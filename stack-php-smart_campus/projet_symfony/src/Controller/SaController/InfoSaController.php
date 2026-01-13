@@ -5,6 +5,7 @@ namespace App\Controller\SaController;
 use App\Entity\SystemeAcquisition;
 use App\Repository\SystemeAcquisitionRepository;
 use App\Service\SystemeAcquisition\SystemeAcquisitionManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,7 +21,8 @@ final class InfoSaController extends AbstractController
     public function index(
         int $id,
         SystemeAcquisitionRepository $systemeAcquisitionRepository,
-        Request $request
+        Request $request,
+        EntityManagerInterface $em
     ): Response
     {
         // Récupération du SA
@@ -30,20 +32,24 @@ final class InfoSaController extends AbstractController
             throw $this->createNotFoundException('Le système d\'acquisition #' . $id . ' n\'existe pas !');
         }
 
-        // Traitement du changement d'état
+        // Traitement de la modification du nom
         if ($request->isMethod('POST')) {
             $action = $request->request->get('action');
             
-            if ($action === 'changer_etat') {
-                $nouvelEtat = $request->request->get('etat');
+            if ($action === 'modifier_nom') {
+                $nouveauNom = $request->request->get('nom_sa');
                 
-                // Utiliser le service pour changer l'état
-                $result = $this->saManager->changeEtat($sa, $nouvelEtat);
-                
-                if ($result['success']) {
-                    $this->addFlash('success', $result['message']);
+                // Validation basique
+                if ($nouveauNom !== null) {
+                    $nouveauNom = trim($nouveauNom);
+                    
+                    // Mettre à jour le nom (peut être vide)
+                    $sa->setNomSa($nouveauNom !== '' ? $nouveauNom : null);
+                    $em->flush();
+                    
+                    $this->addFlash('success', 'Le nom du SA a été modifié avec succès.');
                 } else {
-                    $this->addFlash('error', $result['message']);
+                    $this->addFlash('error', 'Le nom du SA est invalide.');
                 }
                 
                 return $this->redirectToRoute('app_info_sa', ['id' => $id]);

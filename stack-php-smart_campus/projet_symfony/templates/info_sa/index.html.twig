@@ -163,57 +163,6 @@
             color: #d68910;
         }
 
-        /* Form section */
-        .form-section {
-            background: white;
-            border-radius: 24px;
-            padding: 32px;
-            margin-bottom: 24px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-        }
-
-        .form-section p {
-            font-size: 1rem;
-            color: #555;
-            margin-bottom: 16px;
-            line-height: 1.6;
-        }
-
-        .form-section strong {
-            color: #2c3e50;
-            font-size: 1.125rem;
-            display: block;
-            margin-bottom: 12px;
-        }
-
-        .form-section form {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .form-section select {
-            padding: 14px 18px;
-            font-size: 1rem;
-            border-radius: 12px;
-            border: 2px solid #e0e0e0;
-            background-color: white;
-            color: #2c3e50;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-family: inherit;
-        }
-
-        .form-section select:hover {
-            border-color: #6ba6b6;
-        }
-
-        .form-section select:focus {
-            outline: none;
-            border-color: #6ba6b6;
-            box-shadow: 0 0 0 3px rgba(107, 166, 182, 0.1);
-        }
-
         /* Buttons */
         .btn {
             padding: 14px 32px;
@@ -366,25 +315,6 @@
                     <div class="value">{{ sa.getSalle() ? sa.getSalle().getNomSalle() : '—' }}</div>
                 </div>
             </div>
-        </div>
-
-        <div class="form-section">
-            <strong>Modifier l'état du SA</strong>
-            <p>En tant que technicien, vous pouvez mettre à jour l'état de ce SA</p>
-            <form method="POST" action="{{ path('app_info_sa', {'id': sa.id}) }}">
-                <input type="hidden" name="action" value="changer_etat">
-                <select name="etat" required>
-                    <option value="">-- Sélectionner un état --</option>
-                    <option value="stock-disponible" {% if sa.getEtat() == 'stock-disponible' %}selected{% endif %}>Stock (Disponible)</option>
-                    <option value="stock-hs" {% if sa.getEtat() == 'stock-hs' %}selected{% endif %}>Stock (Hors service)</option>
-                    <option value="à-réparer" {% if sa.getEtat() == 'à-réparer' %}selected{% endif %}>À réparer</option>
-                    <option value="à-installer" {% if sa.getEtat() == 'à-installer' %}selected{% endif %}>À installer</option>
-                    <option value="à-désinstaller" {% if sa.getEtat() == 'à-désinstaller' %}selected{% endif %}>À désinstaller</option>
-                    <option value="installé-opérationnel" {% if sa.getEtat() == 'installé-opérationnel' %}selected{% endif %}>Installé (Opérationnel)</option>
-                    <option value="installé-hs" {% if sa.getEtat() == 'installé-hs' %}selected{% endif %}>Installé (Hors service)</option>
-                </select>
-                <button type="submit" class="btn btn-success">Mettre à jour l'état</button>
-            </form>
         </div>
 
         <div class="actions-section">

@@ -16,11 +16,10 @@ final class InfoSaController extends AbstractController
         private SystemeAcquisitionManager $saManager
     ) {}
 
-    #[Route('/info-sa/{id}', name: 'app_info_sa', methods: ['GET', 'POST'])]
+    #[Route('/info-sa/{id}', name: 'app_info_sa', methods: ['GET'])]
     public function index(
         int $id,
-        SystemeAcquisitionRepository $systemeAcquisitionRepository,
-        Request $request
+        SystemeAcquisitionRepository $systemeAcquisitionRepository
     ): Response
     {
         // Récupération du SA
@@ -28,26 +27,6 @@ final class InfoSaController extends AbstractController
 
         if (!$sa) {
             throw $this->createNotFoundException('Le système d\'acquisition #' . $id . ' n\'existe pas !');
-        }
-
-        // Traitement du changement d'état
-        if ($request->isMethod('POST')) {
-            $action = $request->request->get('action');
-            
-            if ($action === 'changer_etat') {
-                $nouvelEtat = $request->request->get('etat');
-                
-                // Utiliser le service pour changer l'état
-                $result = $this->saManager->changeEtat($sa, $nouvelEtat);
-                
-                if ($result['success']) {
-                    $this->addFlash('success', $result['message']);
-                } else {
-                    $this->addFlash('error', $result['message']);
-                }
-                
-                return $this->redirectToRoute('app_info_sa', ['id' => $id]);
-            }
         }
 
         return $this->render('info_sa/index.html.twig', [

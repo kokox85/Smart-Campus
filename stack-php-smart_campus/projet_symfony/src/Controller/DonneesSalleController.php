@@ -23,75 +23,58 @@ final class DonneesSalleController extends AbstractController
     #[Route('/donnees', name: 'app_donnees_salle')]
     public function index(
         BatimentRepository $batimentRepository,
-        SalleRepository    $salleRepository,
-        CaptureService     $captureService,
-        Request            $request,
-        SeuilsSalleRepository $seuilsRepository, 
-    ): Response
-    {
-        $batiments = $batimentRepository->findAll();
-        $idBatimentChoisi = $request->request->get('batiment');
-        $idSalleChoisie = $request->request->get('salle');
-
-        $donneesAvecPourcentage = [];
-        $salleChoisie = null;
-        $derniereDate = null;
-        $capteur = null;
-        $dateCreationCapteur = null;
-
-        if ($idSalleChoisie) {
-            $salleChoisie = $salleRepository->find($idSalleChoisie);
-
-            if ($salleChoisie) {
-                // Récupération des données via API
-                $captures = [];
-                try {
-                    $captures = $captureService->getLast($salleChoisie->getNomSalle());
-                } catch (\Exception $e) {
-                    $captures = [];
-                }
-
-                if (!empty($captures)) {
-                    $derniereDate = $captures[0]->getDateCapture();
-                    
-                    // Récupération des seuils configurés
-                    $seuils = $seuilsRepository->findOneBy([]);
-                    
-                    // Traitement des données via le service
-                    $donneesAvecPourcentage = $this->donneesProcessing->traiterDonnees($captures, $seuils);
-                }
-
-                // Récupération des infos du système d'acquisition
-                $infoCapteur = $this->saInfoService->getInfosCapteur($salleChoisie);
-                $capteur = $infoCapteur['capteur'];
-                $dateCreationCapteur = $infoCapteur['dateCreation'];
-            }
-        }
-
-        return $this->render('donnees_salle/index.html.twig', [
-            'batiments'           => $batiments,
-            'donnees'             => $donneesAvecPourcentage,
-            'idSalleChoisie'      => $idSalleChoisie,
-            'salleChoisie'        => $salleChoisie,
-            'derniereDate'        => $derniereDate,
-            'capteur'             => $capteur,
-            'dateCreationCapteur' => $dateCreationCapteur,
-            'idBatimentChoisi'    => $idBatimentChoisi,
-        ]);
+        SalleRepository $salleRepository,
+        CaptureService $captureService,
+        Request $request,
+        SeuilsSalleRepository $seuilsRepository,
+    ): Response {
+        $data = $this->getDonneesSalle($batimentRepository, $salleRepository, $captureService, $request, $seuilsRepository);
+        return $this->render('donnees_salle/index.html.twig', $data);
     }
 
     #[Route('/donnees-embed', name: 'app_donnees_salle_embed')]
     public function embed(
         BatimentRepository $batimentRepository,
-        SalleRepository    $salleRepository,
-        CaptureService     $captureService,
-        Request            $request,
-        SeuilsSalleRepository $seuilsRepository, 
-    ): Response
-    {
+        SalleRepository $salleRepository,
+        CaptureService $captureService,
+        Request $request,
+        SeuilsSalleRepository $seuilsRepository,
+    ): Response {
+        $data = $this->getDonneesSalle($batimentRepository, $salleRepository, $captureService, $request, $seuilsRepository);
+        return $this->render('donnees_salle/embed.html.twig', $data);
+    }
+
+    /**
+     * Centralise la logique de récupération des données et la sélection par défaut
+     */
+    private function getDonneesSalle(
+        BatimentRepository $batimentRepository,
+        SalleRepository $salleRepository,
+        CaptureService $captureService,
+        Request $request,
+        SeuilsSalleRepository $seuilsRepository
+    ): array {
         $batiments = $batimentRepository->findAll();
+
+        // 1. Récupération des IDs envoyés par le formulaire
         $idBatimentChoisi = $request->request->get('batiment');
         $idSalleChoisie = $request->request->get('salle');
+
+        // 2. Sélection par défaut si aucun bâtiment n'est sélectionné
+        if (!$idBatimentChoisi && !empty($batiments)) {
+            $idBatimentChoisi = $batiments[0]->getId();
+
+            // Si aucune salle n'est sélectionnée, on cherche la 1ère salle valide du bâtiment
+            if (!$idSalleChoisie) {
+                $sallesDuBatiment = $salleRepository->findByBatiment($idBatimentChoisi);
+                foreach ($sallesDuBatiment as $salle) {
+                    if ($salle->getDbname() !== null) {
+                        $idSalleChoisie = $salle->getId();
+                        break;
+                    }
+                }
+            }
+        }
 
         $donneesAvecPourcentage = [];
         $salleChoisie = null;
@@ -99,12 +82,11 @@ final class DonneesSalleController extends AbstractController
         $capteur = null;
         $dateCreationCapteur = null;
 
+        // 3. Traitement de la salle sélectionnée
         if ($idSalleChoisie) {
             $salleChoisie = $salleRepository->find($idSalleChoisie);
 
             if ($salleChoisie) {
-                // Récupération des données via API
-                $captures = [];
                 try {
                     $captures = $captureService->getLast($salleChoisie->getNomSalle());
                 } catch (\Exception $e) {
@@ -113,22 +95,17 @@ final class DonneesSalleController extends AbstractController
 
                 if (!empty($captures)) {
                     $derniereDate = $captures[0]->getDateCapture();
-                    
-                    // Récupération des seuils configurés
                     $seuils = $seuilsRepository->findOneBy([]);
-                    
-                    // Traitement des données via le service
                     $donneesAvecPourcentage = $this->donneesProcessing->traiterDonnees($captures, $seuils);
                 }
 
-                // Récupération des infos du système d'acquisition
                 $infoCapteur = $this->saInfoService->getInfosCapteur($salleChoisie);
                 $capteur = $infoCapteur['capteur'];
                 $dateCreationCapteur = $infoCapteur['dateCreation'];
             }
         }
 
-        return $this->render('donnees_salle/embed.html.twig', [
+        return [
             'batiments'           => $batiments,
             'donnees'             => $donneesAvecPourcentage,
             'idSalleChoisie'      => $idSalleChoisie,
@@ -137,7 +114,7 @@ final class DonneesSalleController extends AbstractController
             'capteur'             => $capteur,
             'dateCreationCapteur' => $dateCreationCapteur,
             'idBatimentChoisi'    => $idBatimentChoisi,
-        ]);
+        ];
     }
 
     #[Route('/salles-par-batiment/{idBatiment}', name: 'app_salles_par_batiment', methods: ['GET'])]
@@ -147,15 +124,12 @@ final class DonneesSalleController extends AbstractController
 
         $data = [];
         foreach ($salles as $salle) {
-            $nomSalle = $salle->getNomSalle() ?? 'Salle sans nom';
-            if($salle->getDbname() != null)
-            {
+            if ($salle->getDbname() != null) {
                 $data[] = [
-                'id' => $salle->getId(),
-                'nom' => $nomSalle,
-            ];
+                    'id' => $salle->getId(),
+                    'nom' => $salle->getNomSalle() ?? 'Salle sans nom',
+                ];
             }
-            
         }
 
         return $this->json($data);

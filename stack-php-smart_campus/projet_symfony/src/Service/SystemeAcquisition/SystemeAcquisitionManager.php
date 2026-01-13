@@ -90,12 +90,23 @@ class SystemeAcquisitionManager
 
     /**
      * Récupère tous les systèmes d'acquisition
-     * 
+     *
      * @return SystemeAcquisition[]
      */
     public function getAllSystemesAcquisition(): array
     {
         return $this->em->getRepository(SystemeAcquisition::class)->findAll();
+    }
+
+    /**
+     * Récupère un système d'acquisition par son ID
+     *
+     * @param int $id
+     * @return SystemeAcquisition|null
+     */
+    public function getSystemeAcquisitionById(int $id): ?SystemeAcquisition
+    {
+        return $this->em->getRepository(SystemeAcquisition::class)->find($id);
     }
 
     /**
@@ -110,16 +121,19 @@ class SystemeAcquisitionManager
     }
 
     /**
-     * Récupère les statistiques des SA
-     * 
+     * Récupère les statistiques des SA (optimisé avec une seule requête SQL)
+     *
      * @return array Statistiques par état
      */
     public function getStatistics(): array
     {
-        $all = $this->getAllSystemesAcquisition();
-        
+        $repository = $this->em->getRepository(SystemeAcquisition::class);
+
+        // Récupérer les statistiques avec une seule requête optimisée
+        $statsByEtat = $repository->getStatisticsByEtat();
+
+        // Initialiser avec tous les états possibles à 0
         $stats = [
-            'total' => count($all),
             'installé-opérationnel' => 0,
             'installé-hs' => 0,
             'stock-disponible' => 0,
@@ -128,12 +142,11 @@ class SystemeAcquisitionManager
             'à-désinstaller' => 0,
         ];
 
-        foreach ($all as $sa) {
-            $etat = $sa->getEtat();
-            if (isset($stats[$etat])) {
-                $stats[$etat]++;
-            }
-        }
+        // Fusionner avec les statistiques réelles
+        $stats = array_merge($stats, $statsByEtat);
+
+        // Calculer le total
+        $stats['total'] = array_sum($statsByEtat);
 
         return $stats;
     }

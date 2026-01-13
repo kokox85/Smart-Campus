@@ -2,8 +2,6 @@
 
 namespace App\Controller\SaController;
 
-use App\Entity\SystemeAcquisition;
-use App\Repository\SystemeAcquisitionRepository;
 use App\Service\SystemeAcquisition\SystemeAcquisitionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,14 +15,10 @@ final class InfoSaController extends AbstractController
     ) {}
 
     #[Route('/info-sa/{id}', name: 'app_info_sa', methods: ['GET', 'POST'])]
-    public function index(
-        int $id,
-        SystemeAcquisitionRepository $systemeAcquisitionRepository,
-        Request $request
-    ): Response
+    public function index(int $id, Request $request): Response
     {
-        // Récupération du SA
-        $sa = $systemeAcquisitionRepository->find($id);
+        // Récupération du SA via le service
+        $sa = $this->saManager->getSystemeAcquisitionById($id);
 
         if (!$sa) {
             throw $this->createNotFoundException('Le système d\'acquisition #' . $id . ' n\'existe pas !');

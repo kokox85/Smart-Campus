@@ -136,7 +136,7 @@ class AppFixtures extends Fixture
         $demandeInstallation = new Demande();
         $demandeInstallation->setTypeDemande('installation');
         $demandeInstallation->setDateDemande(new \DateTime('-1 week'));
-        $demandeInstallation->setStatut('en-cours');
+        $demandeInstallation->setStatut('En cours');
         $demandeInstallation->setSalle($salleInstallation);
         $demandeInstallation->setSystemeAcquisition($saInstallation);
         $manager->persist($demandeInstallation);
@@ -174,7 +174,7 @@ class AppFixtures extends Fixture
         $demandeDesinstallation = new Demande();
         $demandeDesinstallation->setTypeDemande('désinstallation');
         $demandeDesinstallation->setDateDemande(new \DateTime('-3 days'));
-        $demandeDesinstallation->setStatut('en-cours');
+        $demandeDesinstallation->setStatut('En cours');
         $demandeDesinstallation->setSalle($salleDesinstallation);
         $demandeDesinstallation->setSystemeAcquisition($saADesinstaller);
         $manager->persist($demandeDesinstallation);

@@ -6,7 +6,6 @@
 
 {% block stylesheets %}
     {{ parent() }}
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 {% endblock %}
 
@@ -15,45 +14,43 @@
     :root {
         --primary-color: #4361ee;
         --secondary-color: #3f37c9;
-        --bg-color: #f8f9fa;
+        --bg-color: #f5f7fa;
         --card-bg: #ffffff;
-        --text-color: #2b2d42;
-        --border-radius: 12px;
-        --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --text-color: #2c3e50;
+        --border-radius: 24px;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     }
 
     body {
-        font-family: 'Nunito', sans-serif;
+        font-family: Arial, sans-serif;
         background-color: var(--bg-color);
         color: var(--text-color);
     }
 
     .container {
-        max-width: 1400px;
-        margin: 2em auto;
-        padding: 0 20px;
+        padding: 60px;
     }
-    
+
     .page-header {
-        text-align: center;
-        margin-bottom: 40px;
-        padding: 20px 0;
+        text-align: left;
+        margin-bottom: 50px;
     }
 
     .page-title {
-        color: var(--text-color);
+        color: #2c3e50;
         font-weight: 700;
-        font-size: 2.2em;
-        margin-bottom: 10px;
+        font-size: 2.5em;
+        margin-bottom: 20px;
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
         gap: 15px;
     }
-    
+
     .page-subtitle {
-        color: #6c757d;
-        font-size: 1.1em;
+        color: #7f8c8d;
+        font-size: 1.2em;
+        margin-left: 0;
     }
     
     .filter-card {
@@ -62,13 +59,13 @@
         padding: 30px;
         margin-bottom: 30px;
         box-shadow: var(--shadow);
-        border: 1px solid rgba(0,0,0,0.05);
+        border: 1px solid #f3f4f6;
     }
-    
+
     .form-group {
         margin-bottom: 20px;
     }
-    
+
     .form-group label {
         display: block;
         font-weight: 600;
@@ -76,25 +73,27 @@
         color: #4a5568;
         font-size: 0.95em;
     }
-    
+
     .form-group label i {
         margin-right: 8px;
         color: var(--primary-color);
         width: 20px;
         text-align: center;
     }
-    
+
     .form-control {
         width: 100%;
+        box-sizing: border-box;
         padding: 12px 15px;
         border: 1px solid #e2e8f0;
-        border-radius: 8px;
+        border-radius: 12px;
         font-size: 15px;
-        font-family: 'Nunito', sans-serif;
+        font-family: Arial, sans-serif;
         transition: all 0.3s ease;
         background-color: #f8fafc;
+        min-width: 0;
     }
-    
+
     .form-control:focus {
         outline: none;
         border-color: var(--primary-color);
@@ -104,9 +103,16 @@
     
     .form-row {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
         gap: 25px;
         margin-bottom: 25px;
+        align-items: end;
+    }
+
+    /* Force spécifique pour les champs date qui peuvent être capricieux sur certains navigateurs */
+    input[type="datetime-local"] {
+        width: 100%;
+        display: block;
     }
     
     .btn-primary {
@@ -114,7 +120,7 @@
         color: white;
         padding: 12px 35px;
         border: none;
-        border-radius: 30px;
+        border-radius: 16px;
         cursor: pointer;
         font-size: 16px;
         font-weight: 700;
@@ -124,27 +130,53 @@
         gap: 10px;
         box-shadow: 0 4px 6px rgba(67, 97, 238, 0.2);
     }
-    
+
     .btn-primary:hover {
         background-color: var(--secondary-color);
         transform: translateY(-2px);
         box-shadow: 0 6px 8px rgba(67, 97, 238, 0.3);
     }
-    
+
     .btn-center-wrapper {
-        text-align: center;
+        text-align: right;
     }
-    
+
+    /* NOUVEAU STYLE POUR LA BARRE D'ACTIONS RAPIDES */
+    .quick-filters {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        justify-content: flex-end;
+    }
+
+    .btn-filter {
+        background-color: white;
+        border: 1px solid #e2e8f0;
+        color: #64748b;
+        padding: 8px 16px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+    .btn-filter:hover {
+        background-color: #f1f5f9;
+        border-color: #cbd5e0;
+        color: var(--primary-color);
+    }
+
     .chart-container {
         background: var(--card-bg);
         border-radius: var(--border-radius);
         padding: 30px;
         box-shadow: var(--shadow);
         margin-bottom: 30px;
-        border: 1px solid rgba(0,0,0,0.05);
+        border: 1px solid #f3f4f6;
         transition: transform 0.3s ease;
     }
-    
+
     .chart-header {
         display: flex;
         justify-content: space-between;
@@ -153,9 +185,9 @@
         padding-bottom: 15px;
         border-bottom: 1px solid #edf2f7;
     }
-    
+
     .chart-title {
-        font-size: 1.4em;
+        font-size: 1.25rem;
         font-weight: 700;
         color: var(--text-color);
         display: flex;
@@ -185,42 +217,21 @@
         padding: 5px 12px;
         border-radius: 20px;
     }
-    
+
     .chart-wrapper {
         height: 400px;
         position: relative;
     }
-    
-    .no-data {
-        text-align: center;
-        padding: 80px 20px;
-        color: #a0aec0;
-        background: white;
-        border-radius: var(--border-radius);
-        box-shadow: var(--shadow);
-    }
-    
+
     .no-data i {
         font-size: 64px;
         margin-bottom: 20px;
         opacity: 0.5;
+        display: block;
     }
-    
-    .info-box {
-        background: #ebf8ff;
-        border: 1px solid #bee3f8;
-        padding: 15px 20px;
-        margin-bottom: 30px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        color: #2c5282;
-    }
-    
+
     .info-box i {
         font-size: 1.5em;
-        color: #3182ce;
     }
     
     .charts-grid {
@@ -233,7 +244,7 @@
         color: #4a5568;
         border: 1px solid #e2e8f0;
         padding: 6px 12px;
-        border-radius: 6px;
+        border-radius: 12px;
         cursor: pointer;
         font-size: 13px;
         font-weight: 600;
@@ -242,11 +253,33 @@
         align-items: center;
         gap: 6px;
     }
-    
+
     .zoom-btn:hover {
         background: #f7fafc;
         border-color: #cbd5e0;
         color: #2d3748;
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 80px 20px;
+        color: #a0aec0;
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        border: 1px solid #f3f4f6;
+    }
+
+    .info-box {
+        background: rgba(67, 97, 238, 0.05);
+        border: 1px solid rgba(67, 97, 238, 0.15);
+        padding: 15px 20px;
+        margin-bottom: 30px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: var(--primary-color);
     }
 </style>
 
@@ -262,6 +295,15 @@
     
     <!-- Carte contenant le formulaire -->
     <div class="filter-card">
+
+        <!-- NOUVEAU : BOUTONS DE FILTRE RAPIDE -->
+        <div class="quick-filters">
+            <button type="button" class="btn-filter" onclick="setPeriod('today')">Aujourd'hui</button>
+            <button type="button" class="btn-filter" onclick="setPeriod('week')">7 derniers jours</button>
+            <button type="button" class="btn-filter" onclick="setPeriod('month')">Ce mois</button>
+            <button type="button" class="btn-filter" onclick="setPeriod('year')">Cette année</button>
+        </div>
+
         {# Le formulaire envoie les données vers la route 'app_historique' en GET #}
         <form method="get" action="{{ path('app_historique') }}" id="filterForm">
             <div class="form-row">
@@ -424,6 +466,15 @@
         
         const charts = {}; // Pour stocker les instances de graphiques
         
+
+        function resetZoom(chartId) {
+            // On vérifie si le graphique existe dans notre objet global
+            if (charts[chartId]) {
+                // On appelle la méthode resetZoom du plugin
+                charts[chartId].resetZoom();
+            }
+        }
+        
         // ============================================================
         // 2. CONFIGURATION COMMUNE (DRY - Don't Repeat Yourself)
         // ============================================================
@@ -433,34 +484,47 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 interaction: {
-                    mode: 'index', // Affiche les infos de tous les points à la verticale de la souris
+                    mode: 'index',
                     intersect: false
                 },
                 plugins: {
                     legend: { position: 'top', align: 'end' },
-                    tooltip: { /* ... style des infobulles ... */ },
+                    tooltip: { },
                     zoom: {
                         zoom: {
-                            wheel: { enabled: true, speed: 0.1 }, // Zoom molette
-                            pinch: { enabled: true }, // Zoom tactile
-                            mode: 'x' // On zoome uniquement sur l'axe du temps (horizontal)
+                            wheel: { enabled: true, speed: 0.1 },
+                            pinch: { enabled: true },
+                            mode: 'x' 
                         },
-                        pan: { enabled: true, mode: 'x' }, // Déplacement glisser-déposer
-                        limits: { x: {min: 'original', max: 'original'} } // Empêche de sortir des données
+                        pan: { enabled: true, mode: 'x' },
+                        limits: { 
+                            x: {
+                                // Empêche de dézoomer (Zoom arrière) plus loin que les données d'origine
+                                min: 'original', 
+                                max: 'original',
+                                
+                                // Empêche de zoomer (Zoom avant) trop fort. 
+                                // On bloque ici à 5 minutes minimum (5 * 60 * 1000 ms)
+                                minRange: 100 * 60 * 1000 
+                            } 
+                        }
                     }
                 },
                 scales: {
                     x: {
-                        type: 'time', // Axe temporel
+                        type: 'time',
                         time: {
+                            // On configure les formats pour ne jamais afficher les secondes
                             displayFormats: {
-                                minute: 'HH:mm',
+                                minute: 'HH:mm', // Zoom max = Heure:Minute
                                 hour: 'dd/MM HH:mm',
                                 day: 'dd/MM'
-                            }
+                            },
+                            // Force l'unité minimale à la minute pour l'affichage des ticks
+                            minUnit: 'minute'
                         }
                     },
-                    y: { beginAtZero: false } // L'axe Y s'adapte aux données
+                    y: { beginAtZero: false }
                 }
             };
         }
@@ -660,6 +724,54 @@
         const minutes = String(date.getMinutes()).padStart(2, '0');
         
         return `${year}-${month}-${day}T${hours}:${minutes}`;
+    }
+
+    // NOUVELLE FONCTION POUR GÉRER LES CLICK
+    function setPeriod(period) {
+        const dateDebutInput = document.getElementById('date_debut');
+        const dateFinInput = document.getElementById('date_fin');
+        const now = new Date();
+        
+        let start = new Date(now);
+        let end = new Date(now);
+
+        // Fin de la période toujours à maintenant (ou fin de journée selon logique)
+        // Ici on met la fin à l'instant T + marge ou fin de journée
+        end.setHours(23, 59, 0, 0);
+
+        switch(period) {
+            case 'today':
+                // Début de la journée à 00:00
+                start.setHours(0, 0, 0, 0);
+                break;
+            
+            case 'week':
+                // Il y a 7 jours
+                start.setDate(now.getDate() - 7);
+                start.setHours(0, 0, 0, 0);
+                break;
+
+            case 'month':
+                // 1er jour du mois courant
+                start.setDate(1);
+                start.setHours(0, 0, 0, 0);
+                break;
+
+            case 'year':
+                // 1er Janvier de l'année courante
+                start.setMonth(0, 1); // Janvier = 0, 1er jour
+                start.setHours(0, 0, 0, 0);
+                break;
+        }
+
+        dateDebutInput.value = formatDateTimeLocal(start);
+        dateFinInput.value = formatDateTimeLocal(end);
+
+        // Soumettre le formulaire automatiquement si une salle est déjà sélectionnée
+        const salleSelect = document.getElementById('salle');
+        if (salleSelect.value) {
+            document.getElementById('filterForm').submit();
+        }
     }
 </script>
 {% endblock %}

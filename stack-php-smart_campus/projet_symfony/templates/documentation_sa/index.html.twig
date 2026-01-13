@@ -5,97 +5,141 @@
 {% block body %}
 <style>
     .documentation-container {
-        max-width: 1200px;
-        margin: 2rem auto;
-        padding: 20px;
-        background: white;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        border-radius: 8px;
+        font-family: Arial, sans-serif;
+        background-color: #f5f7fa;
+        min-height: calc(100vh - 60px);
+        padding: 60px;
     }
-    
+
     .doc-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 30px;
-        padding-bottom: 20px;
-        border-bottom: 2px solid #e0e0e0;
+        margin-bottom: 50px;
     }
-    
+
     .doc-header h1 {
         color: #2c3e50;
-        margin: 0;
+        font-size: 2.5em;
+        margin-bottom: 20px;
+        text-align: left;
+        margin-left: 0;
+        display: flex;
+        align-items: center;
+        gap: 15px;
     }
-    
-    .back-button {
-        background: #6c757d;
-        color: white;
-        padding: 10px 20px;
-        text-decoration: none;
-        border-radius: 5px;
-        transition: background 0.3s;
-    }
-    
-    .back-button:hover {
-        background: #5a6268;
-    }
-    
-    .pdf-links {
-        background: #f8f9fa;
-        padding: 20px;
-        border-radius: 8px;
+
+    .doc-subtitle {
+        text-align: left;
+        color: #7f8c8d;
+        font-size: 1.2em;
         margin-bottom: 30px;
     }
-    
+
+    .back-button {
+        background: #6ba6b6;
+        color: white;
+        padding: 12px 24px;
+        text-decoration: none;
+        border-radius: 16px;
+        font-weight: 700;
+        font-size: 0.875rem;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .back-button:hover {
+        background: #5a95a5;
+        transform: translateY(-2px);
+    }
+
+    .pdf-links {
+        background: white;
+        border-radius: 24px;
+        padding: 30px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        border: 1px solid #f3f4f6;
+        margin-bottom: 30px;
+    }
+
     .pdf-links h3 {
         color: #2c3e50;
+        font-size: 1.25rem;
+        font-weight: 700;
         margin-top: 0;
-        margin-bottom: 15px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
     }
-    
+
+    .resources-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+    }
+
     .pdf-link {
-        display: inline-block;
-        background: #dc3545;
-        color: white;
-        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(231, 76, 60, 0.1);
+        color: #e74c3c;
+        padding: 16px 20px;
         text-decoration: none;
-        border-radius: 5px;
-        margin-right: 10px;
-        margin-bottom: 10px;
-        transition: background 0.3s;
+        border-radius: 16px;
+        font-weight: 600;
+        font-size: 0.9em;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(231, 76, 60, 0.2);
     }
-    
+
     .pdf-link:hover {
-        background: #c82333;
+        background: #e74c3c;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
     }
-    
-    .pdf-link::before {
-        content: "";
-        display: inline-block;
+
+    .pdf-link svg {
         width: 20px;
         height: 20px;
-        margin-right: 8px;
-        background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>');
-        background-size: contain;
-        background-repeat: no-repeat;
-        vertical-align: middle;
+        flex-shrink: 0;
     }
-    
+
     .code-link {
-        display: inline-block;
-        background: #28a745;
-        color: white;
-        padding: 10px 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(46, 204, 113, 0.1);
+        color: #2ecc71;
+        padding: 16px 20px;
         text-decoration: none;
-        border-radius: 5px;
-        margin-right: 10px;
-        margin-bottom: 10px;
-        transition: background 0.3s;
-        font-weight: bold;
+        border-radius: 16px;
+        font-weight: 600;
+        font-size: 0.9em;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(46, 204, 113, 0.2);
     }
-    
+
     .code-link:hover {
-        background: #218838;
+        background: #2ecc71;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(46, 204, 113, 0.3);
+    }
+
+    .code-link svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+
+    .content-card {
+        background: white;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        border: 1px solid #f3f4f6;
     }
     
     .markdown-content {
@@ -205,36 +249,62 @@
 <div class="documentation-container">
     <div class="doc-header">
         <h1>
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 10px;">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="#2c3e50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke="#2c3e50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 <path d="M8 7h8M8 11h5" stroke="#2c3e50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
             Documentation Système d'Acquisition
         </h1>
-        <a href="{{ path('app_gestion_sa') }}" class="back-button">← Retour à Gestion des SA</a>
+        <p class="doc-subtitle">Guide complet d'installation et d'utilisation des capteurs SA</p>
+        <a href="{{ path('app_gestion_sa') }}" class="back-button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
+            Retour à Gestion des SA
+        </a>
     </div>
-    
+
     <div class="pdf-links">
         <h3>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 8px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke="#2c3e50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
             Documents et Ressources à télécharger
         </h3>
-        <a href="/docs/GUIDE-INSTALLATION-SA.pdf" class="pdf-link" target="_blank">Guide d'Installation SA</a>
-        <a href="/docs/Présentation technique — Système d'Acquisition (SA).pdf" class="pdf-link" target="_blank">Présentation Technique SA</a>
-        <a href="/sa-documentation/code_sa_complet.zip" class="code-link" download>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-right: 8px;">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M3 10h3v4H3zM18 10h3v4h-3z" fill="white"/>
-            </svg>
-            Code Complet du SA (ZIP)
-        </a>
+        <div class="resources-grid">
+            <a href="/docs/GUIDE-INSTALLATION-SA.pdf" class="pdf-link" target="_blank">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="12" y1="18" x2="12" y2="12"/>
+                    <line x1="9" y1="15" x2="15" y2="15"/>
+                </svg>
+                Guide d'Installation SA
+            </a>
+            <a href="/docs/Présentation technique — Système d'Acquisition (SA).pdf" class="pdf-link" target="_blank">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="12" y1="18" x2="12" y2="12"/>
+                    <line x1="9" y1="15" x2="15" y2="15"/>
+                </svg>
+                Présentation Technique SA
+            </a>
+            <a href="/sa-documentation/code_sa_complet.zip" class="code-link" download>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                    <path d="M3 10h3v4H3zM18 10h3v4h-3z" fill="currentColor"/>
+                </svg>
+                Code Complet du SA (ZIP)
+            </a>
+        </div>
     </div>
-    
-    <div class="markdown-content" id="markdown-render">
-        <!-- Le contenu Markdown sera rendu ici par JavaScript -->
+
+    <div class="content-card">
+        <div class="markdown-content" id="markdown-render">
+            <!-- Le contenu Markdown sera rendu ici par JavaScript -->
+        </div>
     </div>
 </div>
 

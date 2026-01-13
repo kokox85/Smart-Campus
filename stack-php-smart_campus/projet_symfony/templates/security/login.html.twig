@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Connexion - Smart Campus</title>
+    <link rel="icon" type="image/png" href="/img/logo_smart_campus.png?v=1">
     <style>
         * {
             margin: 0;
@@ -13,22 +14,30 @@
 
         body {
             font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #6ba6b6 0%, #4a8a9a 100%);
+            background-color: #f5f7fa;
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
         }
 
         .login-container {
+            padding: 60px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .login-card {
             background: white;
-            border-radius: 12px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            border-radius: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f3f4f6;
             width: 100%;
-            max-width: 450px;
-            padding: 50px 40px;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 50px;
+        }
+
+        .header-section {
             text-align: center;
+            margin-bottom: 40px;
         }
 
         .logo {
@@ -41,29 +50,29 @@
         }
 
         h1 {
-            color: #333;
-            font-size: 1.8em;
+            color: #2c3e50;
+            font-size: 2.5em;
             margin-bottom: 10px;
         }
 
         .subtitle {
-            color: #666;
-            margin-bottom: 40px;
-            font-size: 0.95em;
+            color: #7f8c8d;
+            font-size: 1.1em;
+            margin-bottom: 20px;
         }
 
         .alert {
             padding: 12px 20px;
-            border-radius: 6px;
+            border-radius: 12px;
             margin-bottom: 25px;
             text-align: left;
             font-size: 0.9em;
         }
 
         .alert-danger {
-            background-color: #fee;
-            color: #c33;
-            border: 1px solid #fcc;
+            background-color: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.2);
         }
 
         .form-group {
@@ -73,26 +82,29 @@
 
         label {
             display: block;
-            color: #333;
-            font-weight: bold;
+            color: #2c3e50;
+            font-weight: 600;
             margin-bottom: 8px;
             font-size: 0.95em;
         }
 
         input[type="email"],
-        input[type="password"] {
+        input[type="password"],
+        input[type="text"] {
             width: 100%;
             padding: 14px 18px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
             font-size: 1em;
             transition: border-color 0.3s;
         }
 
         input[type="email"]:focus,
-        input[type="password"]:focus {
+        input[type="password"]:focus,
+        input[type="text"]:focus {
             outline: none;
             border-color: #6ba6b6;
+            box-shadow: 0 0 0 3px rgba(107, 166, 182, 0.1);
         }
 
         .btn-login {
@@ -101,56 +113,41 @@
             background: #6ba6b6;
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 16px;
             font-size: 1.1em;
-            font-weight: bold;
+            font-weight: 700;
             cursor: pointer;
-            transition: background 0.3s;
+            transition: all 0.3s ease;
             margin-top: 10px;
         }
 
         .btn-login:hover {
             background: #5a95a5;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(107, 166, 182, 0.3);
         }
 
-        .info-box {
-            margin-top: 40px;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 8px;
-            border-left: 4px solid #6ba6b6;
+        .forgot-password {
+            text-align: center;
+            margin-top: 20px;
         }
 
-        .info-box h3 {
+        .forgot-password a {
             color: #6ba6b6;
-            font-size: 1em;
-            margin-bottom: 15px;
+            text-decoration: none;
+            font-size: 0.95em;
+            font-weight: 600;
         }
 
-        .credentials {
-            text-align: left;
-            font-size: 0.9em;
-            line-height: 1.8;
-        }
-
-        .credentials strong {
-            color: #333;
-        }
-
-        .credentials code {
-            background: #e9ecef;
-            padding: 2px 6px;
-            border-radius: 3px;
-            font-family: 'Courier New', monospace;
-            color: #495057;
+        .forgot-password a:hover {
+            text-decoration: underline;
         }
 
         .password-wrapper {
             position: relative;
         }
 
-        .password-wrapper input[type="password"],
-        .password-wrapper input[type="text"] {
+        .password-wrapper input {
             padding-right: 50px;
         }
 
@@ -180,28 +177,27 @@
         }
 
         .back-button {
-            position: absolute;
+            position: fixed;
             top: 20px;
             left: 20px;
-            background: rgba(255, 255, 255, 0.9);
-            border: none;
-            border-radius: 8px;
+            background: white;
+            border: 1px solid #f3f4f6;
+            border-radius: 12px;
             padding: 10px 15px;
             cursor: pointer;
             display: flex;
             align-items: center;
             gap: 8px;
-            color: #333;
-            font-weight: bold;
+            color: #2c3e50;
+            font-weight: 600;
             text-decoration: none;
-            transition: all 0.3s;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
         }
 
         .back-button:hover {
-            background: white;
             transform: translateX(-3px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
 
         .back-button svg {
@@ -220,92 +216,71 @@
     </a>
 
     <div class="login-container">
-        <div class="logo">
-            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="3" y="3" width="7" height="7" rx="1" stroke="#6ba6b6" stroke-width="2" fill="none"/>
-                <rect x="14" y="3" width="7" height="7" rx="1" stroke="#6ba6b6" stroke-width="2" fill="none"/>
-                <rect x="3" y="14" width="7" height="7" rx="1" stroke="#6ba6b6" stroke-width="2" fill="none"/>
-                <rect x="14" y="14" width="7" height="7" rx="1" stroke="#6ba6b6" stroke-width="2" fill="none"/>
-                <circle cx="6.5" cy="6.5" r="1.5" fill="#6ba6b6"/>
-                <circle cx="17.5" cy="6.5" r="1.5" fill="#6ba6b6"/>
-                <circle cx="6.5" cy="17.5" r="1.5" fill="#6ba6b6"/>
-                <circle cx="17.5" cy="17.5" r="1.5" fill="#6ba6b6"/>
-            </svg>
-        </div>
-
-        <h1>Smart Campus</h1>
-        <p class="subtitle">Connectez-vous à votre espace</p>
-
-        {% if error %}
-            <div class="alert alert-danger">
-                {% if error.messageKey == 'Invalid credentials.' %}
-                    Email ou mot de passe incorrect
-                {% else %}
-                    {{ error.messageKey|trans(error.messageData, 'security') }}
-                {% endif %}
-            </div>
-        {% endif %}
-
-        <form method="post">
-            <div class="form-group">
-                <label for="username">Email</label>
-                <input type="email" 
-                       id="username" 
-                       name="_username" 
-                       value="{{ last_username }}" 
-                       required 
-                       autofocus
-                       placeholder="votre.email@smartcampus.fr">
-            </div>
-
-            <div class="form-group">
-                <label for="password">Mot de passe</label>
-                <div class="password-wrapper">
-                    <input type="password" 
-                           id="password" 
-                           name="_password" 
-                           required
-                           placeholder="••••••••">
-                    <button type="button" class="toggle-password" onclick="togglePassword('password')">
-                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <circle cx="12" cy="12" r="3" stroke-width="2"/>
-                        </svg>
-                    </button>
+        <div class="login-card">
+            <div class="header-section">
+                <div class="logo">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="3" y="3" width="7" height="7" rx="1" stroke="#6ba6b6" stroke-width="2" fill="none"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1" stroke="#6ba6b6" stroke-width="2" fill="none"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1" stroke="#6ba6b6" stroke-width="2" fill="none"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1" stroke="#6ba6b6" stroke-width="2" fill="none"/>
+                        <circle cx="6.5" cy="6.5" r="1.5" fill="#6ba6b6"/>
+                        <circle cx="17.5" cy="6.5" r="1.5" fill="#6ba6b6"/>
+                        <circle cx="6.5" cy="17.5" r="1.5" fill="#6ba6b6"/>
+                        <circle cx="17.5" cy="17.5" r="1.5" fill="#6ba6b6"/>
+                    </svg>
                 </div>
+
+                <h1>Smart Campus</h1>
+                <p class="subtitle">Connectez-vous à votre espace</p>
             </div>
 
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            {% if error %}
+                <div class="alert alert-danger">
+                    {% if error.messageKey == 'Invalid credentials.' %}
+                        Email ou mot de passe incorrect
+                    {% else %}
+                        {{ error.messageKey|trans(error.messageData, 'security') }}
+                    {% endif %}
+                </div>
+            {% endif %}
 
-            <button type="submit" class="btn-login">Se connecter</button>
-        </form>
+            <form method="post">
+                <div class="form-group">
+                    <label for="username">Email</label>
+                    <input type="email"
+                           id="username"
+                           name="_username"
+                           value="{{ last_username }}"
+                           required
+                           autofocus
+                           placeholder="votre.email@smartcampus.fr">
+                </div>
 
-        <div style="text-align: center; margin-top: 20px;">
-            <a href="{{ path('app_forgot_password') }}" style="color: #6ba6b6; text-decoration: none; font-size: 0.95em;">
-                Mot de passe oublié ?
-            </a>
-        </div>
+                <div class="form-group">
+                    <label for="password">Mot de passe</label>
+                    <div class="password-wrapper">
+                        <input type="password"
+                               id="password"
+                               name="_password"
+                               required
+                               placeholder="••••••••">
+                        <button type="button" class="toggle-password" onclick="togglePassword('password')">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="12" cy="12" r="3" stroke-width="2"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
 
-        <div class="info-box">
-            <h3>Comptes de test disponibles</h3>
-            <div class="credentials">
-                <strong>Chargé de Mission (CM):</strong><br>
-                Email: <code>chargerdemission@yahoo.com</code><br>
-                Mot de passe: <code>password123</code>
-                <br><br>
-                <strong>Technicien:</strong><br>
-                Email: <code>technicien.smartcampus@yahoo.com</code><br>
-                Mot de passe: <code>password123</code>
-            </div>
-            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #dee2e6;">
-                <small style="color: #666; display: block; margin-bottom: 10px;">
-                    Mot de passe modifié ? Réinitialisez les comptes :
-                </small>
-                <a href="{{ path('app_reset_default_passwords') }}" 
-                   style="display: inline-block; padding: 8px 16px; background: #f39c12; color: white; text-decoration: none; border-radius: 6px; font-size: 0.85em; font-weight: bold;"
-                   onclick="return confirm('Réinitialiser les mots de passe des comptes de test à \'password123\' ?');">
-                    🔄 Réinitialiser les mots de passe
-                </a>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <button type="submit" class="btn-login">Se connecter</button>
+            </form>
+
+            <div class="forgot-password">
+                <a href="{{ path('app_forgot_password') }}">Mot de passe oublié ?</a>
             </div>
         </div>
     </div>
@@ -314,7 +289,7 @@
         function togglePassword(inputId) {
             const input = document.getElementById(inputId);
             const button = input.nextElementSibling;
-            
+
             if (input.type === 'password') {
                 input.type = 'text';
                 button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke-width="2"/><line x1="1" y1="1" x2="23" y2="23" stroke-width="2" stroke-linecap="round"/></svg>';

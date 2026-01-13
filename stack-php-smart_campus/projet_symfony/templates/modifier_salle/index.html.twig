@@ -1,140 +1,239 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Modifier une salle{% endblock %}
+{# Titre de l'onglet #}
+{% block title %}Modifier la salle {{ salle.nomSalle }}{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
     <style>
         .page-container {
-            font-family: Arial, sans-serif;
-            background-color: #f5f7fa;
-            text-align: center;
-            padding: 60px;
-            min-height: calc(100vh - 60px);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            padding: 40px 60px;
+            min-height: calc(100vh - 100px);
         }
 
-        .page-container h1 {
-            font-size: 2em;
-            font-weight: bold;
-            margin-bottom: 40px;
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
         }
 
-        .page-container .card {
-            background-color: #8ecae6;
-            padding: 40px;
-            border-radius: 20px;
-            max-width: 1000px;
-            margin: 0 auto;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        .page-header h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: #2c3e50; /* Couleur uniforme pour tout le titre */
+            margin: 0;
         }
 
-        .page-container p {
-            font-size: 1.1em;
-            margin-bottom: 20px;
-        }
-
-        .page-container label {
-            font-size: 1.1em;
-            display: block;
-            text-align: left;
-            margin: 10px auto 5px;
-            max-width: 500px;
-        }
-
-        .page-container input {
-            padding: 10px;
-            width: 80%;
-            max-width: 500px;
-            border-radius: 5px;
+        /* Boutons */
+        .btn {
+            padding: 12px 24px;
+            font-size: 0.95rem;
+            font-weight: 600;
             border: none;
-            background-color: #e0e0e0;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        .page-container button {
-            background-color: #4caf50;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            padding: 15px 30px;
-            font-size: 1em;
+            border-radius: 12px;
             cursor: pointer;
-            transition: background-color 0.3s;
-            width: 80%;
-            max-width: 600px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
 
-        .page-container button:hover {
-            background-color: #43a047;
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
         }
 
-        .page-container .message {
-            font-weight: bold;
-            margin-top: 20px;
+        .btn-primary {
+            background: linear-gradient(135deg, #6ba6b6 0%, #5a95a5 100%);
+            color: white;
         }
 
-        .page-container .message.success {
-            color: green;
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            width: 100%;
+            justify-content: center;
+            margin-top: 10px;
         }
 
-        .page-container .message.error {
-            color: red;
+        /* Card de formulaire */
+        .form-section {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #6ba6b6;
+        }
+
+        .section-header svg {
+            width: 28px;
+            height: 28px;
+            color: #6ba6b6;
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #6c757d;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 1rem;
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            background-color: #f8f9fa;
+            color: #2c3e50;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #6ba6b6;
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(107, 166, 182, 0.1);
+        }
+
+        /* Alertes */
+        .alert {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .alert-success { background-color: #d4edda; color: #155724; border-left: 4px solid #2ecc71; }
+        .alert-error { background-color: #f8d7da; color: #721c24; border-left: 4px solid #e74c3c; }
+
+        @media (max-width: 768px) {
+            .page-container { padding: 20px; }
+            .form-section { padding: 24px; }
         }
     </style>
 {% endblock %}
 
 {% block body %}
-<div class="page-container">
-    <h1>Modifier la salle {{ salle.nomSalle ?? 'Inconnue' }}</h1>
+    <div class="page-container">
+        <div class="page-header">
+            {# Le nom de la salle est maintenant inclus simplement dans le h1 #}
+            <h1>Modifier la salle {{ salle.nomSalle }}</h1>
 
-    <div class="card">
-        <p>Remplissez les informations de la salle à modifier dans la base de données</p>
+            <div class="header-actions">
+                <a href="{{ path('app_info_salle', {'nomSalle': salle.nomSalle}) }}" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                    Annuler
+                </a>
+            </div>
+        </div>
 
-        {# Formulaire de modification de salle #}
-        <form method="post" action="{{ path('app_modifier_salle', {'nom_salle': salle.nomSalle}) }}" onsubmit="return confirmerModifier();">
-            <label for="nom_salle">Nom de la salle :</label>
-            <input type="text" id="nom_salle" name="nom_salle" value="{{ salle.nomSalle }}" required>
-
-            <label for="etage">Étage :</label>
-            <select id="etage" name="etage" required style="padding: 10px; width: 80%; max-width: 500px; border-radius: 5px; border: none; background-color: #e0e0e0; margin-bottom: 20px;">
-                {% for etage in etages %}
-                    <option value="{{ etage.numeroEtage }}" {{ salle.etage.numeroEtage == etage.numeroEtage ? 'selected' : '' }}>
-                        Étage {{ etage.numeroEtage }}
-                    </option>
-                {% endfor %}
-            </select>
-
-            <label for="nb_fenetres">Nombre de fenêtres :</label>
-            <input type="number" id="nb_fenetres" name="nb_fenetres" value="{{ salle.nombreFenetre }}" required>
-
-            <label for="exposition">Exposition :</label>
-            <select id="exposition" name="exposition" required style="padding: 10px; width: 80%; max-width: 500px; border-radius: 5px; border: none; background-color: #e0e0e0; margin-bottom: 20px;">
-                <option value="nord" {{ salle.exposition == 'nord' ? 'selected' : '' }}>Nord</option>
-                <option value="sud" {{ salle.exposition == 'sud' ? 'selected' : '' }}>Sud</option>
-            </select>
-
-            <button type="submit">Confirmer les modifications</button>
-        </form>
+        {# Flash messages #}
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                {{ message }}
+            </div>
+        {% endfor %}
 
         {% for message in app.flashes('error') %}
-            <div class="message error">
+            <div class="alert alert-error">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 {{ message }}
             </div>
         {% endfor %}
 
-        {% for message in app.flashes('success') %}
-            <div class="message success">
-                {{ message }}
+        <div class="form-section">
+            <div class="section-header">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+                <h2>Configuration générale</h2>
             </div>
-        {% endfor %}
+
+            <form method="post" action="{{ path('app_modifier_salle', {'nom_salle': salle.nomSalle}) }}" onsubmit="return confirmerModifier();">
+
+                <div class="form-group">
+                    <label for="nom_salle">Nom de la salle</label>
+                    <input type="text" id="nom_salle" name="nom_salle" class="form-control" value="{{ salle.nomSalle }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="etage">Localisation (Étage & Bâtiment)</label>
+                    <select id="etage" name="etage" class="form-control" required>
+                        {% for etage in etages %}
+                            <option value="{{ etage.numeroEtage }}" {{ (salle.etage and salle.etage.numeroEtage == etage.numeroEtage) ? 'selected' : '' }}>
+                                Étage {{ etage.numeroEtage }} - {{ etage.batiment.nomBatiment }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="nb_fenetres">Nombre de fenêtres</label>
+                    <input type="number" id="nb_fenetres" name="nb_fenetres" class="form-control" value="{{ salle.nombreFenetre }}" required min="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="exposition">Exposition</label>
+                    <select id="exposition" name="exposition" class="form-control" required>
+                        <option value="nord" {{ salle.exposition == 'nord' ? 'selected' : '' }}>Nord</option>
+                        <option value="sud" {{ salle.exposition == 'sud' ? 'selected' : '' }}>Sud</option>
+                        <option value="est" {{ salle.exposition == 'est' ? 'selected' : '' }}>Est</option>
+                        <option value="ouest" {{ salle.exposition == 'ouest' ? 'selected' : '' }}>Ouest</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-success">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Enregistrer les modifications
+                </button>
+            </form>
+        </div>
     </div>
 
     <script>
         function confirmerModifier() {
-            return confirm("Voulez-vous vraiment modifier cette salle ?");
+            return confirm("Voulez-vous vraiment appliquer ces modifications à la salle ?");
         }
     </script>
-</div>
 {% endblock %}
-

@@ -373,15 +373,13 @@
 
         /* Menu d'actions */
         .action-menu {
-            position: absolute;
+            position: fixed;
             background: white;
             border-radius: 16px;
             box-shadow: 0 8px 32px rgba(0,0,0,0.15);
             display: none;
-            z-index: 1000;
+            z-index: 9999;
             min-width: 200px;
-            top: 100%;
-            right: 0;
             overflow: hidden;
         }
 
@@ -587,7 +585,7 @@
         <div class="filter-buttons">
             <button class="filter-btn" onclick="changeView('all')">Tout</button>
             <button class="filter-btn active" onclick="changeView('installes')">SA installés</button>
-            <button class="filter-btn" onclick="changeView('stock')">Réserve & atelier</button>
+            <button class="filter-btn" onclick="changeView('stock')">Réserve</button>
             <button class="filter-btn" onclick="changeView('interventions')">Interventions</button>
         </div>
 
@@ -624,7 +622,7 @@
             </thead>
             <tbody id="tableBody">
                 {% for sa in sas %}
-                    <tr data-etat="{{ sa.getEtat() ? sa.getEtat() : '' }}" onclick="goToSaInfo({{ sa.id }})">
+                    <tr data-etat="{{ sa.getEtat() ? sa.getEtat() : '' }}" data-sa-id="{{ sa.id }}" class="table-row-clickable">
                         <td>#{{ sa.id }}</td>
                         <td>{{ sa.getSalle() and sa.getSalle().getEtage() and sa.getSalle().getEtage().getBatiment() ? sa.getSalle().getEtage().getBatiment().getNomBatiment() : '—' }}</td>
                         <td class="column-salle">{{ sa.getSalle() ? sa.getSalle().getNomSalle() : '—' }}</td>
@@ -676,7 +674,7 @@
                                 {{ etat ? etat : '—' }}
                             {% endif %}
                         </td>
-                        <td onclick="event.stopPropagation();">
+                        <td class="action-cell">
                             <button class="btn-action" onclick="showActions(event, {{ sa.id }})">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <circle cx="12" cy="5" r="2" fill="currentColor"/>
@@ -686,7 +684,10 @@
                             </button>
                             <div class="action-menu" id="menu-{{ sa.id }}">
                                 <div class="action-menu-item" onclick="viewInformations({{ sa.id }})">Informations</div>
-                                <div class="action-menu-item" onclick="viewDemande({{ sa.id }})">Voir demande</div>
+                                
+                                {% if sa.getEtat() == 'à-installer' or sa.getEtat() == 'à-désinstaller' %}
+                                    <div class="action-menu-item" onclick="viewDemande({{ sa.id }})">Voir demande</div>
+                                {% endif %}
                                 
                                 {% if sa.getEtat() == 'installé-hs' %}
                                     <div class="action-menu-item" onclick="changeEtat({{ sa.id }}, 'installé-opérationnel')">Marquer opérationnel</div>
@@ -755,7 +756,15 @@
         document.querySelectorAll('.filter-btn').forEach(btn => {
             btn.classList.remove('active');
         });
-        event.target.classList.add('active');
+        
+        // Trouver et activer le bouton correspondant à la vue
+        const buttons = document.querySelectorAll('.filter-btn');
+        buttons.forEach(btn => {
+            const btnOnClick = btn.getAttribute('onclick');
+            if (btnOnClick && btnOnClick.includes("'" + view + "'")) {
+                btn.classList.add('active');
+            }
+        });
 
         // Gérer l'affichage de la colonne Salle
         const salleColumns = document.querySelectorAll('.column-salle');
@@ -945,11 +954,16 @@
         
         // Afficher le menu pour ce SA
         const menu = document.getElementById('menu-' + saId);
+        const button = event.currentTarget;
+        const buttonRect = button.getBoundingClientRect();
+        
+        // Positionner le menu à gauche du bouton
+        const menuLeft = buttonRect.left - 210; // 200px (largeur) + 10px (marge)
+        const menuTop = buttonRect.top;
+        
+        menu.style.left = menuLeft + 'px';
+        menu.style.top = menuTop + 'px';
         menu.classList.add('show');
-    }
-
-    function goToSaInfo(saId) {
-        window.location.href = '/info-sa/' + saId;
     }
 
     function viewInformations(saId) {
@@ -965,8 +979,9 @@
     }
 
     function deleteSa(saId) {
-        console.log('Supprimer le SA #' + saId);
-        // TODO: Implémenter la suppression
+        if (confirm('Êtes-vous sûr de vouloir supprimer le SA #' + saId + ' ?')) {
+            window.location.href = '/gestion-sa/delete/' + saId;
+        }
         closeAllMenus();
     }
 
@@ -980,6 +995,11 @@
     document.addEventListener('click', () => {
         closeAllMenus();
     });
+
+    // Fermer les menus au scroll
+    document.addEventListener('scroll', () => {
+        closeAllMenus();
+    }, true); // true pour capturer le scroll dans tous les conteneurs
 
     // Tri de tableau
     let sortDirection = {};
@@ -1039,6 +1059,9 @@
         // Réinsérer les lignes triées
         rows.forEach(row => tbody.appendChild(row));
         
+        // Mettre à jour allRows avec le nouvel ordre trié
+        allRows = Array.from(tbody.querySelectorAll('tr')).filter(row => row.cells.length > 1);
+        
         // Mettre à jour la pagination après le tri
         updatePagination();
     }
@@ -1058,6 +1081,21 @@
             
             header.addEventListener('click', function() {
                 sortTable(column, header.getAttribute('data-type'), header);
+            });
+        });
+        
+        // Rendre les lignes cliquables sauf la colonne Actions
+        document.querySelectorAll('.table-row-clickable').forEach(row => {
+            row.addEventListener('click', function(event) {
+                // Ne pas déclencher si on clique dans la colonne Actions
+                if (event.target.closest('.action-cell')) {
+                    return;
+                }
+                
+                const saId = this.getAttribute('data-sa-id');
+                if (saId) {
+                    viewInformations(saId);
+                }
             });
         });
     });

@@ -150,4 +150,33 @@ class SystemeAcquisitionManager
 
         return $stats;
     }
+
+    /**
+     * Supprime un système d'acquisition
+     * Ne peut supprimer que les SA en stock (stock-disponible ou stock-hs)
+     * 
+     * @param SystemeAcquisition $sa
+     * @return array Tableau avec 'success' (bool) et 'message' (string)
+     */
+    public function deleteSystemeAcquisition(SystemeAcquisition $sa): array
+    {
+        $etat = $sa->getEtat();
+        
+        // Vérifier que le SA est bien en stock
+        if ($etat !== 'stock-disponible' && $etat !== 'stock-hs') {
+            return [
+                'success' => false,
+                'message' => 'Impossible de supprimer ce SA : il doit être en stock (stock-disponible ou stock-hs).'
+            ];
+        }
+
+        $saId = $sa->getId();
+        $this->em->remove($sa);
+        $this->em->flush();
+
+        return [
+            'success' => true,
+            'message' => "Le SA #$saId a été supprimé avec succès."
+        ];
+    }
 }

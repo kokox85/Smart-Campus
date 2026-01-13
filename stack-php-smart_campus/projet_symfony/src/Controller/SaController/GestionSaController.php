@@ -66,4 +66,19 @@ final class GestionSaController extends AbstractController
         
         return $this->redirectToRoute('app_gestion_sa');
     }
+
+    #[Route('/gestion-sa/delete/{id}', name: 'app_gestion_sa_delete')]
+    public function delete(SystemeAcquisition $sa): Response
+    {
+        // Utiliser le service pour supprimer le SA
+        $result = $this->saManager->deleteSystemeAcquisition($sa);
+        
+        if ($result['success']) {
+            $this->addFlash('success', $result['message']);
+        } else {
+            $this->addFlash('error', $result['message']);
+        }
+        
+        return $this->redirectToRoute('app_gestion_sa');
+    }
 }

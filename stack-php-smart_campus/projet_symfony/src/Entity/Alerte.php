@@ -17,12 +17,20 @@ class Alerte
     #[ORM\JoinColumn(nullable: false)]
     private ?Salle $salle = null;
 
-    #[ORM\OneToOne(inversedBy: 'alerte', cascade: ['persist', 'remove'])]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?Donnees $donnee = null;
+    #[ORM\Column(length: 50)]
+    private ?string $nomCapteur = null;
+
+    #[ORM\Column]
+    private ?float $valeur = null;
 
     #[ORM\Column(length: 50)]
     private ?string $criticite = null;
+
+    #[ORM\Column(type: 'datetime')]
+    private ?\DateTimeInterface $dateCapture = null;
+
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?string $tendance = null; // 'haut' ou 'bas'
 
     public function getId(): ?int
     {
@@ -41,14 +49,38 @@ class Alerte
         return $this;
     }
 
-    public function getDonnee(): ?Donnees
+    public function getNomCapteur(): ?string
     {
-        return $this->donnee;
+        return $this->nomCapteur;
     }
 
-    public function setDonnee(Donnees $donnee): static
+    public function setNomCapteur(string $nomCapteur): static
     {
-        $this->donnee = $donnee;
+        $this->nomCapteur = $nomCapteur;
+
+        return $this;
+    }
+
+    public function getValeur(): ?float
+    {
+        return $this->valeur;
+    }
+
+    public function setValeur(float $valeur): static
+    {
+        $this->valeur = $valeur;
+
+        return $this;
+    }
+
+    public function getDateCapture(): ?\DateTimeInterface
+    {
+        return $this->dateCapture;
+    }
+
+    public function setDateCapture(\DateTimeInterface $dateCapture): static
+    {
+        $this->dateCapture = $dateCapture;
 
         return $this;
     }
@@ -61,6 +93,30 @@ class Alerte
     public function setCriticite(string $criticite): static
     {
         $this->criticite = $criticite;
+
+        return $this;
+    }
+
+    public function getTendance(): ?string
+    {
+        return $this->tendance;
+    }
+
+    public function setTendance(?string $tendance): static
+    {
+        $this->tendance = $tendance;
+
+        return $this;
+    }
+
+    /**
+     * Méthode helper pour créer une alerte à partir d'un CaptureDTO
+     */
+    public function setFromCaptureDTO($captureDTO): static
+    {
+        $this->setNomCapteur($captureDTO->getNom());
+        $this->setValeur($captureDTO->getValeur());
+        $this->setDateCapture($captureDTO->getDateCapture());
 
         return $this;
     }

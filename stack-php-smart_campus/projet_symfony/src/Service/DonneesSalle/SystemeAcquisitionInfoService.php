@@ -7,10 +7,16 @@ use App\Entity\Salle;
 /**
  * Service pour extraire les informations du système d'acquisition
  */
+/**
+ * Service pour extraire les informations du système d'acquisition d'une salle.
+ */
 class SystemeAcquisitionInfoService
 {
     /**
-     * Récupère les informations du capteur d'une salle
+     * Récupère les informations du capteur d'une salle.
+     *
+     * @param Salle $salle La salle concernée
+     * @return array{capteur: ?string, dateCreation: ?\DateTimeInterface} Les infos du capteur
      */
     public function getInfosCapteur(Salle $salle): array
     {

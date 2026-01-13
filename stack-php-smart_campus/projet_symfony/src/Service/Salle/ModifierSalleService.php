@@ -28,9 +28,11 @@ class ModifierSalleService
     }
 
     /**
-     * Modifie une salle
+     * Modifie les informations d'une salle.
      *
-     * @return array ['success' => bool, 'message' => string, 'nouveauNom' => string|null]
+     * @param Salle $salle La salle à modifier
+     * @param array $data Les nouvelles données
+     * @return array{success: bool, message: string, nouveauNom: ?string} Résultat de la modification
      */
     public function modifierSalle(Salle $salle, array $data): array
     {

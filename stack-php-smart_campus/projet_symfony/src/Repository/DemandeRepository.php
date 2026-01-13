@@ -21,6 +21,8 @@ class DemandeRepository extends ServiceEntityRepository
     public function findOldestByStatut(string $statut, int $limit): array
     {
         return $this->createQueryBuilder('d')
+            ->innerJoin('d.salle', 's')
+            ->addSelect('s')
             ->where('d.statut = :statut')
             ->setParameter('statut', $statut)
             ->orderBy('d.dateDemande', 'ASC')

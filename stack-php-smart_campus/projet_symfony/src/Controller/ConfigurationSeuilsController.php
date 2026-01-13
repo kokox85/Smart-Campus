@@ -11,8 +11,17 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * Controller for configuring global sensor thresholds.
+ */
 class ConfigurationSeuilsController extends AbstractController
 {
+    /**
+     * Display the thresholds configuration page.
+     *
+     * @param SeuilsSalleRepository $seuilsRepository
+     * @return Response
+     */
     #[Route('/configuration-seuils', name: 'app_configuration_seuils')]
     public function index(SeuilsService $seuilsService): Response
     {
@@ -27,13 +36,20 @@ class ConfigurationSeuilsController extends AbstractController
         ]);
     }
 
+    /**
+     * Save the thresholds via AJAX.
+     *
+     * @param Request $request
+     * @param SeuilsSalleRepository $seuilsRepository
+     * @param EntityManagerInterface $em
+     * @return JsonResponse
+     */
     #[Route('/configuration-seuils/enregistrer', name: 'app_configuration_seuils_save', methods: ['POST'])]
     public function save(Request $request, SeuilsService $seuilsService): JsonResponse
     {
         // Vérifier que l'utilisateur est un Chargé de Mission
         $this->denyAccessUnlessGranted('ROLE_CM');
 
-        // Récupérer les données du formulaire
         $data = json_decode($request->getContent(), true);
 
         if (!$data) {
@@ -52,7 +68,7 @@ class ConfigurationSeuilsController extends AbstractController
             return new JsonResponse([
                 'success' => true,
                 'message' => 'Seuils enregistrés avec succès',
-                'seuils' => $seuils->getSeuilsCalcules()
+                'seuils' => method_exists($seuils, 'getSeuilsCalcules') ? $seuils->getSeuilsCalcules() : []
             ]);
 
         } catch (\InvalidArgumentException $e) {
@@ -66,12 +82,27 @@ class ConfigurationSeuilsController extends AbstractController
                 'message' => 'Erreur lors de l\'enregistrement : ' . $e->getMessage()
             ], 500);
         }
+
+        $errors = [];
+        foreach ($form->getErrors(true) as $error) {
+            $errors[] = $error->getMessage();
+        }
+
+        return new JsonResponse([
+            'success' => false,
+            'message' => implode(', ', $errors)
+        ], 400);
     }
 
+    /**
+     * Preview threshold effects (AJAX).
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
     #[Route('/configuration-seuils/previsualiser', name: 'app_configuration_seuils_preview', methods: ['POST'])]
     public function previsualiser(Request $request, SeuilsService $seuilsService): JsonResponse
     {
-        // Vérifier que l'utilisateur est un Chargé de Mission
         $this->denyAccessUnlessGranted('ROLE_CM');
 
         $data = json_decode($request->getContent(), true);

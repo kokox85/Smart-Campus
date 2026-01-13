@@ -35,16 +35,9 @@ class SystemeAcquisition
     #[ORM\OneToMany(targetEntity: Demande::class, mappedBy: 'systemeAcquisition', cascade: ['persist', 'remove'])]
     private Collection $demandes;
 
-    /**
-     * @var Collection<int, Donnees>
-     */
-    #[ORM\OneToMany(targetEntity: Donnees::class, mappedBy: 'systemeAcquisition', cascade: ['persist', 'remove'])]
-    private Collection $donnees;
-
     public function __construct()
     {
         $this->demandes = new ArrayCollection();
-        $this->donnees = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -124,36 +117,6 @@ class SystemeAcquisition
             // set the owning side to null (unless already changed)
             if ($demande->getSystemeAcquisition() === $this) {
                 $demande->setSystemeAcquisition(null);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * @return Collection<int, Donnees>
-     */
-    public function getDonnees(): Collection
-    {
-        return $this->donnees;
-    }
-
-    public function addDonnee(Donnees $donnee): static
-    {
-        if (!$this->donnees->contains($donnee)) {
-            $this->donnees->add($donnee);
-            $donnee->setSystemeAcquisition($this);
-        }
-
-        return $this;
-    }
-
-    public function removeDonnee(Donnees $donnee): static
-    {
-        if ($this->donnees->removeElement($donnee)) {
-            // set the owning side to null (unless already changed)
-            if ($donnee->getSystemeAcquisition() === $this) {
-                $donnee->setSystemeAcquisition(null);
             }
         }
 

@@ -44,7 +44,14 @@ class AlerteFilterService
     }
 
     /**
-     * Applique les filtres au QueryBuilder
+     * Applique les filtres au QueryBuilder.
+     *
+     * @param mixed $queryBuilder Instance de QueryBuilder (Doctrine)
+     * @param string|null $typeAlerte Type de capteur
+     * @param string|null $batimentId ID du bâtiment
+     * @param string|null $salleId ID de la salle
+     * @param string|null $gravite Niveau de gravité
+     * @param string|null $date Date de l'alerte
      */
     private function applyFilters(
         $queryBuilder,

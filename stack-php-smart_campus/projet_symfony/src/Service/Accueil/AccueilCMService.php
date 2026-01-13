@@ -17,7 +17,9 @@ class AccueilCMService
     }
 
     /**
-     * Prépare toutes les données pour le tableau de bord CM
+     * Prépare toutes les données pour le tableau de bord CM.
+     *
+     * @return array<string, mixed> Les données du dashboard incluant les statistiques et alertes
      */
     public function prepareDashboardData(): array
     {

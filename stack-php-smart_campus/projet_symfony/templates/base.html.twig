@@ -341,7 +341,7 @@
 <header class="site-header">
     <div class="header-container">
         <div class="logo">
-            <a href="{{ path('app_page_de_liens') }}">
+            <a href="{{ path('app_accueil') }}">
                 <img src="/img/logo_smart_campus.png" alt="Smart Campus" class="site-logo">
             </a>
         </div>
@@ -349,10 +349,10 @@
             <ul class="nav-list" id="mainNavList">
                 {% if app.user %}
                     {# Utilisateur connecté : afficher les liens selon son rôle #}
-                    <li class="nav-item"><a href="{{ path('app_accueil') }}">Tableau de bord</a></li>
                     
                     {% if 'ROLE_TECHNICIEN' in app.user.roles %}
                         {# Liens pour le TECHNICIEN #}
+                        <li class="nav-item"><a href="{{ path('app_accueil_technicien') }}">Tableau de bord</a></li>
                         <li class="nav-item"><a href="{{ path('app_gestion_sa') }}">Gestion des SA</a></li>
                         <li class="nav-item"><a href="{{ path('app_consultation_demandes') }}">Demandes</a></li>
                         <li class="nav-item"><a href="{{ path('app_historique') }}">Historique</a></li>
@@ -361,15 +361,16 @@
                     
                     {% if 'ROLE_CM' in app.user.roles %}
                         {# Liens pour le CM #}
+                        <li class="nav-item"><a href="{{ path('app_accueil_cm') }}">Tableau de bord</a></li>
                         <li class="nav-item"><a href="{{ path('app_gestion_salle') }}">Gestion des salles</a></li>
                         <li class="nav-item"><a href="{{ path('app_historique') }}">Historique</a></li>
-                        <li class="nav-item"><a href="{{ path('app_donnees_salle') }}">Données Simulées</a></li>
+                        <li class="nav-item"><a href="{{ path('app_donnees_salle') }}">Données</a></li>
                     {% endif %}
                     
                     <li class="nav-item"><a href="{{ path('app_change_password') }}">Mon compte</a></li>
                 {% else %}
                     {# Utilisateur non connecté : page d'accueil publique #}
-                    <li class="nav-item"><a href="{{ path('app_page_de_liens') }}">Accueil</a></li>
+                    <li class="nav-item"><a href="{{ path('app_accueil') }}">Accueil</a></li>
                     <li class="nav-item"><a href="{{ path('app_donnees_salle') }}">Données en temps réel</a></li>
                     <li class="nav-item"><a href="{{ path('app_alerte_user') }}">Alertes</a></li>
                     <li class="nav-item"><a href="{{ path('app_contact') }}">Contact</a></li>

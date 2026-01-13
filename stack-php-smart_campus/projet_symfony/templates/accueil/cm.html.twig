@@ -9,18 +9,19 @@
             font-family: Arial, sans-serif;
             background-color: #f5f7fa;
             min-height: calc(100vh - 60px);
-            padding: 60px;
+            padding: 60px; 
         }
 
         .dashboard-container h1 {
             color: #2c3e50;
             font-size: 2.5em;
             margin-bottom: 20px;
-            text-align: center;
+            text-align: left;
+            margin-left: 0; 
         }
 
         .welcome-message {
-            text-align: center;
+            text-align: left; 
             color: #7f8c8d;
             font-size: 1.2em;
             margin-bottom: 50px;
@@ -30,8 +31,8 @@
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 24px;
-            max-width: 85%;
-            margin: 0 auto;
+            max-width: 100%; /* Changé de 85% à 100% pour prendre la largeur */
+            margin: 0; /* Suppression du centrage auto */
         }
 
         .dashboard-card {
@@ -118,9 +119,9 @@
         }
 
         .monitoring-section {
-            max-width: 85%;
-            margin: 40px auto;
-            padding: 0 60px;
+            max-width: 100%; /* Changé à 100% */
+            margin: 40px 0; /* Suppression du centrage auto */
+            padding: 0; /* Suppression du padding interne qui décalait */
         }
 
         .iframe-container {
@@ -147,9 +148,9 @@
         }
 
         .alerts-section {
-            max-width: 85%;
-            margin: 40px auto;
-            padding: 0 60px;
+            max-width: 100%; /* Changé à 100% */
+            margin: 40px 0; /* Suppression du centrage auto */
+            padding: 0; /* Suppression du padding interne qui décalait */
         }
 
         .alerts-header {
@@ -436,8 +437,8 @@
                     <rect x="14" y="14" width="6" height="6" rx="1" stroke-width="2"/>
                 </svg>
             </div>
-            <h2>Données Simulées</h2>
-            <p>Consulter les données de simulation des salles</p>
+            <h2>Données en temps réel</h2>
+            <p>Consulter les données en temps réel des salles</p>
         </a>
 
         <a href="{{ path('app_historique') }}" class="dashboard-card card-warning">
@@ -465,7 +466,7 @@
     </div>
 
     <div class="monitoring-section">
-        <h2 style="color: #2c3e50; font-size: 2em; margin: 40px 0 20px 0; text-align: center;">Surveillance des salles</h2>
+        <h2 style="color: #2c3e50; font-size: 2em; margin: 40px 0 20px 0; text-align: left;">Surveillance des salles</h2>
         <div class="iframe-container">
             <iframe src="{{ path('app_donnees_salle_embed') }}" frameborder="0"></iframe>
         </div>
@@ -488,7 +489,7 @@
 
         <div class="alerts-grid">
             {% if alertes is empty %}
-                <div style="text-align: center; color: #7f8c8d; padding: 40px; grid-column: 1 / -1;">
+                <div style="text-align: left; color: #7f8c8d; padding: 40px 0; grid-column: 1 / -1;">
                     Aucune alerte pour le moment
                 </div>
             {% else %}

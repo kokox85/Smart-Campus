@@ -4,14 +4,25 @@ namespace App\Service\Api;
 
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
+/**
+ * Service Client pour communiquer avec l'API externe (K8S).
+ */
 class ApiClient {
-    private $client;
-    private $baseUrl = "https://sae34.k8s.iut-larochelle.fr/api";
+    private HttpClientInterface $client;
+    private string $baseUrl = "https://sae34.k8s.iut-larochelle.fr/api";
 
     public function __construct(HttpClientInterface $client) {
         $this->client = $client;
     }
 
+    /**
+     * Effectue une requête GET sur l'API.
+     *
+     * @param string $endpoint Le point de terminaison de l'API (ex: '/captures')
+     * @param array $options Les options de la requête HTTP
+     * @return array Les données retournées par l'API
+     * @throws \Exception En cas d'erreur de communication
+     */
     public function get(string $endpoint, array $options = []): array {
         try {
             $url = $this->baseUrl . $endpoint;

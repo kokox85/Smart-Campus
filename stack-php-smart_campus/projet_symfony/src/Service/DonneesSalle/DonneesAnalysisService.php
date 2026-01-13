@@ -8,8 +8,12 @@ namespace App\Service\DonneesSalle;
 class DonneesAnalysisService
 {
     /**
-     * Calcule le pourcentage de remplissage de la barre de progression
-     * et détermine la classe et le label de statut (pour la couleur et l'affichage).
+     * Calcule le pourcentage de remplissage de la barre de progression et le statut.
+     * Utilise des seuils codés en dur avec une gestion saisonnière pour la température.
+     *
+     * @param string $nom Le nom du capteur (ex: 'temp', 'co2')
+     * @param float $valeur La valeur mesurée
+     * @return array{pourcentage: float, statutClasse: string, statutLabel: string, labelIdeal: string}
      */
     public function calculerPourcentageEtStatut(string $nom, float $valeur): array
     {

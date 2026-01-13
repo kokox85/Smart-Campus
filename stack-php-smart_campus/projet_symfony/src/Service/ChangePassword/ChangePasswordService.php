@@ -6,6 +6,9 @@ use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
+/**
+ * Service de gestion du changement de mot de passe et de la mise à jour du profil.
+ */
 class ChangePasswordService
 {
     public function __construct(

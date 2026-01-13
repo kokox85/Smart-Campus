@@ -44,12 +44,6 @@ class Salle
     private Collection $demandes;
 
     /**
-     * @var Collection<int, Donnees>
-     */
-    #[ORM\OneToMany(targetEntity: Donnees::class, mappedBy: 'salle', cascade: ['persist', 'remove'])]
-    private Collection $donnees;
-
-    /**
      * @var Collection<int, Alerte>
      */
     #[ORM\OneToMany(targetEntity: Alerte::class, mappedBy: 'salle')]
@@ -59,7 +53,6 @@ class Salle
     {
         $this->systemesAcquisition = new ArrayCollection();
         $this->demandes = new ArrayCollection();
-        $this->donnees = new ArrayCollection();
         $this->alertes = new ArrayCollection();
     }
 
@@ -188,35 +181,7 @@ class Salle
         return $this;
     }
 
-    /**
-     * @return Collection<int, Donnees>
-     */
-    public function getDonnees(): Collection
-    {
-        return $this->donnees;
-    }
 
-    public function addDonnee(Donnees $donnee): static
-    {
-        if (!$this->donnees->contains($donnee)) {
-            $this->donnees->add($donnee);
-            $donnee->setSalle($this);
-        }
-
-        return $this;
-    }
-
-    public function removeDonnee(Donnees $donnee): static
-    {
-        if ($this->donnees->removeElement($donnee)) {
-            // set the owning side to null (unless already changed)
-            if ($donnee->getSalle() === $this) {
-                $donnee->setSalle(null);
-            }
-        }
-
-        return $this;
-    }
 
     /**
      * @return Collection<int, Alerte>

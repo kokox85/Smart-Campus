@@ -15,9 +15,9 @@ class DocumentationService
     }
 
     /**
-     * Récupère le contenu du fichier README.md de la documentation SA
+     * Récupère le contenu du fichier README.md de la documentation SA.
      *
-     * @return array ['success' => bool, 'content' => string|null, 'error' => string|null]
+     * @return array{success: bool, content: ?string, error: ?string} Le résultat contenant le contenu Markdown ou une erreur
      */
     public function getDocumentationContent(): array
     {

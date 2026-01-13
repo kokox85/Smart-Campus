@@ -67,7 +67,10 @@ class AlerteGestion
     }
 
     /**
-     * Vérifie les captures d'une salle et crée des alertes si nécessaire
+     * Vérifie les captures d'une salle et crée des alertes si nécessaire.
+     *
+     * @param \App\Entity\Salle $salle La salle à vérifier
+     * @param \App\Entity\SeuilsSalle $seuils Les seuils configurés
      */
     private function verifierEtCreerAlertes($salle, $seuils): void
     {

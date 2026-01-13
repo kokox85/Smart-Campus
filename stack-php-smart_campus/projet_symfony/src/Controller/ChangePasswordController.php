@@ -8,13 +8,25 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Form\FormFactoryInterface;
 
+/**
+ * Controller for user account management (profile and password).
+ */
 class ChangePasswordController extends AbstractController
 {
+    /**
+     * Displays and processes profile update and password change forms.
+     *
+     * @param Request $request
+     * @param ChangePasswordService $changePasswordService
+     * @return Response
+     */
     #[Route('/mon-compte', name: 'app_change_password')]
     public function monCompte(
         Request $request,
-        ChangePasswordService $changePasswordService
+        ChangePasswordService $changePasswordService,
+        FormFactoryInterface $formFactory
     ): Response {
         /** @var User $user */
         $user = $this->getUser();
@@ -27,18 +39,20 @@ class ChangePasswordController extends AbstractController
             $action = $request->request->get('action');
 
             if ($action === 'update_profile') {
-                $nom = $request->request->get('nom');
-                $prenom = $request->request->get('prenom');
+                $formProfile = $formFactory->createNamed('', \App\Form\User\ProfileType::class, $user);
+                $formProfile->handleRequest($request);
 
-                $result = $changePasswordService->updateProfile($user, $nom, $prenom);
+                if ($formProfile->isSubmitted() && $formProfile->isValid()) {
+                    $result = $changePasswordService->updateProfile($user, $user->getNom(), $user->getPrenom());
 
-                if ($result['success']) {
-                    $this->addFlash('success', $result['message']);
-                } else {
-                    $this->addFlash('error', $result['message']);
+                    if ($result['success']) {
+                        $this->addFlash('success', $result['message']);
+                    } else {
+                        $this->addFlash('error', $result['message']);
+                    }
+
+                    return $this->redirectToRoute('app_change_password');
                 }
-
-                return $this->redirectToRoute('app_change_password');
             }
 
             if ($action === 'change_password') {
@@ -46,6 +60,7 @@ class ChangePasswordController extends AbstractController
                 $newPassword = $request->request->get('new_password');
                 $confirmPassword = $request->request->get('confirm_password');
 
+                // Validation directe sans formulaire Symfony
                 $result = $changePasswordService->changePassword(
                     $user,
                     $oldPassword,

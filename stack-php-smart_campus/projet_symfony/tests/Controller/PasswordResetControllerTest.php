@@ -55,7 +55,7 @@ class PasswordResetControllerTest extends WebTestCase
         $this->createUser($emailAddress);
 
         $crawler = $this->client->request('GET', '/mot-de-passe-oublie');
-        $form = $crawler->selectButton('Envoyer')->form();
+        $form = $crawler->filter('form button[type="submit"]')->form();
         $this->client->submit($form, ['email' => $emailAddress]);
 
         $this->assertResponseRedirects('/mot-de-passe-oublie');
@@ -90,7 +90,7 @@ class PasswordResetControllerTest extends WebTestCase
         $this->entityManager->flush();
 
         $crawler = $this->client->request('GET', '/reinitialiser-mot-de-passe/' . $token);
-        $form = $crawler->selectButton('Réinitialiser')->form([
+        $form = $crawler->filter('form button[type="submit"]')->form([
             'new_password' => '123',
             'confirm_password' => '123'
         ]);
@@ -114,7 +114,7 @@ class PasswordResetControllerTest extends WebTestCase
         $this->entityManager->flush();
 
         $crawler = $this->client->request('GET', '/reinitialiser-mot-de-passe/' . $token);
-        $form = $crawler->selectButton('Réinitialiser')->form([
+        $form = $crawler->filter('form button[type="submit"]')->form([
             'new_password' => 'NouveauMdp123!',
             'confirm_password' => 'NouveauMdp123!'
         ]);

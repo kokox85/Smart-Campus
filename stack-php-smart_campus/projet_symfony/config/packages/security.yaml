@@ -51,6 +51,8 @@ security:
         - { path: ^/historique, roles: [ROLE_CM, ROLE_TECHNICIEN] }
         - { path: ^/donnees-salle, roles: ROLE_CM }
         - { path: ^/changer-mot-de-passe, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/alerte, roles: ROLE_CM }
+        - { path: ^/alerte-usager, roles: ROLE_CM }
 
 when@test:
     security:

@@ -521,6 +521,42 @@
         .results-info strong {
             color: var(--color-text);
         }
+
+        /* Bouton supprimer alerte */
+        .delete-alert-btn {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: rgba(255, 76, 76, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .delete-alert-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: #ff4c4c;
+        }
+
+        .delete-alert-btn:hover {
+            background: rgba(255, 76, 76, 0.2);
+            transform: scale(1.05);
+        }
+
+        .delete-alert-btn:active {
+            transform: scale(0.95);
+        }
+
+        .alert-card {
+            position: relative;
+        }
     </style>
 {% endblock %}
 
@@ -532,6 +568,9 @@
         <div>
             <h1>Centre d'Alertes</h1>
             <p>Surveillez les anomalies et intervenez rapidement.</p>
+            <p style="font-size: 0.85em; color: #888; margin-top: 5px;">
+                Prochaine mise à jour dans : <span id="countdown" style="font-weight: 600; color: #4ca6ff;">6:00</span>
+            </p>
         </div>
         
         <div class="kpi-container">
@@ -590,8 +629,8 @@
             <div class="filters-row">
                 <select name="gravite" class="filter-select">
                     <option value="">Gravité (Tout)</option>
-                    <option value="Critique" {% if filtres.gravite == 'Critique' %}selected{% endif %}>Critique</option>
-                    <option value="Moyen" {% if filtres.gravite == 'Moyen' %}selected{% endif %}>Moyen</option>
+                    <option value="critique" {% if filtres.gravite == 'critique' %}selected{% endif %}>Critique</option>
+                    <option value="modere" {% if filtres.gravite == 'modere' %}selected{% endif %}>Modéré</option>
                 </select>
 
                 <select name="type_alerte" class="filter-select">
@@ -658,7 +697,7 @@
             </div>
         {% else %}
             {% for alerte in alertes %}
-                {% set typeNom = alerte.donnee.nom %}
+                {% set typeNom = alerte.nomCapteur %}
                 {% set criticite = alerte.criticite|lower %}
                 
                 <div class="alert-card">
@@ -719,9 +758,17 @@
                             {# Titre de l'alerte #}
                             <h3 class="alert-title">
                                 {% if typeNom == 'temp' %}
-                                    Température Élevée !
+                                    {% if alerte.tendance == 'bas' %}
+                                        Température Basse !
+                                    {% else %}
+                                        Température Élevée !
+                                    {% endif %}
                                 {% elseif typeNom == 'hum' %}
-                                    Humidité Élevée !
+                                    {% if alerte.tendance == 'bas' %}
+                                        Humidité Basse !
+                                    {% else %}
+                                        Humidité Élevée !
+                                    {% endif %}
                                 {% elseif typeNom == 'co2' %}
                                     Niveau CO2 Élevé !
                                 {% else %}
@@ -730,10 +777,20 @@
                             </h3>
                         </div>
 
+                        {# Bouton supprimer (CM uniquement) #}
+                        <button class="delete-alert-btn" onclick="deleteAlert({{ alerte.id }})" title="Supprimer l'alerte">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                <line x1="10" y1="11" x2="10" y2="17"></line>
+                                <line x1="14" y1="11" x2="14" y2="17"></line>
+                            </svg>
+                        </button>
+
                         {# Date/Heure #}
                         <div class="alert-datetime">
-                            <p class="alert-date">{{ alerte.donnee.dateCapture|date('d/m/Y') }}</p>
-                            <p class="alert-time">{{ alerte.donnee.dateCapture|date('H:i') }}</p>
+                            <p class="alert-date">{{ alerte.dateCapture|date('d/m/Y') }}</p>
+                            <p class="alert-time">{{ alerte.dateCapture|date('H:i') }}</p>
                         </div>
                     </div>
                     
@@ -741,16 +798,13 @@
                         {# Message descriptif #}
                         <p class="alert-message">
                             {% if typeNom == 'temp' %}
-                                Température critique détectée : <strong>{{ alerte.donnee.valeur }}°C</strong>
+                                Température critique détectée : <strong>{{ alerte.valeur }}°C</strong>
                             {% elseif typeNom == 'hum' %}
-                                Niveau d'humidité critique : <strong>{{ alerte.donnee.valeur }}%</strong>
+                                Niveau d'humidité critique : <strong>{{ alerte.valeur }}%</strong>
                             {% elseif typeNom == 'co2' %}
-                                Niveau de CO2 critique : <strong>{{ alerte.donnee.valeur }} ppm</strong>
+                                Niveau de CO2 critique : <strong>{{ alerte.valeur }} ppm</strong>
                             {% else %}
-                                Valeur mesurée : <strong>{{ alerte.donnee.valeur }}</strong>
-                            {% endif %}
-                            {% if alerte.donnee.description %}
-                                — {{ alerte.donnee.description }}
+                                Valeur mesurée : <strong>{{ alerte.valeur }}</strong>
                             {% endif %}
                         </p>
 
@@ -774,4 +828,54 @@
     </div>
 
 </div>
+
+<script>
+    // Compteur de rafraîchissement automatique (toutes les 6 minutes)
+    const REFRESH_INTERVAL = 6 * 60; // 6 minutes en secondes
+    let timeRemaining = REFRESH_INTERVAL;
+    const countdownElement = document.getElementById('countdown');
+
+    function updateCountdown() {
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+        countdownElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+        if (timeRemaining <= 0) {
+            // Recharger la page pour obtenir les nouvelles alertes
+            window.location.reload();
+        } else {
+            timeRemaining--;
+        }
+    }
+
+    // Mettre à jour le compteur toutes les secondes
+    setInterval(updateCountdown, 1000);
+    updateCountdown(); // Affichage initial
+
+    // Fonction pour supprimer une alerte
+    async function deleteAlert(alerteId) {
+        if (!confirm('Êtes-vous sûr de vouloir supprimer cette alerte ?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`{{ path('app_alerte_delete', {'id': 'PLACEHOLDER'}) }}`.replace('PLACEHOLDER', alerteId), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            });
+
+            if (response.ok) {
+                // Recharger la page pour afficher les alertes mises à jour
+                window.location.reload();
+            } else {
+                alert('Erreur lors de la suppression de l\'alerte');
+            }
+        } catch (error) {
+            console.error('Erreur:', error);
+            alert('Erreur lors de la suppression de l\'alerte');
+        }
+    }
+</script>
 {% endblock %}

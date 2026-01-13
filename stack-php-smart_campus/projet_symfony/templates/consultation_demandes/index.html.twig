@@ -281,13 +281,13 @@
             transform: translateY(-2px);
         }
 
-        .btn-salle, .btn-sa {
+        .btn-sa {
             background: linear-gradient(135deg, #6ba6b6 0%, #5a95a5 100%);
             color: white;
             box-shadow: 0 2px 8px rgba(107, 166, 182, 0.3);
         }
 
-        .btn-salle:hover, .btn-sa:hover {
+        .btn-sa:hover {
             background: linear-gradient(135deg, #5a95a5 0%, #498594 100%);
             box-shadow: 0 4px 12px rgba(107, 166, 182, 0.4);
         }
@@ -503,9 +503,7 @@
                     <tr data-type="{{ demande.getTypeDemande() }}">
                         <td>
                             {% if demande.getSalle() %}
-                                <a href="{{ path('app_info_salle', {'nomSalle': demande.getSalle().getNomSalle()}) }}" class="btn btn-salle">
-                                    {{ demande.getSalle().getNomSalle() }}
-                                </a>
+                                {{ demande.getSalle().getNomSalle() }}
                             {% else %}
                                 —
                             {% endif %}

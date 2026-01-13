@@ -10,6 +10,10 @@ use App\Service\Capture\Capture;
 /**
  * Service principal pour gérer la logique métier de l'historique
  */
+/**
+ * Service principal de gestion de l'historique des données des salles.
+ * Coordonne la récupération des données et leur préparation pour l'affichage.
+ */
 class HistoriqueService
 {
     public function __construct(
@@ -21,7 +25,10 @@ class HistoriqueService
     }
 
     /**
-     * Prépare toutes les données nécessaires pour l'affichage de l'historique
+     * Prépare toutes les données nécessaires pour l'affichage de l'historique.
+     *
+     * @param array $filtres Les filtres du formulaire
+     * @return array<string, mixed> Les données pour la vue
      */
     public function prepareHistoriqueData(array $filtres): array
     {

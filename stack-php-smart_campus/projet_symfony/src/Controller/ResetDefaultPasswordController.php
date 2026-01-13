@@ -7,8 +7,17 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
+/**
+ * Controller for admin utility to reset default passwords.
+ */
 class ResetDefaultPasswordController extends AbstractController
 {
+    /**
+     * Resets default passwords for test accounts and displays them.
+     *
+     * @param ResetDefaultPasswordService $resetDefaultPasswordService
+     * @return Response
+     */
     #[Route('/admin/reset-default-passwords', name: 'app_reset_default_passwords')]
     public function resetDefaultPasswords(
         ResetDefaultPasswordService $resetDefaultPasswordService

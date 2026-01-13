@@ -18,7 +18,9 @@ class ConsultationDemandesService
     }
 
     /**
-     * Prépare les données pour l'affichage de la page de consultation
+     * Prépare les données pour l'affichage de la page de consultation.
+     *
+     * @return array<string, mixed> Les données pour la vue
      */
     public function prepareConsultationData(): array
     {
@@ -56,7 +58,10 @@ class ConsultationDemandesService
     }
 
     /**
-     * Archive une demande d'installation
+     * Archive une demande d'installation.
+     *
+     * @param Demande $demande La demande à archiver
+     * @return array Résultat de l'opération
      */
     private function archiverDemandeInstallation(Demande $demande): array
     {
@@ -81,7 +86,10 @@ class ConsultationDemandesService
     }
 
     /**
-     * Archive une demande de désinstallation
+     * Archive une demande de désinstallation.
+     *
+     * @param Demande $demande La demande à archiver
+     * @return array Résultat de l'opération
      */
     private function archiverDemandeDesinstallation(Demande $demande): array
     {

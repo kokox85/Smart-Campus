@@ -31,7 +31,10 @@ class InfoSalleService
     }
 
     /**
-     * Prépare toutes les données pour l'affichage de la page info-salle
+     * Prépare toutes les données pour l'affichage de la page info-salle.
+     *
+     * @param Salle $salle La salle concernée
+     * @return array<string, mixed> Données complètes pour la vue
      */
     public function prepareInfoSalleData(Salle $salle): array
     {

@@ -21,38 +21,26 @@ final class CreerSignalementController extends AbstractController
         EntityManagerInterface $em
     ): Response {
         $batiments = $batimentRepository->findAll();
+        $signalement = new Signalements();
+        
+        // Utilisation d'un formulaire nommé "" pour mapper directement les champs POST (nommés batiment, salle, etc.)
+        // sans le préfixe 'signalement[...]'. Cela permet de garder le template/JS existant compatible.
+        $form = $this->get('form.factory')->createNamed('', \App\Form\SignalementType::class, $signalement);
+        $form->handleRequest($request);
 
-        // Récupération des données du formulaire
-        $idBatimentChoisi = $request->request->get('batiment');
-        $idSalleChoisie = $request->request->get('salle');
+        if ($form->isSubmitted() && $form->isValid()) {
+            $signalement->setDatecreat(new \DateTimeImmutable());
+            $em->persist($signalement);
+            $em->flush();
 
-        // --- LOGIQUE D'ENREGISTREMENT ---
-        if ($request->isMethod('POST') && $idSalleChoisie) {
-            $salle = $salleRepository->find($idSalleChoisie);
-
-            if ($salle) {
-                $signalement = new Signalements();
-
-                // On remplit l'entité avec les données de la requête
-                $signalement->setSalle($salle);
-                $signalement->setElements($request->request->all('types')); // Récupère le tableau types[]
-                $signalement->setGravite($request->request->get('gravite'));
-                $signalement->setDescription($request->request->get('description'));
-                $signalement->setDatecreat(new \DateTimeImmutable());
-
-                // Sauvegarde en base de données
-                $em->persist($signalement);
-                $em->flush();
-
-                // Message de succès
-                $this->addFlash('success', 'Le signalement a été enregistré avec succès !');
-
-                // Redirection pour éviter de renvoyer le formulaire en rafraîchissant la page
-                return $this->redirectToRoute('app_creer_signalement');
-            }
+            $this->addFlash('success', 'Le signalement a été enregistré avec succès !');
+            return $this->redirectToRoute('app_creer_signalement');
         }
 
+        $idBatimentChoisi = $request->get('batiment');
+        $idSalleChoisie = $request->get('salle');
         $salleChoisie = null;
+
         if ($idSalleChoisie) {
             $salleChoisie = $salleRepository->find($idSalleChoisie);
         }
@@ -62,6 +50,7 @@ final class CreerSignalementController extends AbstractController
             'idBatimentChoisi' => $idBatimentChoisi,
             'idSalleChoisie' => $idSalleChoisie,
             'salleChoisie' => $salleChoisie,
+            'form' => $form->createView()
         ]);
     }
 }

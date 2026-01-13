@@ -7,6 +7,9 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * Controller for displaying SA documentation.
+ */
 final class DocumentationSAController extends AbstractController
 {
     public function __construct(
@@ -14,6 +17,11 @@ final class DocumentationSAController extends AbstractController
     ) {
     }
 
+    /**
+     * Renders the documentation page content.
+     *
+     * @return Response
+     */
     #[Route('/documentation-sa', name: 'app_documentation_sa')]
     public function index(): Response
     {

@@ -6,6 +6,9 @@ use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
+/**
+ * Service utilitaire pour réinitialiser les comptes de démonstration (CM et Technicien).
+ */
 class ResetDefaultPasswordService
 {
     private const DEFAULT_PASSWORD = 'password123';

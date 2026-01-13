@@ -19,10 +19,10 @@ class SystemeAcquisitionManager
     }
 
     /**
-     * Crée plusieurs systèmes d'acquisition en stock
+     * Crée plusieurs systèmes d'acquisition en stock.
      * 
      * @param int $quantite Nombre de SA à créer
-     * @return array Tableau avec 'success' (bool) et 'message' (string)
+     * @return array{success: bool, message: string} Résultat de la création
      */
     public function createSystemesAcquisition(int $quantite): array
     {
@@ -55,11 +55,11 @@ class SystemeAcquisitionManager
     }
 
     /**
-     * Change l'état d'un système d'acquisition
+     * Change l'état d'un système d'acquisition.
      * 
-     * @param SystemeAcquisition $sa
-     * @param string $nouvelEtat
-     * @return array Tableau avec 'success' (bool) et 'message' (string)
+     * @param SystemeAcquisition $sa Le SA à modifier
+     * @param string $nouvelEtat Le nouvel état
+     * @return array{success: bool, message: string} Résultat de la modification
      */
     public function changeEtat(SystemeAcquisition $sa, string $nouvelEtat): array
     {

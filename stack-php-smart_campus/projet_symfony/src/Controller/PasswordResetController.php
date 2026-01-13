@@ -8,13 +8,27 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * Controller for handling password reset requests and processing.
+ */
 class PasswordResetController extends AbstractController
 {
+    /**
+     * Request a password reset email.
+     *
+     * @param Request $request
+     * @param PasswordResetService $passwordResetService
+     * @return Response
+     */
     #[Route('/mot-de-passe-oublie', name: 'app_forgot_password')]
     public function request(Request $request, PasswordResetService $passwordResetService): Response
     {
-        if ($request->isMethod('POST')) {
-            $emailInput = $request->request->get('email');
+        $form = $this->get('form.factory')->createNamed('', \App\Form\User\RequestPasswordResetType::class);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $data = $form->getData();
+            $emailInput = $data['email'];
             
             $result = $passwordResetService->requestPasswordReset($emailInput);
             
@@ -27,9 +41,19 @@ class PasswordResetController extends AbstractController
             return $this->redirectToRoute('app_forgot_password');
         }
 
-        return $this->render('security/forgot_password.html.twig');
+        return $this->render('security/forgot_password.html.twig', [
+            'form' => $form->createView()
+        ]);
     }
 
+    /**
+     * Reset password using a valid token.
+     *
+     * @param string $token
+     * @param Request $request
+     * @param PasswordResetService $passwordResetService
+     * @return Response
+     */
     #[Route('/reinitialiser-mot-de-passe/{token}', name: 'app_reset_password')]
     public function reset(
         string $token,
@@ -43,27 +67,44 @@ class PasswordResetController extends AbstractController
             return $this->redirectToRoute('app_forgot_password');
         }
 
+        $form = $this->createForm(\App\Form\User\ResetPasswordType::class);
+        
         if ($request->isMethod('POST')) {
-            $newPassword = $request->request->get('new_password');
-            $confirmPassword = $request->request->get('confirm_password');
+            $newData = [
+                'plainPassword' => [
+                    'first' => $request->request->get('new_password') ?? $request->request->get('reset_password')['plainPassword']['first'] ?? '',
+                    'second' => $request->request->get('confirm_password') ?? $request->request->get('reset_password')['plainPassword']['second'] ?? '',
+                ]
+            ];
+            
+            $form->submit($newData);
 
-            $result = $passwordResetService->resetPassword(
-                $validation['user'],
-                $newPassword,
-                $confirmPassword
-            );
+            if ($form->isValid()) {
+                $newPassword = $form->get('plainPassword')->getData();
 
-            if ($result['success']) {
-                $this->addFlash('success', $result['message']);
-                return $this->redirectToRoute('app_login');
+                $result = $passwordResetService->resetPassword(
+                    $validation['user'],
+                    $newPassword,
+                    $newPassword
+                );
+
+                if ($result['success']) {
+                    $this->addFlash('success', $result['message']);
+                    return $this->redirectToRoute('app_login');
+                } else {
+                    $this->addFlash('error', $result['message']);
+                    return $this->redirectToRoute('app_reset_password', ['token' => $token]);
+                }
             } else {
-                $this->addFlash('error', $result['message']);
-                return $this->redirectToRoute('app_reset_password', ['token' => $token]);
+                 foreach ($form->getErrors(true) as $error) {
+                    $this->addFlash('error', $error->getMessage());
+                }
             }
         }
 
         return $this->render('security/reset_password.html.twig', [
             'token' => $token,
+            'form' => $form->createView()
         ]);
     }
 }

@@ -8,8 +8,16 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * Controller for the homepage and role-based redirects.
+ */
 class AccueilController extends AbstractController
 {
+    /**
+     * Redirects users based on their role.
+     *
+     * @return Response
+     */
     #[Route('/accueil', name: 'app_accueil')]
     public function index(): Response
     {
@@ -19,7 +27,6 @@ class AccueilController extends AbstractController
             return $this->redirectToRoute('app_page_de_liens');
         }
 
-        // Redirection selon le rôle
         if (in_array('ROLE_TECHNICIEN', $user->getRoles())) {
             return $this->redirectToRoute('app_accueil_technicien');
         }
@@ -28,27 +35,36 @@ class AccueilController extends AbstractController
             return $this->redirectToRoute('app_accueil_cm');
         }
 
-        // Par défaut, rediriger vers la page d'accueil publique
         return $this->redirectToRoute('app_page_de_liens');
     }
 
+    /**
+     * Technician dashboard.
+     *
+     * @param AccueilTechnicienService $accueilTechnicienService
+     * @return Response
+     */
     #[Route('/accueil-technicien', name: 'app_accueil_technicien')]
     public function technicien(AccueilTechnicienService $accueilTechnicienService): Response
     {
         $this->denyAccessUnlessGranted('ROLE_TECHNICIEN');
 
-        // Déléguer la logique métier au service
         $data = $accueilTechnicienService->prepareDashboardData();
 
         return $this->render('accueil/technicien.html.twig', $data);
     }
 
+    /**
+     * Campus Manager (CM) dashboard.
+     *
+     * @param AccueilCMService $accueilCMService
+     * @return Response
+     */
     #[Route('/accueil-cm', name: 'app_accueil_cm')]
     public function cm(AccueilCMService $accueilCMService): Response
     {
         $this->denyAccessUnlessGranted('ROLE_CM');
 
-        // Déléguer la logique métier au service
         $data = $accueilCMService->prepareDashboardData();
 
         return $this->render('accueil/cm.html.twig', $data);

@@ -17,7 +17,9 @@ class AccueilTechnicienService
     }
 
     /**
-     * Prépare toutes les données pour le tableau de bord technicien
+     * Prépare toutes les données pour le tableau de bord technicien.
+     *
+     * @return array<string, mixed> Les données du dashboard incluant les demandes et états des SA
      */
     public function prepareDashboardData(): array
     {

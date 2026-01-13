@@ -112,11 +112,72 @@ class AppFixtures extends Fixture
         $manager->persist($saInactif1);
         $this->systemesAcquisition[] = $saInactif1;
 
-        $saInactif2 = new SystemeAcquisition();
-        $saInactif2->setEtat('à-réparer');
-        $saInactif2->setDateCreation(new \DateTime('-6 months'));
-        $manager->persist($saInactif2);
-        $this->systemesAcquisition[] = $saInactif2;
+        // SA à installer avec salle et demande
+        // Créer la salle de destination
+        $salleInstallation = new Salle();
+        $salleInstallation->setNomSalle('Salle-Installation-Test');
+        $salleInstallation->setNombreFenetre(3);
+        $salleInstallation->setExposition('Sud');
+        $salleInstallation->setDbname(null);
+        $salleInstallation->setEtage($etages[2]); // Étage 2
+        $manager->persist($salleInstallation);
+        $this->sallesCreees[] = $salleInstallation;
+
+        // Créer le SA à installer
+        $saInstallation = new SystemeAcquisition();
+        $saInstallation->setEtat('à-installer');
+        $saInstallation->setNomSa('Sa-Installation-Test');
+        $saInstallation->setDateCreation(new \DateTime('-1 week'));
+        $saInstallation->setSalle($salleInstallation); // Lié à la salle de destination
+        $manager->persist($saInstallation);
+        $this->systemesAcquisition[] = $saInstallation;
+
+        // Créer la demande d'installation
+        $demandeInstallation = new Demande();
+        $demandeInstallation->setTypeDemande('installation');
+        $demandeInstallation->setDateDemande(new \DateTime('-1 week'));
+        $demandeInstallation->setStatut('En cours');
+        $demandeInstallation->setSalle($salleInstallation);
+        $demandeInstallation->setSystemeAcquisition($saInstallation);
+        $manager->persist($demandeInstallation);
+
+        // SA à désinstaller avec historique complet
+        // Créer la salle où le SA est installé
+        $salleDesinstallation = new Salle();
+        $salleDesinstallation->setNomSalle('Salle-Desinstallation-Test');
+        $salleDesinstallation->setNombreFenetre(4);
+        $salleDesinstallation->setExposition('Ouest');
+        $salleDesinstallation->setDbname(null);
+        $salleDesinstallation->setEtage($etages[1]); // Étage 1
+        $manager->persist($salleDesinstallation);
+        $this->sallesCreees[] = $salleDesinstallation;
+
+        // Créer le SA installé à désinstaller
+        $saADesinstaller = new SystemeAcquisition();
+        $saADesinstaller->setEtat('à-désinstaller');
+        $saADesinstaller->setNomSa('Sa-Desinstallation-Test');
+        $saADesinstaller->setDateCreation(new \DateTime('-2 years'));
+        $saADesinstaller->setSalle($salleDesinstallation); // SA actuellement installé
+        $manager->persist($saADesinstaller);
+        $this->systemesAcquisition[] = $saADesinstaller;
+
+        // Demande d'installation terminée (historique)
+        $demandeInstallationTerminee = new Demande();
+        $demandeInstallationTerminee->setTypeDemande('installation');
+        $demandeInstallationTerminee->setDateDemande(new \DateTime('-2 years'));
+        $demandeInstallationTerminee->setStatut('Terminé');
+        $demandeInstallationTerminee->setSalle($salleDesinstallation);
+        $demandeInstallationTerminee->setSystemeAcquisition($saADesinstaller);
+        $manager->persist($demandeInstallationTerminee);
+
+        // Demande de désinstallation en cours
+        $demandeDesinstallation = new Demande();
+        $demandeDesinstallation->setTypeDemande('désinstallation');
+        $demandeDesinstallation->setDateDemande(new \DateTime('-3 days'));
+        $demandeDesinstallation->setStatut('En cours');
+        $demandeDesinstallation->setSalle($salleDesinstallation);
+        $demandeDesinstallation->setSystemeAcquisition($saADesinstaller);
+        $manager->persist($demandeDesinstallation);
 
         $saInactif3 = new SystemeAcquisition();
         $saInactif3->setEtat('stock-hs');

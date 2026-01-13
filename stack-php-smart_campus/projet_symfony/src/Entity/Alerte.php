@@ -115,7 +115,7 @@ class Alerte
     public function setFromCaptureDTO($captureDTO): static
     {
         $this->setNomCapteur($captureDTO->getNom());
-        $this->setValeur($captureDTO->getValeur());
+        $this->setValeur((float) $captureDTO->getValeur());
         $this->setDateCapture($captureDTO->getDateCapture());
 
         return $this;

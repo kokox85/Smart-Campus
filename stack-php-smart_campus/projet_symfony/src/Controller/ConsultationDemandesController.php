@@ -2,8 +2,7 @@
 
 namespace App\Controller;
 
-use App\Entity\Demande;
-use App\Repository\DemandeRepository;
+use App\Service\Demande\ConsultationDemandesService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -11,122 +10,42 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class ConsultationDemandesController extends AbstractController
 {
+    public function __construct(
+        private readonly ConsultationDemandesService $consultationDemandesService,
+        private readonly EntityManagerInterface $em
+    ) {
+    }
     #[Route('/consultation-demandes', name: 'app_consultation_demandes')]
-    public function index(DemandeRepository $demandeRepository): Response
+    public function index(): Response
     {
-        // Récupérer toutes les demandes non archivées (statut != 'Terminé')
-        $demandes = $demandeRepository->createQueryBuilder('d')
-            ->where('d.statut != :statut')
-            ->setParameter('statut', 'Terminé')
-            ->orderBy('d.dateDemande', 'ASC')
-            ->getQuery()
-            ->getResult();
+        // Déléguer la préparation des données au service
+        $data = $this->consultationDemandesService->prepareConsultationData();
 
-        // Compter les demandes par type
-        $nbDemandesInstallation = $demandeRepository->createQueryBuilder('d')
-            ->select('COUNT(d.id)')
-            ->where('d.statut != :statut')
-            ->andWhere('d.typeDemande = :type')
-            ->setParameter('statut', 'Terminé')
-            ->setParameter('type', 'installation')
-            ->getQuery()
-            ->getSingleScalarResult();
-
-        $nbDemandesDesinstallation = $demandeRepository->createQueryBuilder('d')
-            ->select('COUNT(d.id)')
-            ->where('d.statut != :statut')
-            ->andWhere('d.typeDemande = :type')
-            ->setParameter('statut', 'Terminé')
-            ->setParameter('type', 'désinstallation')
-            ->getQuery()
-            ->getSingleScalarResult();
-
-        return $this->render('consultation_demandes/index.html.twig', [
-            'demandes' => $demandes,
-            'nbDemandesInstallation' => $nbDemandesInstallation,
-            'nbDemandesDesinstallation' => $nbDemandesDesinstallation,
-        ]);
+        return $this->render('consultation_demandes/index.html.twig', $data);
     }
 
     #[Route('/consultation-demandes/archiver/{id}', name: 'app_archiver_demande', methods: ['POST'])]
-    public function archiver(int $id, EntityManagerInterface $em): Response
+    public function archiver(int $id): Response
     {
-        $demande = $em->getRepository(Demande::class)->find($id);
-        
+        $demande = $this->em->getRepository(\App\Entity\Demande::class)->find($id);
+
         if (!$demande) {
             $this->addFlash('error', 'Demande introuvable.');
             return $this->redirectToRoute('app_consultation_demandes');
         }
 
-        if ($demande->getTypeDemande() == 'installation') {
-            // Marquer la demande comme terminée
-            $demande->setStatut('Terminé');
-            
-            $sa = $demande->getSystemeAcquisition();
-            $salle = $demande->getSalle();
-            
-            if ($sa && $salle) {
-                // Mettre le SA comme installé-opérationnel
-                $sa->setEtat('installé-opérationnel');
-                
-                $em->persist($sa);
+        // Déléguer l'archivage au service
+        $result = $this->consultationDemandesService->archiverDemande($demande);
+
+        if ($result['success']) {
+            $this->addFlash('success', $result['message']);
+            if ($result['info']) {
+                $this->addFlash('info', $result['info']);
             }
-            
-            $em->persist($demande);
-            $em->flush();
-            
-            $this->addFlash('success', 'La demande d\'installation a été confirmée avec succès.');
+        } else {
+            $this->addFlash('error', $result['message']);
         }
-        elseif ($demande->getTypeDemande() == 'désinstallation') {
-            // Marquer la demande comme terminée
-            $demande->setStatut('Terminé');
-            
-            $sa = $demande->getSystemeAcquisition();
-            $salle = $demande->getSalle();
-            
-            if ($sa && $salle) {
-                // Mettre le SA comme stock-disponible
-                $sa->setEtat('stock-disponible');
-                
-                // Pour détacher le SA de la salle
-                $salle->removeSystemeAcquisition($sa);
-                $sa->setSalle(null);
-                
-                $em->persist($sa);
-                $em->persist($salle);
-                
-                // Chercher une demande d'installation en attente (sans SA assigné)
-                $demandeEnAttente = $em->getRepository(Demande::class)
-                    ->createQueryBuilder('d')
-                    ->where('d.typeDemande = :type')
-                    ->andWhere('d.statut = :statut')
-                    ->andWhere('d.systemeAcquisition IS NULL')
-                    ->setParameter('type', 'installation')
-                    ->setParameter('statut', 'En cours')
-                    ->orderBy('d.dateDemande', 'ASC')
-                    ->setMaxResults(1)
-                    ->getQuery()
-                    ->getOneOrNullResult();
-                
-                if ($demandeEnAttente) {
-                    // Assigner le SA libéré à la demande en attente
-                    $demandeEnAttente->setSystemeAcquisition($sa);
-                    $sa->setEtat('à-installer');
-                    $sa->setSalle($demandeEnAttente->getSalle());
-                    
-                    $em->persist($demandeEnAttente);
-                    $em->persist($sa);
-                    
-                    $this->addFlash('info', 'Le SA libéré a été automatiquement assigné à une demande d\'installation en attente.');
-                }
-            }
-            
-            $em->persist($demande);
-            $em->flush();
-            
-            $this->addFlash('success', 'La demande de désinstallation a été confirmée avec succès.');
-        }
-        
+
         return $this->redirectToRoute('app_consultation_demandes');
     }
 }

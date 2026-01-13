@@ -32,6 +32,16 @@
             margin: 0 0 25px 0;
         }
 
+        /* ------- CARTE DE SÉLECTION ------- */
+        .selection-card {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f3f4f6;
+        }
+
         /* ------- SELECTEURS & BOUTONS ------- */
         select {
             width: 350px;
@@ -184,7 +194,8 @@
             <p class="page-subtitle">Consultez les données en temps réel et les statistiques des salles</p>
         </div>
 
-        <form method="POST">
+        <div class="selection-card">
+            <form method="POST">
             <select id="id_batiment" name="batiment">
                 <option value="">-- Choisir un bâtiment --</option>
                 {% for batiment in batiments %}
@@ -211,8 +222,7 @@
 
             <button type="submit" style="display:none;">Afficher les données</button>
         </form>
-
-        <hr>
+        </div>
 
         {# Affichage informations salle #}
         {% if salleChoisie is defined and salleChoisie %}

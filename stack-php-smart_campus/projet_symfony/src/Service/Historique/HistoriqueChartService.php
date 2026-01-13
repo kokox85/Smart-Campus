@@ -7,10 +7,17 @@ use App\Entity\Salle;
 /**
  * Service pour transformer les données de captures en points de graphique
  */
+/**
+ * Service de transformation des données de capteurs en points pour les graphiques.
+ */
 class HistoriqueChartService
 {
     /**
-     * Transforme un tableau de CaptureDTO en points de graphique groupés par type
+     * Transforme un tableau de CaptureDTO en points de graphique groupés par type.
+     *
+     * @param array $capturesDTO Liste des DTOs de capture
+     * @param Salle $salle La salle filtrée
+     * @return array{temperature: array, co2: array, humidite: array} Points pour les graphiques
      */
     public function transformerEnPointsGraphique(array $capturesDTO, Salle $salle): array
     {

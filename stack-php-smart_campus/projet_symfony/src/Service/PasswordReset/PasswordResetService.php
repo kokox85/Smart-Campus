@@ -10,6 +10,9 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+/**
+ * Service de gestion du processus de réinitialisation de mot de passe par email.
+ */
 class PasswordResetService
 {
     public function __construct(

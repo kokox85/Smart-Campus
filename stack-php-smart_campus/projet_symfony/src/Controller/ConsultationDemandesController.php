@@ -8,6 +8,9 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * Controller for consulting and archiving requests (Demandes).
+ */
 final class ConsultationDemandesController extends AbstractController
 {
     public function __construct(
@@ -15,15 +18,26 @@ final class ConsultationDemandesController extends AbstractController
         private readonly EntityManagerInterface $em
     ) {
     }
+    
+    /**
+     * Lists all request groups.
+     *
+     * @return Response
+     */
     #[Route('/consultation-demandes', name: 'app_consultation_demandes')]
     public function index(): Response
     {
-        // Déléguer la préparation des données au service
         $data = $this->consultationDemandesService->prepareConsultationData();
 
         return $this->render('consultation_demandes/index.html.twig', $data);
     }
 
+    /**
+     * Archives a request.
+     *
+     * @param int $id
+     * @return Response
+     */
     #[Route('/consultation-demandes/archiver/{id}', name: 'app_archiver_demande', methods: ['POST'])]
     public function archiver(int $id): Response
     {
@@ -34,7 +48,6 @@ final class ConsultationDemandesController extends AbstractController
             return $this->redirectToRoute('app_consultation_demandes');
         }
 
-        // Déléguer l'archivage au service
         $result = $this->consultationDemandesService->archiverDemande($demande);
 
         if ($result['success']) {

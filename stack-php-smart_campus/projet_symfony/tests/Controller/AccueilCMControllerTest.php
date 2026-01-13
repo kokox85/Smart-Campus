@@ -368,7 +368,9 @@ class AccueilCMControllerTest extends WebTestCase
         $alerte1 = new Alerte();
         $alerte1->setCriticite('haute');
         $alerte1->setSalle($salle);
-        $alerte1->setDonnee($donnee1);
+        $alerte1->setNomCapteur('CO2');
+        $alerte1->setValeur(1500.0);
+        $alerte1->setDateCapture(new \DateTime('-1 hour'));
         $this->entityManager->persist($alerte1);
 
         $this->entityManager->flush();

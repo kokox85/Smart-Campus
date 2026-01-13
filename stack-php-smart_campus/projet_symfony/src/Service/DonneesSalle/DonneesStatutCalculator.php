@@ -16,8 +16,12 @@ class DonneesStatutCalculator
     ) {}
 
     /**
-     * Calcule le pourcentage de remplissage de la barre de progression
-     * et détermine la classe et le label de statut (pour la couleur et l'affichage).
+     * Calcule le pourcentage et le statut d'une valeur par rapport aux seuils.
+     *
+     * @param string $nom Type de mesure
+     * @param float $valeur Valeur mesurée
+     * @param SeuilsSalle|null $seuils Configuration des seuils
+     * @return array{pourcentage: float, statutClasse: string, statutLabel: string, labelIdeal: string}
      */
     public function calculerPourcentageEtStatut(string $nom, float $valeur, ?SeuilsSalle $seuils = null): array
     {

@@ -18,7 +18,11 @@ class DonneesDbProcessingService
     }
 
     /**
-     * Traite les données provenant de la base de données (entity Donnees)
+     * Traite les données provenant de la base de données (entity Donnees).
+     *
+     * @param Donnees[] $donnees Liste d'entités Donnees
+     * @param SeuilsSalle|null $seuils Configuration des seuils (optionnel)
+     * @return array Liste des données traitées avec statuts et pourcentages
      */
     public function traiterDonneesDb(array $donnees, ?SeuilsSalle $seuils = null): array
     {

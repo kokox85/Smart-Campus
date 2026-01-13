@@ -17,7 +17,10 @@ class DonneesNormalizationService
     }
 
     /**
-     * Normalise un nom de capteur brut
+     * Normalise un nom de capteur brut.
+     *
+     * @param string $nomRaw Nom brut (ex: 'temp', 'h')
+     * @return string Nom normalisé (ex: 'temperature', 'humidite')
      */
     public function normaliserNomCapteur(string $nomRaw): string
     {

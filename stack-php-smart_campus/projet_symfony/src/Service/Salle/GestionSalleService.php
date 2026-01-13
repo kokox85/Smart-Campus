@@ -23,9 +23,13 @@ class GestionSalleService
     }
 
     /**
-     * Crée une nouvelle salle
+     * Crée une nouvelle salle avec les paramètres fournis.
      *
-     * @return array ['success' => bool, 'message' => string]
+     * @param string $nomSalle Nom de la salle
+     * @param int $etageId ID de l'étage
+     * @param int $nbFenetres Nombre de fenêtres
+     * @param string $exposition Exposition (Nord, Sud, etc.)
+     * @return array{success: bool, message: string} Résultat de la création
      */
     public function createSalle(string $nomSalle, int $etageId, int $nbFenetres, string $exposition): array
     {
@@ -72,7 +76,9 @@ class GestionSalleService
     }
 
     /**
-     * Prépare les données pour l'affichage de la page de gestion
+     * Prépare les données pour l'affichage de la page de gestion des salles.
+     *
+     * @return array<string, mixed> Données pour la vue
      */
     public function prepareGestionData(): array
     {

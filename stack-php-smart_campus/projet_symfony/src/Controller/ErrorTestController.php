@@ -8,6 +8,9 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+/**
+ * Controller for testing error pages.
+ */
 class ErrorTestController extends AbstractController
 {
     #[Route('/test-error/404', name: 'test_error_404')]

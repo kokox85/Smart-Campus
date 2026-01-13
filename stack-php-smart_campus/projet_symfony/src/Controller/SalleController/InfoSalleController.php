@@ -8,6 +8,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+/**
+ * Controller for displaying room details and handling actions.
+ */
 final class InfoSalleController extends AbstractController
 {
     public function __construct(
@@ -15,17 +18,22 @@ final class InfoSalleController extends AbstractController
     ) {
     }
 
+    /**
+     * Display room info and handle installation requests.
+     *
+     * @param string $nomSalle
+     * @param Request $request
+     * @return Response
+     */
     #[Route('/info-salle/{nomSalle}', name: 'app_info_salle', methods: ['GET', 'POST'])]
     public function index(string $nomSalle, Request $request): Response
     {
-        // Récupération de la salle via le service
         $salle = $this->infoSalleService->getSalleByNom($nomSalle);
 
         if (!$salle) {
             throw $this->createNotFoundException('La salle "' . $nomSalle . '" n\'existe pas !');
         }
 
-        // Traitement des actions POST
         if ($request->isMethod('POST')) {
             $action = $request->request->get('action');
             $result = null;
@@ -45,7 +53,6 @@ final class InfoSalleController extends AbstractController
                     $this->addFlash('error', $result['message']);
                 }
 
-                // Gérer la redirection pour la suppression
                 if (isset($result['redirect']) && $result['redirect']) {
                     return $this->redirectToRoute($result['redirect']);
                 }
@@ -54,14 +61,16 @@ final class InfoSalleController extends AbstractController
             }
         }
 
-        // Préparer les données pour l'affichage
         $data = $this->infoSalleService->prepareInfoSalleData($salle);
 
         return $this->render('info_salle/index.html.twig', $data);
     }
 
     /**
-     * Gère l'annulation d'une demande
+     * Handles cancellation of a request.
+     * 
+     * @param mixed $salle
+     * @return array|null
      */
     private function handleAnnuler($salle): ?array
     {

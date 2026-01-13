@@ -4,6 +4,9 @@ namespace App\Service\Security;
 
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
+/**
+ * Service pour gérer la sécurité et l'authentification.
+ */
 class SecurityService
 {
     public function __construct(
@@ -12,9 +15,9 @@ class SecurityService
     }
 
     /**
-     * Récupère les données nécessaires pour l'affichage de la page de connexion
+     * Récupère les données nécessaires pour l'affichage de la page de connexion.
      * 
-     * @return array ['error' => ?AuthenticationException, 'lastUsername' => string]
+     * @return array{error: ?\Symfony\Component\Security\Core\Exception\AuthenticationException, lastUsername: string} Les données de connexion
      */
     public function getLoginData(): array
     {

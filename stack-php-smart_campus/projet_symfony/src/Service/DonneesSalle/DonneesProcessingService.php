@@ -47,7 +47,11 @@ class DonneesProcessingService
     }
 
     /**
-     * Traite les données brutes et ajoute les statuts et pourcentages
+     * Traite les données brutes et ajoute les statuts et pourcentages.
+     *
+     * @param array $donnees Liste des DTOs de capture
+     * @param SeuilsSalle|null $seuils Configuration des seuils
+     * @return array Données traitées et triées
      */
     public function traiterDonnees(array $donnees, ?SeuilsSalle $seuils = null): array
     {

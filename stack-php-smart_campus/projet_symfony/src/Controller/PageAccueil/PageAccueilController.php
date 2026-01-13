@@ -16,7 +16,7 @@ final class PageAccueilController extends AbstractController
      *
      * @return Response
      */
-    #[Route('/', name: 'app_page_de_liens')]
+    #[Route('/', name: 'app_accueil')]
     public function index(): Response
     {
         return $this->render('page_accueil/index.html.twig', [

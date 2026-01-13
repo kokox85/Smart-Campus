@@ -85,7 +85,7 @@ class ConfigurationSeuilsController extends AbstractController
 
         $errors = [];
         foreach ($form->getErrors(true) as $error) {
-           $errors[] = $error->getMessage();
+            $errors[] = $error->getMessage();
         }
 
         return new JsonResponse([

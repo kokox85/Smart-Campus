@@ -16,7 +16,7 @@ class AccueilController extends AbstractController
         $user = $this->getUser();
         
         if (!$user) {
-            return $this->redirectToRoute('app_page_de_liens');
+            return $this->redirectToRoute('app_accueil');
         }
 
         // Redirection selon le rôle
@@ -29,7 +29,7 @@ class AccueilController extends AbstractController
         }
 
         // Par défaut, rediriger vers la page d'accueil publique
-        return $this->redirectToRoute('app_page_de_liens');
+        return $this->redirectToRoute('app_accueil');
     }
 
     #[Route('/accueil-technicien', name: 'app_accueil_technicien')]

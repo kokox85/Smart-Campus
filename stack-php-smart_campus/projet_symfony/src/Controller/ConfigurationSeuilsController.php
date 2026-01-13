@@ -23,24 +23,6 @@ class ConfigurationSeuilsController extends AbstractController
      * @return Response
      */
     #[Route('/configuration-seuils', name: 'app_configuration_seuils')]
-<<<<<<< HEAD
-    public function index(
-        SeuilsSalleRepository $seuilsRepository
-    ): Response {
-        $this->denyAccessUnlessGranted('ROLE_CM');
-
-        $seuils = $seuilsRepository->findGlobalSeuils();
-        
-        if (!$seuils) {
-            $seuils = new SeuilsSalle();
-            $seuils->setTemperatureOptimaleMin(17.0);
-            $seuils->setTemperatureOptimaleMax(22.4);
-            $seuils->setHumiditeOptimaleMin(40.0);
-            $seuils->setHumiditeOptimaleMax(60.0);
-            $seuils->setCo2OptimalMin(400);
-            $seuils->setCo2OptimalMax(1000);
-        }
-=======
     public function index(SeuilsService $seuilsService): Response
     {
         // Vérifier que l'utilisateur est un Chargé de Mission
@@ -48,7 +30,6 @@ class ConfigurationSeuilsController extends AbstractController
 
         // Récupérer les seuils globaux ou créer des seuils par défaut
         $seuils = $seuilsService->fetchOrCreateGlobalSeuils();
->>>>>>> aed3904a16985c5f1bf6fa49171365bf67be5855
 
         return $this->render('configuration_seuils/index.html.twig', [
             'seuils' => $seuils,
@@ -64,17 +45,9 @@ class ConfigurationSeuilsController extends AbstractController
      * @return JsonResponse
      */
     #[Route('/configuration-seuils/enregistrer', name: 'app_configuration_seuils_save', methods: ['POST'])]
-<<<<<<< HEAD
-    public function save(
-        Request $request,
-        SeuilsSalleRepository $seuilsRepository,
-        EntityManagerInterface $em
-    ): JsonResponse {
-=======
     public function save(Request $request, SeuilsService $seuilsService): JsonResponse
     {
         // Vérifier que l'utilisateur est un Chargé de Mission
->>>>>>> aed3904a16985c5f1bf6fa49171365bf67be5855
         $this->denyAccessUnlessGranted('ROLE_CM');
 
         $data = json_decode($request->getContent(), true);
@@ -86,33 +59,17 @@ class ConfigurationSeuilsController extends AbstractController
             ], 400);
         }
 
-<<<<<<< HEAD
-        $seuils = $seuilsRepository->findGlobalSeuils();
-        if (!$seuils) {
-            $seuils = new SeuilsSalle();
-        }
-
-        $form = $this->createForm(\App\Form\ConfigurationSeuilsType::class, $seuils);
-        $form->submit($data);
-
-        if ($form->isValid()) {
-            $em->persist($seuils);
-            $em->flush();
-=======
         try {
             $values = $seuilsService->validateData($data);
             $seuils = $seuilsService->fetchOrCreateGlobalSeuils();
             $seuilsService->applyValuesToSeuils($seuils, $values);
             $seuilsService->saveSeuils($seuils);
->>>>>>> aed3904a16985c5f1bf6fa49171365bf67be5855
 
             return new JsonResponse([
                 'success' => true,
                 'message' => 'Seuils enregistrés avec succès',
                 'seuils' => method_exists($seuils, 'getSeuilsCalcules') ? $seuils->getSeuilsCalcules() : []
             ]);
-<<<<<<< HEAD
-=======
 
         } catch (\InvalidArgumentException $e) {
             return new JsonResponse([
@@ -124,12 +81,11 @@ class ConfigurationSeuilsController extends AbstractController
                 'success' => false,
                 'message' => 'Erreur lors de l\'enregistrement : ' . $e->getMessage()
             ], 500);
->>>>>>> aed3904a16985c5f1bf6fa49171365bf67be5855
         }
 
         $errors = [];
         foreach ($form->getErrors(true) as $error) {
-           $errors[] = $error->getMessage();
+            $errors[] = $error->getMessage();
         }
 
         return new JsonResponse([
@@ -159,17 +115,7 @@ class ConfigurationSeuilsController extends AbstractController
         }
 
         try {
-<<<<<<< HEAD
-            $tempSeuils = new SeuilsSalle();
-            $tempSeuils->setTemperatureOptimaleMin((float)$data['temperature_min']);
-            $tempSeuils->setTemperatureOptimaleMax((float)$data['temperature_max']);
-            $tempSeuils->setHumiditeOptimaleMin((float)$data['humidite_min']);
-            $tempSeuils->setHumiditeOptimaleMax((float)$data['humidite_max']);
-            $tempSeuils->setCo2OptimalMin((int)$data['co2_min']);
-            $tempSeuils->setCo2OptimalMax((int)$data['co2_max']);
-=======
             $result = $seuilsService->preview($data);
->>>>>>> aed3904a16985c5f1bf6fa49171365bf67be5855
 
             return new JsonResponse([
                 'success' => true,

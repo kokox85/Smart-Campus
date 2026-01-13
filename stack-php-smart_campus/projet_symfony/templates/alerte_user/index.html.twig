@@ -658,7 +658,7 @@
             </div>
         {% else %}
             {% for alerte in alertes %}
-                {% set typeNom = alerte.donnee.nom %}
+                {% set typeNom = alerte.nomCapteur %}
                 {% set criticite = alerte.criticite|lower %}
                 
                 <div class="alert-card">
@@ -719,9 +719,17 @@
                             {# Titre de l'alerte #}
                             <h3 class="alert-title">
                                 {% if typeNom == 'temp' %}
-                                    Température Élevée !
+                                    {% if alerte.tendance == 'bas' %}
+                                        Température Basse !
+                                    {% else %}
+                                        Température Élevée !
+                                    {% endif %}
                                 {% elseif typeNom == 'hum' %}
-                                    Humidité Élevée !
+                                    {% if alerte.tendance == 'bas' %}
+                                        Humidité Basse !
+                                    {% else %}
+                                        Humidité Élevée !
+                                    {% endif %}
                                 {% elseif typeNom == 'co2' %}
                                     Niveau CO2 Élevé !
                                 {% else %}
@@ -732,8 +740,8 @@
 
                         {# Date/Heure #}
                         <div class="alert-datetime">
-                            <p class="alert-date">{{ alerte.donnee.dateCapture|date('d/m/Y') }}</p>
-                            <p class="alert-time">{{ alerte.donnee.dateCapture|date('H:i') }}</p>
+                            <p class="alert-date">{{ alerte.dateCapture|date('d/m/Y') }}</p>
+                            <p class="alert-time">{{ alerte.dateCapture|date('H:i') }}</p>
                         </div>
                     </div>
                     
@@ -741,16 +749,13 @@
                         {# Message descriptif #}
                         <p class="alert-message">
                             {% if typeNom == 'temp' %}
-                                Température critique détectée : <strong>{{ alerte.donnee.valeur }}°C</strong>
+                                Température critique détectée : <strong>{{ alerte.valeur }}°C</strong>
                             {% elseif typeNom == 'hum' %}
-                                Niveau d'humidité critique : <strong>{{ alerte.donnee.valeur }}%</strong>
+                                Niveau d'humidité critique : <strong>{{ alerte.valeur }}%</strong>
                             {% elseif typeNom == 'co2' %}
-                                Niveau de CO2 critique : <strong>{{ alerte.donnee.valeur }} ppm</strong>
+                                Niveau de CO2 critique : <strong>{{ alerte.valeur }} ppm</strong>
                             {% else %}
-                                Valeur mesurée : <strong>{{ alerte.donnee.valeur }}</strong>
-                            {% endif %}
-                            {% if alerte.donnee.description %}
-                                — {{ alerte.donnee.description }}
+                                Valeur mesurée : <strong>{{ alerte.valeur }}</strong>
                             {% endif %}
                         </p>
 

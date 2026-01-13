@@ -27,13 +27,18 @@ class AlerteFilterService
         $date = $request->query->get('date');
 
         $queryBuilder = $this->alerteRepository->createQueryBuilder('a')
-            ->leftJoin('a.donnee', 'd')
             ->leftJoin('a.salle', 's')
             ->leftJoin('s.etage', 'e')
             ->leftJoin('e.batiment', 'b')
-            ->addSelect('d', 's', 'e', 'b');
+            ->addSelect('s', 'e', 'b');
 
         $this->applyFilters($queryBuilder, $typeAlerte, $batimentId, $salleId, $gravite, $date);
+
+        // Tri par criticité (Critique en premier) puis par date décroissante
+        $queryBuilder->addOrderBy(
+            "CASE WHEN a.criticite = 'Critique' THEN 1 WHEN a.criticite = 'Moyen' THEN 2 ELSE 3 END",
+            'ASC'
+        )->addOrderBy('a.dateCapture', 'DESC');
 
         return $queryBuilder->getQuery()->getResult();
     }
@@ -50,7 +55,7 @@ class AlerteFilterService
         ?string $date
     ): void {
         if ($typeAlerte && $typeAlerte !== '') {
-            $queryBuilder->andWhere('d.nom = :typeAlerte')
+            $queryBuilder->andWhere('a.nomCapteur = :typeAlerte')
                 ->setParameter('typeAlerte', $typeAlerte);
         }
 
@@ -83,7 +88,7 @@ class AlerteFilterService
         if ($dateObj) {
             $dateDebut = $dateObj->format('Y-m-d 00:00:00');
             $dateFin = $dateObj->format('Y-m-d 23:59:59');
-            $queryBuilder->andWhere('d.dateCapture BETWEEN :dateDebut AND :dateFin')
+            $queryBuilder->andWhere('a.dateCapture BETWEEN :dateDebut AND :dateFin')
                 ->setParameter('dateDebut', $dateDebut)
                 ->setParameter('dateFin', $dateFin);
         }

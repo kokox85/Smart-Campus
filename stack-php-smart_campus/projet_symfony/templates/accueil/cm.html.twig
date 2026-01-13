@@ -496,26 +496,23 @@
                     <div class="alert-card">
                         <div class="alert-card-header">
                             <span class="alert-badge {{ alerte.criticite|lower }}">{{ alerte.criticite }}</span>
-                            <span class="alert-time">{{ alerte.donnee.dateCapture|date('H:i:D') }}</span>
+                            <span class="alert-time">{{ alerte.dateCapture|date('H:i:D') }}</span>
                         </div>
 
                         <h4 class="alert-room-name">{{ alerte.salle.nomSalle }}</h4>
                         <p class="alert-location">Batiment {{ alerte.salle.etage.batiment.nomBatiment }}</p>
 
                         <p class="alert-issue">
-                            {% if alerte.donnee.nom == 'temp' %}
+                            {% if alerte.nomCapteur == 'temp' %}
                                 Température
-                            {% elseif alerte.donnee.nom == 'hum' %}
+                            {% elseif alerte.nomCapteur == 'hum' %}
                                 Humidité
-                            {% elseif alerte.donnee.nom == 'co2' %}
+                            {% elseif alerte.nomCapteur == 'co2' %}
                                 CO2
                             {% else %}
-                                {{ alerte.donnee.nom }}
+                                {{ alerte.nomCapteur }}
                             {% endif %}
-                            : {{ alerte.donnee.valeur }}
-                            {% if alerte.donnee.description %}
-                                - {{ alerte.donnee.description }}
-                            {% endif %}
+                            : {{ alerte.valeur }}
                         </p>
 
                     </div>

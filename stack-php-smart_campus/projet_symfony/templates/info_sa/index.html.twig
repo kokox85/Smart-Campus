@@ -281,6 +281,10 @@
                     <div class="value">#{{ sa.id }}</div>
                 </div>
                 <div class="info-item">
+                    <div class="label">Nom</div>
+                    <div class="value">{{ sa.getNomSa() ?? '—' }}</div>
+                </div>
+                <div class="info-item">
                     <div class="label">Date de création</div>
                     <div class="value">{{ sa.getDateCreation() ? sa.getDateCreation()|date('d/m/Y') : '—' }}</div>
                 </div>

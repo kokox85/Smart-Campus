@@ -4,9 +4,11 @@ namespace App\Service\Salle;
 
 use App\Entity\Demande;
 use App\Entity\Salle;
+use App\Entity\SystemeAcquisition;
 use App\Repository\SalleRepository;
 use App\Repository\SystemeAcquisitionRepository;
 use App\Repository\DemandeRepository;
+use App\Repository\DonneesRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -18,7 +20,8 @@ class InfoSalleService
         private readonly EntityManagerInterface $em,
         private readonly SalleRepository $salleRepository,
         private readonly SystemeAcquisitionRepository $systemeAcquisitionRepository,
-        private readonly DemandeRepository $demandeRepository
+        private readonly DemandeRepository $demandeRepository,
+        private readonly DonneesRepository $donneesRepository
     ) {
     }
 
@@ -64,7 +67,11 @@ class InfoSalleService
         $demandeDesinstallationEnCours = null;
         $demandeEnCours = null;
 
-        foreach ($salle->getDemandes() as $demande) {
+        // Utiliser le repository pour récupérer les demandes de la base de données
+        // au lieu de la collection de l'entité pour éviter les problèmes de synchronisation
+        $demandes = $this->demandeRepository->findBy(['salle' => $salle]);
+        
+        foreach ($demandes as $demande) {
             if ($demande->getStatut() === 'En cours') {
                 if ($demande->getTypeDemande() === 'installation') {
                     $demandeInstallationEnCours = $demande;
@@ -141,6 +148,18 @@ class InfoSalleService
             ];
         }
 
+        // Supprimer tous les systèmes d'acquisition liés (dissocier d'abord pour éviter les contraintes FK)
+        foreach ($salle->getSystemesAcquisition() as $sa) {
+            $sa->setSalle(null);
+            $this->em->persist($sa);
+        }
+        
+        // Supprimer toutes les données liées (table donnees - legacy)
+        $donnees = $this->donneesRepository->findBy(['salle' => $salle]);
+        foreach ($donnees as $donnee) {
+            $this->em->remove($donnee);
+        }
+        
         // Supprimer toutes les demandes liées
         $toutes_les_demandes = $this->demandeRepository->findBy(['salle' => $salle]);
         foreach ($toutes_les_demandes as $demande) {
@@ -164,7 +183,10 @@ class InfoSalleService
      */
     private function hasSaInstalle(Salle $salle): bool
     {
-        foreach ($salle->getSystemesAcquisition() as $sa) {
+        // Recharger explicitement les systèmes d'acquisition pour éviter les problèmes de lazy loading
+        $systemesAcquisition = $this->em->getRepository(SystemeAcquisition::class)->findBy(['salle' => $salle]);
+        
+        foreach ($systemesAcquisition as $sa) {
             $etat = $sa->getEtat();
             if ($etat === 'installé-opérationnel' || $etat === 'installé-hs') {
                 return true;

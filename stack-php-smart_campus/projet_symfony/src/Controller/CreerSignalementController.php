@@ -10,6 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Form\FormFactoryInterface;
 
 final class CreerSignalementController extends AbstractController
 {
@@ -18,14 +19,15 @@ final class CreerSignalementController extends AbstractController
         BatimentRepository $batimentRepository,
         SalleRepository $salleRepository,
         Request $request,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        FormFactoryInterface $formFactory
     ): Response {
         $batiments = $batimentRepository->findAll();
         $signalement = new Signalements();
         
         // Utilisation d'un formulaire nommé "" pour mapper directement les champs POST (nommés batiment, salle, etc.)
         // sans le préfixe 'signalement[...]'. Cela permet de garder le template/JS existant compatible.
-        $form = $this->get('form.factory')->createNamed('', \App\Form\SignalementType::class, $signalement);
+        $form = $formFactory->createNamed('', \App\Form\SignalementType::class, $signalement);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {

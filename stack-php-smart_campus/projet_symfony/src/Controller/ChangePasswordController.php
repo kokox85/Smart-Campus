@@ -8,6 +8,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Form\FormFactoryInterface;
 
 /**
  * Controller for user account management (profile and password).
@@ -24,7 +25,8 @@ class ChangePasswordController extends AbstractController
     #[Route('/mon-compte', name: 'app_change_password')]
     public function monCompte(
         Request $request,
-        ChangePasswordService $changePasswordService
+        ChangePasswordService $changePasswordService,
+        FormFactoryInterface $formFactory
     ): Response {
         /** @var User $user */
         $user = $this->getUser();
@@ -37,7 +39,7 @@ class ChangePasswordController extends AbstractController
             $action = $request->request->get('action');
 
             if ($action === 'update_profile') {
-                $formProfile = $this->get('form.factory')->createNamed('', \App\Form\User\ProfileType::class, $user);
+                $formProfile = $formFactory->createNamed('', \App\Form\User\ProfileType::class, $user);
                 $formProfile->handleRequest($request);
 
                 if ($formProfile->isSubmitted() && $formProfile->isValid()) {
@@ -54,38 +56,25 @@ class ChangePasswordController extends AbstractController
             }
 
             if ($action === 'change_password') {
-                $data = [
-                    'oldPassword' => $request->request->get('old_password'),
-                    'plainPassword' => [
-                        'first' => $request->request->get('new_password'),
-                        'second' => $request->request->get('confirm_password')
-                    ]
-                ];
+                $oldPassword = $request->request->get('old_password');
+                $newPassword = $request->request->get('new_password');
+                $confirmPassword = $request->request->get('confirm_password');
 
-                $formPassword = $this->createForm(\App\Form\User\ChangePasswordType::class);
-                $formPassword->submit($data);
+                // Validation directe sans formulaire Symfony
+                $result = $changePasswordService->changePassword(
+                    $user,
+                    $oldPassword,
+                    $newPassword,
+                    $confirmPassword
+                );
 
-                if ($formPassword->isValid()) {
-                    $newPassword = $formPassword->get('plainPassword')->getData();
-                    $result = $changePasswordService->changePassword(
-                        $user,
-                        $data['oldPassword'],
-                        $newPassword,
-                        $data['plainPassword']['second']
-                    );
-
-                    if ($result['success']) {
-                        $this->addFlash('success', $result['message']);
-                    } else {
-                        $this->addFlash('error', $result['message']);
-                    }
-
-                    return $this->redirectToRoute('app_change_password');
+                if ($result['success']) {
+                    $this->addFlash('success', $result['message']);
                 } else {
-                    foreach ($formPassword->getErrors(true) as $error) {
-                        $this->addFlash('error', $error->getMessage());
-                    }
+                    $this->addFlash('error', $result['message']);
                 }
+
+                return $this->redirectToRoute('app_change_password');
             }
         }
 

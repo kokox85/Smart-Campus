@@ -13,6 +13,7 @@ use App\Service\Alerte\AlerteFilterService;
 use App\Service\Alerte\AlerteGestion;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\Form\FormFactoryInterface;
 
 /**
  * Controller for managing and viewing alerts.
@@ -35,12 +36,13 @@ final class AlerteController extends AbstractController
         AlerteFilterService $alerteFilterService,
         BatimentRepository $batimentRepository,
         SalleRepository $salleRepository,
-        AlerteGestion $alerteGestion
+        AlerteGestion $alerteGestion,
+        FormFactoryInterface $formFactory
     ): Response
     {
         $alerteGestion->createAlertesIfNeeded();
 
-        $form = $this->get('form.factory')->createNamed('', \App\Form\Filter\AlerteFilterType::class);
+        $form = $formFactory->createNamed('', \App\Form\Filter\AlerteFilterType::class);
         $form->handleRequest($request);
         
         $alertes = $alerteFilterService->getFilteredAlertes($request);
@@ -80,10 +82,11 @@ final class AlerteController extends AbstractController
         Request $request,
         AlerteFilterService $alerteFilterService,
         BatimentRepository $batimentRepository,
-        SalleRepository $salleRepository
+        SalleRepository $salleRepository,
+        FormFactoryInterface $formFactory
     ): Response
     {
-        $form = $this->get('form.factory')->createNamed('', \App\Form\Filter\AlerteFilterType::class);
+        $form = $formFactory->createNamed('', \App\Form\Filter\AlerteFilterType::class);
         $form->handleRequest($request);
 
         $alertes = $alerteFilterService->getFilteredAlertes($request);

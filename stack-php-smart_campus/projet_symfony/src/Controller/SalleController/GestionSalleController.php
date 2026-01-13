@@ -34,38 +34,32 @@ final class GestionSalleController extends AbstractController
         $form = $this->createForm(\App\Form\Salle\SalleType::class, $salleData);
 
         if ($request->isMethod('POST')) {
-            $postData = [
-                'nomSalle' => $request->request->get('nom_salle'),
-                'etage' => $request->request->get('etage_id'),
-                'nombreFenetre' => $request->request->get('nb_fenetres'),
-                'exposition' => $request->request->get('exposition'),
-            ];
-            
-            $form->submit($postData);
+            // Récupérer les données brutes du POST
+            $nomSalle = $request->request->get('nom_salle');
+            $etageId = $request->request->get('etage_id');
+            $nbFenetres = $request->request->get('nb_fenetres');
+            $exposition = $request->request->get('exposition');
 
-            if ($form->isValid()) {
-                /** @var \App\Entity\Salle $salle */
-                $salle = $form->getData();
-                
-                $result = $gestionSalleService->createSalle(
-                    $salle->getNomSalle(),
-                    $salle->getEtage()->getId(),
-                    $salle->getNombreFenetre(),
-                    $salle->getExposition()
-                );
-
-                if ($result['success']) {
-                    $this->addFlash('success', $result['message']);
-                } else {
-                    $this->addFlash('error', $result['message']);
-                }
-
+            // Validation manuelle simple
+            if (empty($nomSalle) || empty($etageId) || $nbFenetres === null || empty($exposition)) {
+                $this->addFlash('error', 'Tous les champs sont requis.');
                 return $this->redirectToRoute('app_gestion_salle');
-            } else {
-                 foreach ($form->getErrors(true) as $error) {
-                    $this->addFlash('error', $error->getMessage());
-                }
             }
+
+            $result = $gestionSalleService->createSalle(
+                $nomSalle,
+                (int) $etageId,
+                (int) $nbFenetres,
+                $exposition
+            );
+
+            if ($result['success']) {
+                $this->addFlash('success', $result['message']);
+            } else {
+                $this->addFlash('error', $result['message']);
+            }
+
+            return $this->redirectToRoute('app_gestion_salle');
         }
 
         $data = $gestionSalleService->prepareGestionData();

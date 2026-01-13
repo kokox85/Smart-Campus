@@ -26,16 +26,13 @@ class Donnees
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $description = null;
 
-    #[ORM\ManyToOne(targetEntity: Salle::class, inversedBy: 'donnees')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\ManyToOne(targetEntity: Salle::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Salle $salle = null;
 
-    #[ORM\ManyToOne(targetEntity: SystemeAcquisition::class, inversedBy: 'donnees')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\ManyToOne(targetEntity: SystemeAcquisition::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?SystemeAcquisition $systemeAcquisition = null;
-
-    #[ORM\OneToOne(mappedBy: 'donnee', cascade: ['persist', 'remove'])]
-    private ?Alerte $alerte = null;
 
     public function getId(): ?int
     {
@@ -114,21 +111,6 @@ class Donnees
         return $this;
     }
 
-    public function getAlerte(): ?Alerte
-    {
-        return $this->alerte;
-    }
 
-    public function setAlerte(Alerte $alerte): static
-    {
-        // set the owning side of the relation if necessary
-        if ($alerte->getDonnee() !== $this) {
-            $alerte->setDonnee($this);
-        }
-
-        $this->alerte = $alerte;
-
-        return $this;
-    }
 }
 

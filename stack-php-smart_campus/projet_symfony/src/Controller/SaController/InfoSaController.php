@@ -10,6 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Form\FormFactoryInterface;
 
 /**
  * Controller for displaying SA details and renaming.
@@ -34,7 +35,8 @@ final class InfoSaController extends AbstractController
         int $id,
         SystemeAcquisitionRepository $systemeAcquisitionRepository,
         Request $request,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        FormFactoryInterface $formFactory
     ): Response
     {
         $sa = $systemeAcquisitionRepository->find($id);
@@ -43,7 +45,7 @@ final class InfoSaController extends AbstractController
             throw $this->createNotFoundException('Le système d\'acquisition #' . $id . ' n\'existe pas !');
         }
         
-        $form = $this->get('form.factory')->createNamed('', \App\Form\Sa\SaRenameType::class, ['nom_sa' => $sa->getNomSa()]);
+        $form = $formFactory->createNamed('', \App\Form\Sa\SaRenameType::class, ['nom_sa' => $sa->getNomSa()]);
 
         if ($request->isMethod('POST')) {
             $action = $request->request->get('action');

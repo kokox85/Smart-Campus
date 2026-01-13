@@ -27,3 +27,14 @@ services:
         arguments:
             $apiUsername: '%env(API_CAPTURE_USERNAME)%'
             $apiPassword: '%env(API_CAPTURE_PASSWORD)%'
+
+# Configuration spécifique pour l'environnement de test
+when@test:
+    services:
+        # Mock du client API pour éviter les appels à l'API externe pendant les tests
+        App\Tests\Mock\MockApiClient:
+            autoconfigure: true
+
+        # Remplacer le vrai ApiClient par le mock
+        App\Service\Api\ApiClient:
+            class: App\Tests\Mock\MockApiClient

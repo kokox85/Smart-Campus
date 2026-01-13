@@ -12,6 +12,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Form\FormFactoryInterface;
 
 /**
  * Controller responsible for displaying sensor data for rooms.
@@ -40,12 +41,13 @@ final class DonneesSalleController extends AbstractController
         SalleRepository    $salleRepository,
         CaptureService     $captureService,
         Request            $request,
-        SeuilsSalleRepository $seuilsRepository, 
+        SeuilsSalleRepository $seuilsRepository,
+        FormFactoryInterface $formFactory
     ): Response
     {
         $batiments = $batimentRepository->findAll();
         
-        $formFilter = $this->get('form.factory')->createNamed('', \App\Form\Filter\DonneesSalleFilterType::class);
+        $formFilter = $formFactory->createNamed('', \App\Form\Filter\DonneesSalleFilterType::class);
         $formFilter->handleRequest($request);
 
         $idBatimentChoisi = $request->request->get('batiment') ?? $request->query->get('batiment');

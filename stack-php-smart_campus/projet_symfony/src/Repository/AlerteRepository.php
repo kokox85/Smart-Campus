@@ -16,18 +16,21 @@ class AlerteRepository extends ServiceEntityRepository
         parent::__construct($registry, Alerte::class);
     }
 
-    /**
+        /**
      * Récupère les N alertes les plus récentes triées par date de capture
      *
      * @return Alerte[]
      */
-    public function findRecentAlertes(int $limit): array
+    public function findRecentAlertes(int $limit = 5): array
     {
         return $this->createQueryBuilder('a')
-            ->join('a.donnee', 'd')
-            ->orderBy('d.dateCapture', 'DESC')
+        ->orderBy(
+            "CASE WHEN a.criticite = 'Critique' THEN 1 WHEN a.criticite = 'Moyen' THEN 2 ELSE 3 END",
+            'ASC'
+        )
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
     }
+     
 }

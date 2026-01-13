@@ -26,8 +26,10 @@ class SalleRepository extends ServiceEntityRepository
      *
      * @return Salle[]
      */
-    public function findByBatiment(int $batimentId): array
+    public function findByBatiment(int|\App\Entity\Batiment $batiment): array
     {
+        $batimentId = is_int($batiment) ? $batiment : $batiment->getId();
+
         return $this->createQueryBuilder('s')
             // Joindre l'étage (relation manyToOne dans Salle)
             ->join('s.etage', 'e')

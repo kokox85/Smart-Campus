@@ -2,45 +2,34 @@
 
 namespace App\Controller;
 
-use App\Repository\UserRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Service\ResetDefaultPassword\ResetDefaultPasswordService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Annotation\Route;
 
 class ResetDefaultPasswordController extends AbstractController
 {
     #[Route('/admin/reset-default-passwords', name: 'app_reset_default_passwords')]
     public function resetDefaultPasswords(
-        UserRepository $userRepository,
-        EntityManagerInterface $em,
-        UserPasswordHasherInterface $passwordHasher
+        ResetDefaultPasswordService $resetDefaultPasswordService
     ): Response {
-        // Réinitialiser le mot de passe du CM
-        $userCM = $userRepository->findOneBy(['email' => 'chargerdemission@yahoo.com']);
-        if ($userCM) {
-            $userCM->setPassword($passwordHasher->hashPassword($userCM, 'password123'));
-            $userCM->setResetToken(null);
-            $userCM->setResetTokenExpiresAt(null);
+        $result = $resetDefaultPasswordService->resetDefaultPasswords();
+        $resetAccounts = $result['resetAccounts'];
+
+        $accountsHtml = '';
+        foreach ($resetAccounts as $account) {
+            $role = htmlspecialchars($account['role']);
+            $email = htmlspecialchars($account['email']);
+            $password = htmlspecialchars($account['password']);
+            $accountsHtml .= "<p><strong>{$role}:</strong><br>Email: <code>{$email}</code><br>Mot de passe: <code>{$password}</code></p>";
         }
 
-        // Réinitialiser le mot de passe du Technicien
-        $userTech = $userRepository->findOneBy(['email' => 'technicien.smartcampus@yahoo.com']);
-        if ($userTech) {
-            $userTech->setPassword($passwordHasher->hashPassword($userTech, 'password123'));
-            $userTech->setResetToken(null);
-            $userTech->setResetTokenExpiresAt(null);
-        }
-
-        $em->flush();
-
-        return new Response('
+        return new Response("
             <!DOCTYPE html>
-            <html lang="fr">
+            <html lang=\"fr\">
             <head>
-                <meta charset="UTF-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <meta charset=\"UTF-8\">
+                <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
                 <title>Mots de passe réinitialisés</title>
                 <style>
                     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -97,25 +86,19 @@ class ResetDefaultPasswordController extends AbstractController
                 </style>
             </head>
             <body>
-                <div class="success-container">
-                    <div class="icon">✅</div>
+                <div class=\"success-container\">
+                    <div class=\"icon\">✅</div>
                     <h1>Mots de passe réinitialisés</h1>
                     <p>Les mots de passe des comptes de test ont été réinitialisés avec succès.</p>
                     
-                    <div class="info-box">
-                        <p><strong>Chargé de Mission (CM):</strong><br>
-                        Email: <code>chargerdemission@yahoo.com</code><br>
-                        Mot de passe: <code>password123</code></p>
-                        
-                        <p><strong>Technicien:</strong><br>
-                        Email: <code>technicien.smartcampus@yahoo.com</code><br>
-                        Mot de passe: <code>password123</code></p>
+                    <div class=\"info-box\">
+                        {$accountsHtml}
                     </div>
                     
-                    <a href="/connexion" class="btn">Retour à la connexion</a>
+                    <a href=\"/connexion\" class=\"btn\">Retour à la connexion</a>
                 </div>
             </body>
             </html>
-        ');
+        ");
     }
 }

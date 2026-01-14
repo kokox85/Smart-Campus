@@ -373,11 +373,11 @@
 
         <div class="edit-name-section">
             <h3>Modifier le nom du SA</h3>
-            <form method="POST" action="{{ path('app_info_sa', {'id': sa.id}) }}">
-                <input type="hidden" name="action" value="modifier_nom">
+            {{ form_start(form, {'action': path('app_info_sa', {'id': sa.id}), 'method': 'POST'}) }}
                 <div class="form-group">
-                    <label for="nom_sa">Nom du SA</label>
-                    <input type="text" id="nom_sa" name="nom_sa" value="{{ sa.getNomSa() }}" placeholder="Entrez un nom (ex: ESP-025)" maxlength="255">
+                    {{ form_label(form.nom_sa, 'Nom du SA') }}
+                    {{ form_widget(form.nom_sa, {'attr': {'placeholder': 'Entrez un nom (ex: ESP-025)', 'maxlength': '255'}}) }}
+                    {{ form_errors(form.nom_sa) }}
                 </div>
                 <button type="submit" class="btn btn-success">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -387,7 +387,7 @@
                     </svg>
                     Enregistrer
                 </button>
-            </form>
+            {{ form_end(form) }}
         </div>
 
         <div class="actions-section">

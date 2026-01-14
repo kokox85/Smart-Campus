@@ -857,6 +857,23 @@
     setInterval(updateCountdown, 1000);
     updateCountdown(); // Affichage initial
 
+    // Recherche automatique lors de la frappe
+    const searchInput = document.querySelector('input[name="recherche"]');
+    const filterForm = document.querySelector('.filters-form');
+    let searchTimeout;
+
+    if (searchInput && filterForm) {
+        searchInput.addEventListener('input', function() {
+            // Annuler le timeout précédent s'il existe
+            clearTimeout(searchTimeout);
+            
+            // Attendre 300ms après la dernière frappe avant de soumettre
+            searchTimeout = setTimeout(function() {
+                filterForm.submit();
+            }, 300);
+        });
+    }
+
     // Fonction pour supprimer une alerte
     async function deleteAlert(alerteId) {
         if (!confirm('Êtes-vous sûr de vouloir supprimer cette alerte ?')) {

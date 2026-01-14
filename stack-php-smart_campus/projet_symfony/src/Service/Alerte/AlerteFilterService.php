@@ -25,6 +25,7 @@ class AlerteFilterService
         $salleId = $request->query->get('salle');
         $gravite = $request->query->get('gravite');
         $date = $request->query->get('date');
+        $recherche = $request->query->get('recherche');
 
         $queryBuilder = $this->alerteRepository->createQueryBuilder('a')
             ->leftJoin('a.salle', 's')
@@ -32,7 +33,7 @@ class AlerteFilterService
             ->leftJoin('e.batiment', 'b')
             ->addSelect('s', 'e', 'b');
 
-        $this->applyFilters($queryBuilder, $typeAlerte, $batimentId, $salleId, $gravite, $date);
+        $this->applyFilters($queryBuilder, $typeAlerte, $batimentId, $salleId, $gravite, $date, $recherche);
 
         // Tri par criticité (Critique en premier) puis par date décroissante
         $queryBuilder->addOrderBy(
@@ -52,6 +53,7 @@ class AlerteFilterService
      * @param string|null $salleId ID de la salle
      * @param string|null $gravite Niveau de gravité
      * @param string|null $date Date de l'alerte
+     * @param string|null $recherche Terme de recherche
      */
     private function applyFilters(
         $queryBuilder,
@@ -59,7 +61,8 @@ class AlerteFilterService
         ?string $batimentId,
         ?string $salleId,
         ?string $gravite,
-        ?string $date
+        ?string $date,
+        ?string $recherche
     ): void {
         if ($typeAlerte && $typeAlerte !== '') {
             $queryBuilder->andWhere('a.nomCapteur = :typeAlerte')
@@ -84,6 +87,10 @@ class AlerteFilterService
         if ($date && $date !== '') {
             $this->applyDateFilter($queryBuilder, $date);
         }
+
+        if ($recherche && $recherche !== '') {
+            $this->applySearchFilter($queryBuilder, $recherche);
+        }
     }
 
     /**
@@ -102,6 +109,22 @@ class AlerteFilterService
     }
 
     /**
+     * Applique le filtre de recherche sur le nom de la salle et le type d'alerte
+     */
+    private function applySearchFilter($queryBuilder, string $recherche): void
+    {
+        $searchTerm = '%' . strtolower($recherche) . '%';
+        $queryBuilder->andWhere(
+            $queryBuilder->expr()->orX(
+                $queryBuilder->expr()->like('LOWER(s.nomSalle)', ':searchTerm'),
+                $queryBuilder->expr()->like('LOWER(b.nom_batiment)', ':searchTerm'),
+                $queryBuilder->expr()->like('LOWER(a.nomCapteur)', ':searchTerm'),
+                $queryBuilder->expr()->like('LOWER(a.criticite)', ':searchTerm')
+            )
+        )->setParameter('searchTerm', $searchTerm);
+    }
+
+    /**
      * Extrait les filtres de la requête sous forme de tableau
      *
      * @param Request $request
@@ -115,6 +138,7 @@ class AlerteFilterService
             'salle' => $request->query->get('salle'),
             'gravite' => $request->query->get('gravite'),
             'date' => $request->query->get('date'),
+            'recherche' => $request->query->get('recherche'),
         ];
     }
 }

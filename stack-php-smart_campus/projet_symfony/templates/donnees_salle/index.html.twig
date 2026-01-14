@@ -5,20 +5,41 @@
 {% block stylesheets %}
     {{ parent() }}
     <style>
-
-        /* ------- CONTENEUR & TITRES ------- */
+        /* ------- CONTENEUR PRINCIPAL ------- */
         .page-container {
-            width: 90%;
-            margin: auto;
-            padding-top: 20px;
-            font-family: "Inter", sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            padding: 60px;
+            min-height: calc(100vh - 100px);
         }
 
-        h1 {
-            font-size: 26px;
-            font-weight: 600;
-            margin-bottom: 25px;
-            color: #2d2d2d;
+        /* ------- EN-TÊTE ------- */
+        .page-header {
+            margin-bottom: 50px;
+        }
+
+        .page-header h1 {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            margin-left: 0;
+        }
+
+        .page-subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin: 0 0 25px 0;
+        }
+
+        /* ------- CARTE DE SÉLECTION ------- */
+        .selection-card {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f3f4f6;
         }
 
         /* ------- SELECTEURS & BOUTONS ------- */
@@ -168,9 +189,13 @@
 
 {% block body %}
     <div class="page-container">
-        <h1>Données de la salle</h1>
+        <div class="page-header">
+            <h1>Données de la salle</h1>
+            <p class="page-subtitle">Consultez les données en temps réel et les statistiques des salles</p>
+        </div>
 
-        <form method="POST">
+        <div class="selection-card">
+            <form method="POST">
             <select id="id_batiment" name="batiment">
                 <option value="">-- Choisir un bâtiment --</option>
                 {% for batiment in batiments %}
@@ -197,8 +222,7 @@
 
             <button type="submit" style="display:none;">Afficher les données</button>
         </form>
-
-        <hr>
+        </div>
 
         {# Affichage informations salle #}
         {% if salleChoisie is defined and salleChoisie %}

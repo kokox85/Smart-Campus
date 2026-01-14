@@ -422,21 +422,8 @@
     </div>
 </header>
 
-{#
-
-Le bloc 'body' est l'endroit où le contenu spécifique de chaque page
-
-enfant sera inséré.
-
-#}
-
 {% block body %}{% endblock %}
 
-{#
-
-C'est ici que vous insérez les liens vers vos scripts JavaScript (JS).
-
-#}
 
 {% block javascripts %}{% endblock %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}

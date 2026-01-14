@@ -129,4 +129,78 @@ class PasswordResetControllerTest extends WebTestCase
         $this->assertNotEquals($oldHash, $userUpdated->getPassword(), "Le mot de passe n'a pas été modifié en base.");
         $this->assertNull($userUpdated->getResetToken(), "Le token n'a pas été nettoyé.");
     }
+
+    public function testRequestPasswordResetWithEmptyEmail(): void
+    {
+        $this->client->request('POST', '/mot-de-passe-oublie', ['email' => '']);
+        $this->assertResponseRedirects('/mot-de-passe-oublie');
+    }
+
+    public function testRequestPasswordResetWithInvalidEmail(): void
+    {
+        $this->client->request('POST', '/mot-de-passe-oublie', ['email' => 'invalid-email']);
+        $this->assertResponseRedirects('/mot-de-passe-oublie');
+    }
+
+    public function testRequestPasswordResetWithNonExistentEmail(): void
+    {
+        $this->client->request('POST', '/mot-de-passe-oublie', ['email' => 'nonexistent@test.com']);
+        $this->assertResponseRedirects('/mot-de-passe-oublie');
+    }
+
+    public function testResetPasswordWithInvalidToken(): void
+    {
+        $this->client->request('GET', '/reinitialiser-mot-de-passe/invalid_token_123');
+        $this->assertResponseRedirects('/mot-de-passe-oublie');
+    }
+
+    public function testResetPasswordWithEmptyFields(): void
+    {
+        $user = $this->createUser('empty@test.com');
+        $token = 'token_empty';
+        $user->setResetToken($token);
+        $user->setResetTokenExpiresAt(new \DateTimeImmutable('+1 hour'));
+        $this->entityManager->flush();
+
+        $this->client->request('POST', '/reinitialiser-mot-de-passe/' . $token, [
+            'new_password' => '',
+            'confirm_password' => ''
+        ]);
+        $this->assertResponseRedirects('/reinitialiser-mot-de-passe/' . $token);
+    }
+
+    public function testResetPasswordWithMismatchedPasswords(): void
+    {
+        $user = $this->createUser('mismatch@test.com');
+        $token = 'token_mismatch';
+        $user->setResetToken($token);
+        $user->setResetTokenExpiresAt(new \DateTimeImmutable('+1 hour'));
+        $this->entityManager->flush();
+
+        $this->client->request('POST', '/reinitialiser-mot-de-passe/' . $token, [
+            'new_password' => 'Password123!',
+            'confirm_password' => 'DifferentPassword123!'
+        ]);
+        $this->assertResponseRedirects('/reinitialiser-mot-de-passe/' . $token);
+    }
+
+    public function testForgotPasswordPageLoads(): void
+    {
+        $crawler = $this->client->request('GET', '/mot-de-passe-oublie');
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form');
+    }
+
+    public function testResetPasswordPageLoadsWithValidToken(): void
+    {
+        $user = $this->createUser('valid@test.com');
+        $token = 'token_valid_page';
+        $user->setResetToken($token);
+        $user->setResetTokenExpiresAt(new \DateTimeImmutable('+1 hour'));
+        $this->entityManager->flush();
+
+        $crawler = $this->client->request('GET', '/reinitialiser-mot-de-passe/' . $token);
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('form');
+    }
 }

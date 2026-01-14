@@ -87,6 +87,33 @@ class ChangePasswordControllerTest extends WebTestCase
     }
 
     /**
+     * Test que l'utilisateur non authentifié est redirigé quand il n'est pas connecté
+     */
+    public function testUserNotAuthenticatedRedirect(): void
+    {
+        $this->client->request('GET', '/mon-compte');
+        $this->assertResponseRedirects();
+    }
+
+    /**
+     * Test de changement de mot de passe avec action=change_password
+     */
+    public function testChangePasswordAction(): void
+    {
+        $user = $this->createUser('password@test.com', ['ROLE_CM'], 'OldPassword123');
+        $this->client->loginUser($user);
+
+        $this->client->request('POST', '/mon-compte', [
+            'action' => 'change_password',
+            'old_password' => 'OldPassword123',
+            'new_password' => 'NewPassword123',
+            'confirm_password' => 'NewPassword123'
+        ]);
+
+        $this->assertResponseRedirects();
+    }
+
+    /**
      * Règle : Ancien mot de passe correct + nouveau conforme → changement effectué
      * Cas valide : Changement de mot de passe réussi
      */

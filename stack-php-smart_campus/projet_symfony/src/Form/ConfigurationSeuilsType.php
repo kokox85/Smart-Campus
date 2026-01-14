@@ -30,50 +30,32 @@ class ConfigurationSeuilsType extends AbstractType
             ->add('temperature_min', NumberType::class, [
                 'label' => 'Température Min',
                 'property_path' => 'temperatureOptimaleMin',
-                'constraints' => [
-                    new Assert\Range(['min' => 0, 'max' => 40]),
-                    new Assert\NotNull()
-                ]
+                'required' => true
             ])
             ->add('temperature_max', NumberType::class, [
                 'label' => 'Température Max',
                 'property_path' => 'temperatureOptimaleMax',
-                'constraints' => [
-                    new Assert\Range(['min' => 0, 'max' => 40]),
-                    new Assert\NotNull()
-                ]
+                'required' => true
             ])
             ->add('humidite_min', NumberType::class, [
                 'label' => 'Humidité Min',
                 'property_path' => 'humiditeOptimaleMin',
-                'constraints' => [
-                    new Assert\Range(['min' => 0, 'max' => 100]),
-                    new Assert\NotNull()
-                ]
+                'required' => true
             ])
             ->add('humidite_max', NumberType::class, [
                 'label' => 'Humidité Max',
                 'property_path' => 'humiditeOptimaleMax',
-                'constraints' => [
-                    new Assert\Range(['min' => 0, 'max' => 100]),
-                    new Assert\NotNull()
-                ]
+                'required' => true
             ])
             ->add('co2_min', IntegerType::class, [
                 'label' => 'CO2 Min',
                 'property_path' => 'co2OptimalMin',
-                'constraints' => [
-                    new Assert\Range(['min' => 0, 'max' => 5000]),
-                    new Assert\NotNull()
-                ]
+                'required' => true
             ])
             ->add('co2_max', IntegerType::class, [
                 'label' => 'CO2 Max',
                 'property_path' => 'co2OptimalMax',
-                'constraints' => [
-                    new Assert\Range(['min' => 0, 'max' => 5000]),
-                    new Assert\NotNull()
-                ]
+                'required' => true
             ])
         ;
     }
@@ -87,18 +69,15 @@ class ConfigurationSeuilsType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => SeuilsSalle::class,
-            'constraints' => [
+        ]);
+    }
+
     /**
      * Valide la cohérence des plages de valeurs (Min < Max).
      *
      * @param mixed $data Les données du formulaire (objet SeuilsSalle)
      * @param ExecutionContextInterface $context Le contexte de validation
      */
-                new Assert\Callback([$this, 'validateRanges'])
-            ]
-        ]);
-    }
-
     public function validateRanges($data, ExecutionContextInterface $context): void
     {
         if ($data->getTemperatureOptimaleMin() >= $data->getTemperatureOptimaleMax()) {

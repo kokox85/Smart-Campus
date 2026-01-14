@@ -295,7 +295,7 @@
     <!-- Carte contenant le formulaire -->
     <div class="filter-card">
 
-        <!-- NOUVEAU : BOUTONS DE FILTRE RAPIDE -->
+        <!-- BOUTONS DE FILTRE RAPIDE -->
         <div class="quick-filters">
             <button type="button" class="btn-filter" onclick="setPeriod('today')">Aujourd'hui</button>
             <button type="button" class="btn-filter" onclick="setPeriod('week')">7 derniers jours</button>
@@ -677,34 +677,42 @@
 </div>
 
 <script>
+    // ============================================================
+    // INITIALISATION DES DATES PAR DÉFAUT AU CHARGEMENT DE LA PAGE
+    // ============================================================
     document.addEventListener('DOMContentLoaded', function() {
-        // Les IDs générés par Symfony peuvent avoir des underscores
+        // Récupère les champs de date via leur attribut name (généré par Symfony FormType)
         const dateDebutInput = document.querySelector('input[name="date_debut"]');
         const dateFinInput = document.querySelector('input[name="date_fin"]');
 
-        // Si pas de date de début, on met "il y a 7 jours à 9h00"
+        // Si aucune date de début n'est définie, initialise à "il y a 7 jours à 9h00"
         if (dateDebutInput && !dateDebutInput.value) {
             const now = new Date();
             const debut = new Date(now);
-            debut.setDate(debut.getDate() - 7);
-            debut.setHours(9, 0, 0, 0);
+            debut.setDate(debut.getDate() - 7);  // Recule de 7 jours
+            debut.setHours(9, 0, 0, 0);          // Fixe à 9h00
             dateDebutInput.value = formatDateTimeLocal(debut);
         }
 
-        // Si pas de date de fin, on met "aujourd'hui à 14h00"
+        // Si aucune date de fin n'est définie, initialise à "aujourd'hui à 14h00"
         if (dateFinInput && !dateFinInput.value) {
             const now = new Date();
             const fin = new Date(now);
-            fin.setHours(14, 0, 0, 0);
+            fin.setHours(14, 0, 0, 0);  // Fixe à 14h00
             dateFinInput.value = formatDateTimeLocal(fin);
         }
     });
 
-    // Fonction utilitaire pour formater la date au format HTML <input type="datetime-local">
-    // Format attendu : "YYYY-MM-DDTHH:mm"
+    // ============================================================
+    // UTILITAIRE : FORMATTAGE DE DATE POUR INPUT DATETIME-LOCAL
+    // ============================================================
+    /**
+     * Formate un objet Date JavaScript au format attendu par les inputs datetime-local HTML5.
+     * Format: "YYYY-MM-DDTHH:mm" (ex: "2025-01-14T09:00")
+     */
     function formatDateTimeLocal(date) {
         const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');   // +1 car getMonth() retourne 0-11
         const day = String(date.getDate()).padStart(2, '0');
         const hours = String(date.getHours()).padStart(2, '0');
         const minutes = String(date.getMinutes()).padStart(2, '0');
@@ -712,20 +720,24 @@
         return `${year}-${month}-${day}T${hours}:${minutes}`;
     }
 
-    // FONCTION POUR GÉRER LES BOUTONS DE PÉRIODE
+    // ============================================================
+    // BOUTONS DE PÉRIODE RAPIDE (Aujourd'hui, 7 jours, 1 mois, 1 an)
+    // ============================================================
+    /**
+     * Remplit automatiquement les champs de date selon la période choisie.
+     * Appelé par onclick sur les boutons "Aujourd'hui", "7 derniers jours", etc.
+     *
+     * @param {string} period - 'today', 'week', 'month', ou 'year'
+     */
     function setPeriod(period) {
-        // Chercher les inputs de date de différentes manières pour être sûr
+        // Récupère les inputs de date via name (priorité) ou ID (fallback)
         let dateDebutInput = document.querySelector('input[name="date_debut"]');
         let dateFinInput = document.querySelector('input[name="date_fin"]');
 
-        // Si pas trouvé, essayer avec l'ID
-        if (!dateDebutInput) {
-            dateDebutInput = document.getElementById('date_debut');
-        }
-        if (!dateFinInput) {
-            dateFinInput = document.getElementById('date_fin');
-        }
+        if (!dateDebutInput) dateDebutInput = document.getElementById('date_debut');
+        if (!dateFinInput) dateFinInput = document.getElementById('date_fin');
 
+        // Debug: affiche les éléments trouvés dans la console
         console.log('Debug setPeriod:', {
             period: period,
             dateDebutInput: dateDebutInput,
@@ -734,6 +746,7 @@
             finName: dateFinInput?.name
         });
 
+        // Vérifie que les champs existent
         if (!dateDebutInput || !dateFinInput) {
             console.error('Champs de date non trouvés');
             alert('Erreur: Les champs de date ne sont pas trouvés. Veuillez recharger la page.');
@@ -744,51 +757,54 @@
         let start = new Date(now);
         let end = new Date(now);
 
-        // Fin = toujours maintenant
+        // Date de fin = toujours la fin de la journée actuelle (23:59)
         end.setHours(23, 59, 0, 0);
 
+        // Calcul de la date de début selon la période choisie
         switch(period) {
             case 'today':
-                // Aujourd'hui : de 00:00 à maintenant
+                // Aujourd'hui : du début de la journée (00:00) à maintenant
                 start.setHours(0, 0, 0, 0);
                 break;
 
             case 'week':
-                // 7 derniers jours : maintenant - 7 jours
+                // 7 derniers jours : recule de 7 jours, début de journée
                 start.setDate(now.getDate() - 7);
                 start.setHours(0, 0, 0, 0);
                 break;
 
             case 'month':
-                // 1 mois : maintenant - 30 jours (ou utiliser setMonth pour exactement 1 mois)
+                // Dernier mois : recule d'exactement 1 mois (14/01/2026 -> 14/12/2025)
                 start.setMonth(now.getMonth() - 1);
                 start.setHours(0, 0, 0, 0);
                 break;
 
             case 'year':
-                // 1 an : maintenant - 365 jours (13 janvier 2025 -> 13 janvier 2024)
+                // Dernière année : recule d'exactement 1 an (14/01/2026 -> 14/01/2025)
                 start.setFullYear(now.getFullYear() - 1);
                 start.setHours(0, 0, 0, 0);
                 break;
         }
 
+        // Formate les dates au format datetime-local
         const startFormatted = formatDateTimeLocal(start);
         const endFormatted = formatDateTimeLocal(end);
 
-        console.log('Valeurs formatées:', {
-            start: startFormatted,
-            end: endFormatted
-        });
+        // Debug: affiche les valeurs formatées
+        console.log('Valeurs formatées:', { start: startFormatted, end: endFormatted });
 
+        // Applique les valeurs aux champs
         dateDebutInput.value = startFormatted;
         dateFinInput.value = endFormatted;
 
+        // Debug: vérifie que les valeurs ont été appliquées
         console.log('Valeurs après assignation:', {
             debutValue: dateDebutInput.value,
             finValue: dateFinInput.value
         });
 
-        // Soumettre le formulaire automatiquement si une salle est déjà sélectionnée
+        // Si une salle est déjà sélectionnée, soumet automatiquement le formulaire
+        // pour afficher immédiatement les graphiques avec la nouvelle période
         const salleSelect = document.querySelector('select[name="salle"]');
         if (salleSelect && salleSelect.value) {
             document.getElementById('filterForm').submit();

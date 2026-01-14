@@ -10,17 +10,12 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Form\FormFactoryInterface;
 
 /**
- * Controller for viewing history of data/events.
+ * Contrôleur pour l'historique des données de capteurs.
  */
 final class HistoriqueController extends AbstractController
 {
     /**
-     * Displays the history page with optional filters.
-     *
-     * @param Request $request
-     * @param HistoriqueService $historiqueService
-     * @param FormFactoryInterface $formFactory
-     * @return Response
+     * Affiche la page d'historique avec filtres et graphiques.
      */
     #[Route('/historique', name: 'app_historique')]
     public function index(
@@ -29,18 +24,27 @@ final class HistoriqueController extends AbstractController
         FormFactoryInterface $formFactory
     ): Response
     {
+        // Crée le formulaire sans préfixe (génère ?batiment=1 au lieu de ?form[batiment]=1)
         $form = $formFactory->createNamed('', \App\Form\Filter\HistoriqueFilterType::class);
+
+        // Récupère les données GET et les convertit (IDs → objets entités, strings → DateTime)
         $form->handleRequest($request);
 
-        $data = $form->getData();
+        // Extrait les données du formulaire
+        $formData = $form->getData();
+
+        // Prépare les filtres pour le service (normalise les noms de clés)
         $filtres = [
-            'batiment' => $data['batiment'] ?? null,
-            'salle' => $data['salle'] ?? null,
-            'dateDebut' => $data['date_debut'] ?? null,
-            'dateFin' => $data['date_fin'] ?? null,
+            'batiment' => $formData['batiment'] ?? null,      // Objet Batiment ou null
+            'salle' => $formData['salle'] ?? null,            // Objet Salle ou null
+            'dateDebut' => $formData['date_debut'] ?? null,   // Objet DateTime ou null
+            'dateFin' => $formData['date_fin'] ?? null,       // Objet DateTime ou null
         ];
 
+        // Récupère les données (salles, graphiques) via le service
         $data = $historiqueService->prepareHistoriqueData($filtres);
+
+        // Ajoute la vue du formulaire pour le template Twig
         $data['form'] = $form->createView();
 
         return $this->render('historique/index.html.twig', $data);

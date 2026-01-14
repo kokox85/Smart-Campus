@@ -299,59 +299,45 @@
         <div class="quick-filters">
             <button type="button" class="btn-filter" onclick="setPeriod('today')">Aujourd'hui</button>
             <button type="button" class="btn-filter" onclick="setPeriod('week')">7 derniers jours</button>
-            <button type="button" class="btn-filter" onclick="setPeriod('month')">Ce mois</button>
-            <button type="button" class="btn-filter" onclick="setPeriod('year')">Cette année</button>
+            <button type="button" class="btn-filter" onclick="setPeriod('month')">Dernier mois</button>
+            <button type="button" class="btn-filter" onclick="setPeriod('year')">Dernière année</button>
         </div>
 
         {# Le formulaire envoie les données vers la route 'app_historique' en GET #}
-        <form method="get" action="{{ path('app_historique') }}" id="filterForm">
+        {{ form_start(form, {'attr': {'id': 'filterForm'}}) }}
             <div class="form-row">
-                
+
                 <!-- Sélecteur de Bâtiment -->
                 <div class="form-group">
                     <label for="batiment"><i class="fa-regular fa-building"></i> Bâtiment</label>
                     {# onchange="this.form.submit()" : Recharge la page dès qu'on change de bâtiment pour mettre à jour la liste des salles #}
-                    <select name="batiment" id="batiment" class="form-control" onchange="this.form.submit()">
-                        <option value="">-- Tous les bâtiments --</option>
-                        {% for b in batiments %}
-                            <option value="{{ b.id }}" {% if batimentSelectionne == b.id %}selected{% endif %}>
-                                {{ b.nomBatiment }}
-                            </option>
-                        {% endfor %}
-                    </select>
+                    {{ form_widget(form.batiment, {'attr': {'class': 'form-control', 'onchange': 'this.form.submit()'}}) }}
                 </div>
-                
+
                 <!-- Sélecteur de Salle -->
                 <div class="form-group">
                     <label for="salle"><i class="fa-solid fa-door-open"></i> Salle</label>
-                    <select name="salle" id="salle" class="form-control" required>
-                        <option value="">-- Choisir une salle --</option>
-                        {% for s in salles %}
-                            <option value="{{ s.id }}" {% if salleSelectionnee == s.id %}selected{% endif %}>
-                                {{ s.nomSalle }}
-                            </option>
-                        {% endfor %}
-                    </select>
+                    {{ form_widget(form.salle, {'attr': {'class': 'form-control'}}) }}
                 </div>
-                
+
                 <!-- Sélecteurs de Date -->
                 <div class="form-group">
                     <label for="date_debut"><i class="fa-regular fa-calendar"></i> Début</label>
-                    <input type="datetime-local" name="date_debut" id="date_debut" class="form-control" value="{{ dateDebut }}" required>
+                    {{ form_widget(form.date_debut, {'attr': {'class': 'form-control'}}) }}
                 </div>
-                
+
                 <div class="form-group">
                     <label for="date_fin"><i class="fa-regular fa-calendar-check"></i> Fin</label>
-                    <input type="datetime-local" name="date_fin" id="date_fin" class="form-control" value="{{ dateFin }}" required>
+                    {{ form_widget(form.date_fin, {'attr': {'class': 'form-control'}}) }}
                 </div>
             </div>
-            
+
             <div class="btn-center-wrapper">
                 <button type="submit" class="btn-primary">
                     <i class="fa-solid fa-magnifying-glass"></i> Analyser les données
                 </button>
             </div>
-        </form>
+        {{ form_end(form) }}
     </div>
     
     {% if salle %}
@@ -692,27 +678,28 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        const dateDebutInput = document.getElementById('date_debut');
-        const dateFinInput = document.getElementById('date_fin');
-        
+        // Les IDs générés par Symfony peuvent avoir des underscores
+        const dateDebutInput = document.querySelector('input[name="date_debut"]');
+        const dateFinInput = document.querySelector('input[name="date_fin"]');
+
         // Si pas de date de début, on met "il y a 7 jours à 9h00"
-        if (!dateDebutInput.value) {
+        if (dateDebutInput && !dateDebutInput.value) {
             const now = new Date();
             const debut = new Date(now);
             debut.setDate(debut.getDate() - 7);
             debut.setHours(9, 0, 0, 0);
             dateDebutInput.value = formatDateTimeLocal(debut);
         }
-        
+
         // Si pas de date de fin, on met "aujourd'hui à 14h00"
-        if (!dateFinInput.value) {
+        if (dateFinInput && !dateFinInput.value) {
             const now = new Date();
             const fin = new Date(now);
             fin.setHours(14, 0, 0, 0);
             dateFinInput.value = formatDateTimeLocal(fin);
         }
     });
-    
+
     // Fonction utilitaire pour formater la date au format HTML <input type="datetime-local">
     // Format attendu : "YYYY-MM-DDTHH:mm"
     function formatDateTimeLocal(date) {
@@ -721,54 +708,89 @@
         const day = String(date.getDate()).padStart(2, '0');
         const hours = String(date.getHours()).padStart(2, '0');
         const minutes = String(date.getMinutes()).padStart(2, '0');
-        
+
         return `${year}-${month}-${day}T${hours}:${minutes}`;
     }
 
-    // NOUVELLE FONCTION POUR GÉRER LES CLICK
+    // FONCTION POUR GÉRER LES BOUTONS DE PÉRIODE
     function setPeriod(period) {
-        const dateDebutInput = document.getElementById('date_debut');
-        const dateFinInput = document.getElementById('date_fin');
+        // Chercher les inputs de date de différentes manières pour être sûr
+        let dateDebutInput = document.querySelector('input[name="date_debut"]');
+        let dateFinInput = document.querySelector('input[name="date_fin"]');
+
+        // Si pas trouvé, essayer avec l'ID
+        if (!dateDebutInput) {
+            dateDebutInput = document.getElementById('date_debut');
+        }
+        if (!dateFinInput) {
+            dateFinInput = document.getElementById('date_fin');
+        }
+
+        console.log('Debug setPeriod:', {
+            period: period,
+            dateDebutInput: dateDebutInput,
+            dateFinInput: dateFinInput,
+            debutName: dateDebutInput?.name,
+            finName: dateFinInput?.name
+        });
+
+        if (!dateDebutInput || !dateFinInput) {
+            console.error('Champs de date non trouvés');
+            alert('Erreur: Les champs de date ne sont pas trouvés. Veuillez recharger la page.');
+            return;
+        }
+
         const now = new Date();
-        
         let start = new Date(now);
         let end = new Date(now);
 
-        // Fin de la période toujours à maintenant (ou fin de journée selon logique)
-        // Ici on met la fin à l'instant T + marge ou fin de journée
+        // Fin = toujours maintenant
         end.setHours(23, 59, 0, 0);
 
         switch(period) {
             case 'today':
-                // Début de la journée à 00:00
+                // Aujourd'hui : de 00:00 à maintenant
                 start.setHours(0, 0, 0, 0);
                 break;
-            
+
             case 'week':
-                // Il y a 7 jours
+                // 7 derniers jours : maintenant - 7 jours
                 start.setDate(now.getDate() - 7);
                 start.setHours(0, 0, 0, 0);
                 break;
 
             case 'month':
-                // 1er jour du mois courant
-                start.setDate(1);
+                // 1 mois : maintenant - 30 jours (ou utiliser setMonth pour exactement 1 mois)
+                start.setMonth(now.getMonth() - 1);
                 start.setHours(0, 0, 0, 0);
                 break;
 
             case 'year':
-                // 1er Janvier de l'année courante
-                start.setMonth(0, 1); // Janvier = 0, 1er jour
+                // 1 an : maintenant - 365 jours (13 janvier 2025 -> 13 janvier 2024)
+                start.setFullYear(now.getFullYear() - 1);
                 start.setHours(0, 0, 0, 0);
                 break;
         }
 
-        dateDebutInput.value = formatDateTimeLocal(start);
-        dateFinInput.value = formatDateTimeLocal(end);
+        const startFormatted = formatDateTimeLocal(start);
+        const endFormatted = formatDateTimeLocal(end);
+
+        console.log('Valeurs formatées:', {
+            start: startFormatted,
+            end: endFormatted
+        });
+
+        dateDebutInput.value = startFormatted;
+        dateFinInput.value = endFormatted;
+
+        console.log('Valeurs après assignation:', {
+            debutValue: dateDebutInput.value,
+            finValue: dateFinInput.value
+        });
 
         // Soumettre le formulaire automatiquement si une salle est déjà sélectionnée
-        const salleSelect = document.getElementById('salle');
-        if (salleSelect.value) {
+        const salleSelect = document.querySelector('select[name="salle"]');
+        if (salleSelect && salleSelect.value) {
             document.getElementById('filterForm').submit();
         }
     }

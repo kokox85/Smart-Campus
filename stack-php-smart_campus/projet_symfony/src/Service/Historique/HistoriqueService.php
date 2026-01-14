@@ -32,8 +32,8 @@ class HistoriqueService
      */
     public function prepareHistoriqueData(array $filtres): array
     {
-        $batimentId = $filtres['batimentId'] ?? null;
-        $salleId = $filtres['salleId'] ?? null;
+        $batiment = $filtres['batiment'] ?? null;
+        $salle = $filtres['salle'] ?? null;
         $dateDebut = $filtres['dateDebut'] ?? null;
         $dateFin = $filtres['dateFin'] ?? null;
 
@@ -45,25 +45,25 @@ class HistoriqueService
         $donneesTemperature = [];
         $donneesCO2 = [];
         $donneesHumidite = [];
-        $salle = null;
 
         // Si un bâtiment est sélectionné, récupérer ses salles
-        if ($batimentId) {
-            $batiment = $this->batimentRepository->find($batimentId);
-            if ($batiment) {
-                $salles = $this->salleRepository->findByBatiment($batiment);
-            }
+        if ($batiment) {
+            $salles = $this->salleRepository->findByBatiment($batiment);
         }
 
         // Si tous les filtres sont remplis, récupérer et traiter les données
-        if ($salleId && $dateDebut && $dateFin) {
-            $salle = $this->salleRepository->find($salleId);
-            if ($salle) {
-                $donneesGraphique = $this->getDonneesGraphique($salle, $dateDebut, $dateFin);
-                $donneesTemperature = $donneesGraphique['temperature'];
-                $donneesCO2 = $donneesGraphique['co2'];
-                $donneesHumidite = $donneesGraphique['humidite'];
-            }
+        if ($salle && $dateDebut && $dateFin) {
+            $dateDebutStr = $dateDebut instanceof \DateTimeInterface
+                ? $dateDebut->format('Y-m-d H:i:s')
+                : $dateDebut;
+            $dateFinStr = $dateFin instanceof \DateTimeInterface
+                ? $dateFin->format('Y-m-d H:i:s')
+                : $dateFin;
+
+            $donneesGraphique = $this->getDonneesGraphique($salle, $dateDebutStr, $dateFinStr);
+            $donneesTemperature = $donneesGraphique['temperature'];
+            $donneesCO2 = $donneesGraphique['co2'];
+            $donneesHumidite = $donneesGraphique['humidite'];
         }
 
         return [
@@ -73,8 +73,8 @@ class HistoriqueService
             'donneesTemperature' => json_encode($donneesTemperature),
             'donneesCO2' => json_encode($donneesCO2),
             'donneesHumidite' => json_encode($donneesHumidite),
-            'batimentSelectionne' => $batimentId,
-            'salleSelectionnee' => $salleId,
+            'batimentSelectionne' => $batiment?->getId(),
+            'salleSelectionnee' => $salle?->getId(),
             'dateDebut' => $dateDebut,
             'dateFin' => $dateFin,
         ];

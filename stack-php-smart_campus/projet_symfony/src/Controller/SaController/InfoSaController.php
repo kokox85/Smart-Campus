@@ -47,25 +47,19 @@ final class InfoSaController extends AbstractController
         
         $form = $formFactory->createNamed('', \App\Form\Sa\SaRenameType::class, ['nom_sa' => $sa->getNomSa()]);
 
-        if ($request->isMethod('POST')) {
-            $action = $request->request->get('action');
+        $form->handleRequest($request);
+        
+        if ($form->isSubmitted() && $form->isValid()) {
+            $nouveauNom = $form->getData()['nom_sa'];
             
-            if ($action === 'modifier_nom') {
-                $form->handleRequest($request);
-                
-                if ($form->isSubmitted() && $form->isValid()) {
-                    $nouveauNom = $form->getData()['nom_sa'];
-                    
-                    $sa->setNomSa($nouveauNom);
-                    $em->flush();
-                    
-                    $this->addFlash('success', 'Le nom du SA a été modifié avec succès.');
-                    return $this->redirectToRoute('app_info_sa', ['id' => $id]);
-                } else {
-                    foreach ($form->getErrors(true) as $error) {
-                        $this->addFlash('error', $error->getMessage());
-                    }
-                }
+            $sa->setNomSa($nouveauNom);
+            $em->flush();
+            
+            $this->addFlash('success', 'Le nom du SA a été modifié avec succès.');
+            return $this->redirectToRoute('app_info_sa', ['id' => $id]);
+        } elseif ($form->isSubmitted()) {
+            foreach ($form->getErrors(true) as $error) {
+                $this->addFlash('error', $error->getMessage());
             }
         }
 

@@ -202,12 +202,19 @@ class InfoSalleService
      */
     public function annulerDemande(Demande $demande): array
     {
-        // Si c'est une demande d'installation, remettre le SA en stock
+        $sa = $demande->getSystemeAcquisition();
         if ($demande->getTypeDemande() === 'installation') {
-            $sa = $demande->getSystemeAcquisition();
+            // Remettre le SA en stock
             if ($sa) {
                 $sa->setEtat('stock-disponible');
                 $sa->setSalle(null);
+                $this->em->persist($sa);
+            }
+        } elseif ($demande->getTypeDemande() === 'désinstallation') {
+            // Remettre le SA en état installé-opérationnel et s'assurer qu'il reste lié à la salle
+            if ($sa) {
+                $sa->setEtat('installé-opérationnel');
+                // On ne touche pas à la salle, il reste lié
                 $this->em->persist($sa);
             }
         }

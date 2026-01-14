@@ -8,22 +8,26 @@
         .page-container {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
-            padding: 40px 60px;
+            padding: 60px;
             min-height: calc(100vh - 100px);
         }
 
         /* En-tête de la page */
         .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 32px;
+            margin-bottom: 50px;
         }
 
         .page-header h1 {
-            font-size: 2.25rem;
+            font-size: 2.5em;
             font-weight: 700;
             color: #2c3e50;
+            margin-bottom: 20px;
+            margin-left: 0;
+        }
+
+        .page-subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
             margin: 0;
         }
 
@@ -428,6 +432,7 @@
     {# En-tête de la page #}
     <div class="page-header">
         <h1>Consultation des demandes</h1>
+        <p class="page-subtitle">Consultez et traitez les demandes d'installation et de désinstallation</p>
     </div>
 
     {# Messages flash #}

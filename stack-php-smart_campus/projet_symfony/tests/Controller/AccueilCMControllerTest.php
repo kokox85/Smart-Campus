@@ -221,7 +221,7 @@ class AccueilCMControllerTest extends WebTestCase
             'Tableau de bord',
             'Gestion des salles',
             'Historique',
-            'Données Simulées',
+            'Données',
             'Mon compte'
         ];
 

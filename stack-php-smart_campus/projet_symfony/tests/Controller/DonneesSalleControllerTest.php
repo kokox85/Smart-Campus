@@ -366,6 +366,37 @@ class DonneesSalleControllerTest extends WebTestCase
         $this->assertCount(0, $response);
     }
 
+    public function testEmbedSansSalleSelectionnee(): void
+    {
+        $this->client->request('GET', '/donnees-embed');
+        $this->assertResponseIsSuccessful();
+    }
+
+    public function testEmbedAvecSalleSelectionnee(): void
+    {
+        $batiment = $this->createBatiment('Batiment Test');
+        $etage = $this->createEtage($batiment, 1);
+        $salle = $this->createSalle($etage, 'Salle E101');
+
+        $this->client->request('POST', '/donnees-embed', [
+            'batiment' => $batiment->getId(),
+            'salle' => $salle->getId()
+        ]);
+
+        $this->assertResponseIsSuccessful();
+    }
+
+    public function testEmbedAvecBatimentSeul(): void
+    {
+        $batiment = $this->createBatiment('Batiment Test');
+        
+        $this->client->request('POST', '/donnees-embed', [
+            'batiment' => $batiment->getId()
+        ]);
+
+        $this->assertResponseIsSuccessful();
+    }
+
     // ===============================
     // Méthodes helpers pour créer les entités
     // ===============================

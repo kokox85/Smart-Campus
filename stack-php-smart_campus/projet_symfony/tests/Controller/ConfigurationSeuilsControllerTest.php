@@ -238,4 +238,103 @@ class ConfigurationSeuilsControllerTest extends WebTestCase
         $this->assertFalse($data['success']);
         $this->assertStringContainsString('Données invalides', $data['message']);
     }
+
+    public function testPrevisualiserAvecDonneesValides(): void
+    {
+        $user = $this->createCM();
+        $this->client->loginUser($user);
+
+        $payload = [
+            'temperature_min' => 18.0,
+            'temperature_max' => 24.0,
+            'humidite_min' => 40.0,
+            'humidite_max' => 60.0,
+            'co2_min' => 400,
+            'co2_max' => 1000,
+        ];
+
+        $this->client->request(
+            'POST',
+            '/configuration-seuils/previsualiser',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json'],
+            json_encode($payload)
+        );
+
+        $response = $this->client->getResponse();
+        $this->assertEquals(200, $response->getStatusCode());
+        $data = json_decode($response->getContent(), true);
+        $this->assertTrue($data['success']);
+    }
+
+    public function testPrevisualiserNonAuthentifie(): void
+    {
+        $payload = [
+            'temperature_min' => 18.0,
+            'temperature_max' => 24.0,
+            'humidite_min' => 40.0,
+            'humidite_max' => 60.0,
+            'co2_min' => 400,
+            'co2_max' => 1000,
+        ];
+
+        $this->client->request(
+            'POST',
+            '/configuration-seuils/previsualiser',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json'],
+            json_encode($payload)
+        );
+
+        $this->assertResponseRedirects();
+    }
+
+    public function testPrevisualiserAvecTechnicien(): void
+    {
+        $user = $this->createTechnicien();
+        $this->client->loginUser($user);
+
+        $payload = [
+            'temperature_min' => 18.0,
+            'temperature_max' => 24.0,
+            'humidite_min' => 40.0,
+            'humidite_max' => 60.0,
+            'co2_min' => 400,
+            'co2_max' => 1000,
+        ];
+
+        $this->client->request(
+            'POST',
+            '/configuration-seuils/previsualiser',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json'],
+            json_encode($payload)
+        );
+
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    public function testPrevisualiserSansPayload(): void
+    {
+        $user = $this->createCM();
+        $this->client->loginUser($user);
+
+        $this->client->request(
+            'POST',
+            '/configuration-seuils/previsualiser',
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json'],
+            ''
+        );
+
+        $response = $this->client->getResponse();
+        $this->assertEquals(400, $response->getStatusCode());
+        $data = json_decode($response->getContent(), true);
+        $this->assertFalse($data['success']);
+        $this->assertStringContainsString('Données invalides', $data['message']);
+    }
 }

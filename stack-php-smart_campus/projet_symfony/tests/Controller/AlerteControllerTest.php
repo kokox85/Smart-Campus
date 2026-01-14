@@ -689,4 +689,72 @@ class AlerteControllerTest extends WebTestCase
         // /alerte-usager est aussi accessible aux non-connectés
         $this->assertResponseIsSuccessful();
     }
+
+    public function testAlerteUserPageLoads(): void
+    {
+        $user = $this->createCM();
+        $this->client->loginUser($user);
+
+        $this->client->request('GET', '/alerte-usager');
+        $this->assertResponseIsSuccessful();
+    }
+
+    public function testAlerteUserWithFilters(): void
+    {
+        $user = $this->createCM();
+        $this->client->loginUser($user);
+        
+        $batiment = $this->createBatiment('Batiment Test');
+        $etage = $this->createEtage($batiment, 1);
+        $salle = $this->createSalle($etage, 'Salle101');
+
+        $this->client->request('GET', '/alerte-usager', [
+            'batiment' => $batiment->getId(),
+            'gravite' => 'critique'
+        ]);
+        
+        $this->assertResponseIsSuccessful();
+    }
+
+    public function testDeleteAlerteSuccess(): void
+    {
+        $user = $this->createCM();
+        $this->client->loginUser($user);
+
+        $batiment = $this->createBatiment('Batiment A');
+        $etage = $this->createEtage($batiment, 1);
+        $salle = $this->createSalle($etage, 'A101');
+        
+        $alerte = new Alerte();
+        $alerte->setSalle($salle);
+        $alerte->setNomCapteur('temperature');
+        $alerte->setValeur(30.5);
+        $alerte->setCriticite('critique');
+        $alerte->setDateCapture(new \DateTime());
+
+        $this->entityManager->persist($alerte);
+        $this->entityManager->flush();
+
+        $this->client->request('POST', '/alerte/delete/' . $alerte->getId());
+        
+        $response = $this->client->getResponse();
+        $this->assertEquals(200, $response->getStatusCode());
+        
+        $data = json_decode($response->getContent(), true);
+        $this->assertTrue($data['success']);
+    }
+
+    public function testDeleteAlerteNotFound(): void
+    {
+        $user = $this->createCM();
+        $this->client->loginUser($user);
+
+        $this->client->request('POST', '/alerte/delete/99999');
+        
+        $response = $this->client->getResponse();
+        $this->assertEquals(404, $response->getStatusCode());
+        
+        $data = json_decode($response->getContent(), true);
+        $this->assertArrayHasKey('error', $data);
+    }
 }

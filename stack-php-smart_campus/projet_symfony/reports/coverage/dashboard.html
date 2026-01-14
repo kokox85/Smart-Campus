@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <title>Dashboard for /var/www/html/projet_symfony/src</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="_css/bootstrap.min.css?v=12.4.0" rel="stylesheet" type="text/css">
+  <link href="_css/billboard.min.css?v=12.4.0" rel="stylesheet" type="text/css">
+  <link href="_css/style.css?v=12.4.0" rel="stylesheet" type="text/css">
+  <link href="_css/custom.css" rel="stylesheet" type="text/css">
+ </head>
+ <body>
+  <header>
+   <div class="container-fluid">
+    <div class="row">
+     <div class="col-md-12">
+      <nav aria-label="breadcrumb">
+       <ol class="breadcrumb">
+         <li class="breadcrumb-item"><a href="index.html">/var/www/html/projet_symfony/src</a></li>
+         <li class="breadcrumb-item active">(Dashboard)</li>
+
+       </ol>
+      </nav>
+     </div>
+    </div>
+   </div>
+  </header>
+  <div class="container-fluid">
+   <div class="row">
+    <div class="col-md-12">
+     <h2>Classes</h2>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Coverage Distribution</h3>
+     <div id="classesCoverageDistribution" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Complexity</h3>
+     <div id="classComplexity" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3 style="margin-top: 2rem;">Insufficient Coverage</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Class</th>
+         <th class="text-right">Coverage</th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="Controller/Connexion/ChangePasswordController.php.html#13">App\Controller\Connexion\ChangePasswordController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/Connexion/PasswordResetController.php.html#11">App\Controller\Connexion\PasswordResetController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/Connexion/ResetDefaultPasswordController.php.html#12">App\Controller\Connexion\ResetDefaultPasswordController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/Connexion/SecurityController.php.html#10">App\Controller\Connexion\SecurityController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/Error/ErrorTestController.php.html#11">App\Controller\Error\ErrorTestController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/SaController/DocumentationSAController.php.html#9">App\Controller\SaController\DocumentationSAController</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Form/User/ChangePasswordType.php.html#16">App\Form\User\ChangePasswordType</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Form/User/ProfileType.php.html#14">App\Form\User\ProfileType</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Form/User/RequestPasswordResetType.php.html#14">App\Form\User\RequestPasswordResetType</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Form/User/ResetPasswordType.php.html#15">App\Form\User\ResetPasswordType</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/Api/ApiClient.php.html#10">App\Service\Api\ApiClient</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesDbProcessingService.php.html#11">App\Service\DonneesSalle\DonneesDbProcessingService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesNormalizationService.php.html#10">App\Service\DonneesSalle\DonneesNormalizationService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/ResetDefaultPassword/ResetDefaultPasswordService.php.html#12">App\Service\ResetDefaultPassword\ResetDefaultPasswordService</a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Repository/UserRepository.php.html#15">App\Repository\UserRepository</a></td><td class="text-right">16%</td></tr>
+       <tr><td><a href="Repository/SeuilsSalleRepository.php.html#12">App\Repository\SeuilsSalleRepository</a></td><td class="text-right">25%</td></tr>
+       <tr><td><a href="Controller/PageAccueil/AccueilController.php.html#11">App\Controller\PageAccueil\AccueilController</a></td><td class="text-right">42%</td></tr>
+       <tr><td><a href="Entity/Salle.php.html#10">App\Entity\Salle</a></td><td class="text-right">47%</td></tr>
+       <tr><td><a href="Controller/SaController/InfoSaController.php.html#18">App\Controller\SaController\InfoSaController</a></td><td class="text-right">50%</td></tr>
+       <tr><td><a href="Service/Documentation/DocumentationService.php.html#10">App\Service\Documentation\DocumentationService</a></td><td class="text-right">50%</td></tr>
+       <tr><td><a href="Service/DonneesSalle/SystemeAcquisitionInfoService.php.html#13">App\Service\DonneesSalle\SystemeAcquisitionInfoService</a></td><td class="text-right">50%</td></tr>
+       <tr><td><a href="Entity/Donnees.php.html#9">App\Entity\Donnees</a></td><td class="text-right">57%</td></tr>
+       <tr><td><a href="Controller/SalleController/ModifierSalleController.php.html#14">App\Controller\SalleController\ModifierSalleController</a></td><td class="text-right">59%</td></tr>
+       <tr><td><a href="Entity/SystemeAcquisition.php.html#11">App\Entity\SystemeAcquisition</a></td><td class="text-right">60%</td></tr>
+       <tr><td><a href="Controller/SaController/GestionSaController.php.html#16">App\Controller\SaController\GestionSaController</a></td><td class="text-right">60%</td></tr>
+       <tr><td><a href="Service/Capture/Capture.php.html#13">App\Service\Capture\Capture</a></td><td class="text-right">67%</td></tr>
+       <tr><td><a href="Controller/ConfigurationSeuilsController.php.html#17">App\Controller\ConfigurationSeuilsController</a></td><td class="text-right">71%</td></tr>
+       <tr><td><a href="Service/Alerte/AlerteGestion.php.html#14">App\Service\Alerte\AlerteGestion</a></td><td class="text-right">71%</td></tr>
+       <tr><td><a href="Controller/ChangePasswordController.php.html#16">App\Controller\ChangePasswordController</a></td><td class="text-right">72%</td></tr>
+       <tr><td><a href="Form/ConfigurationSeuilsType.php.html#19">App\Form\ConfigurationSeuilsType</a></td><td class="text-right">74%</td></tr>
+       <tr><td><a href="Controller/ErrorTestController.php.html#14">App\Controller\ErrorTestController</a></td><td class="text-right">75%</td></tr>
+       <tr><td><a href="Controller/SecurityController.php.html#13">App\Controller\SecurityController</a></td><td class="text-right">75%</td></tr>
+       <tr><td><a href="Service/SystemeAcquisition/SystemeAcquisitionManager.php.html#12">App\Service\SystemeAcquisition\SystemeAcquisitionManager</a></td><td class="text-right">80%</td></tr>
+       <tr><td><a href="Controller/DocumentationSAController.php.html#13">App\Controller\DocumentationSAController</a></td><td class="text-right">85%</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesProcessingService.php.html#10">App\Service\DonneesSalle\DonneesProcessingService</a></td><td class="text-right">85%</td></tr>
+       <tr><td><a href="Security/AuthenticationSuccessHandler.php.html#11">App\Security\AuthenticationSuccessHandler</a></td><td class="text-right">87%</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3 style="margin-top: 2rem;">Project Risks</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Class</th>
+         <th class="text-right">Coverage</th>
+         <th class="text-right">Complexity</th>
+         <th class="text-right"><abbr title="Change Risk Anti-Patterns (CRAP) Index">CRAP</abbr></th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="Service/DonneesSalle/DonneesNormalizationService.php.html#10">App\Service\DonneesSalle\DonneesNormalizationService</a></td><td class="text-right">0.0%</td><td class="text-right">22</td><td class="text-right">506</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesDbProcessingService.php.html#11">App\Service\DonneesSalle\DonneesDbProcessingService</a></td><td class="text-right">0.0%</td><td class="text-right">16</td><td class="text-right">272</td></tr>
+       <tr><td><a href="Entity/Salle.php.html#10">App\Entity\Salle</a></td><td class="text-right">47.8%</td><td class="text-right">30</td><td class="text-right">157</td></tr>
+       <tr><td><a href="Controller/Connexion/ChangePasswordController.php.html#13">App\Controller\Connexion\ChangePasswordController</a></td><td class="text-right">0.0%</td><td class="text-right">10</td><td class="text-right">110</td></tr>
+       <tr><td><a href="Controller/Connexion/PasswordResetController.php.html#11">App\Controller\Connexion\PasswordResetController</a></td><td class="text-right">0.0%</td><td class="text-right">7</td><td class="text-right">56</td></tr>
+       <tr><td><a href="Service/Alerte/AlerteGestion.php.html#14">App\Service\Alerte\AlerteGestion</a></td><td class="text-right">71.7%</td><td class="text-right">27</td><td class="text-right">43</td></tr>
+       <tr><td><a href="Controller/SaController/GestionSaController.php.html#16">App\Controller\SaController\GestionSaController</a></td><td class="text-right">61.0%</td><td class="text-right">17</td><td class="text-right">34</td></tr>
+       <tr><td><a href="Entity/SystemeAcquisition.php.html#11">App\Entity\SystemeAcquisition</a></td><td class="text-right">60.9%</td><td class="text-right">16</td><td class="text-right">31</td></tr>
+       <tr><td><a href="Service/Capture/Capture.php.html#13">App\Service\Capture\Capture</a></td><td class="text-right">67.6%</td><td class="text-right">19</td><td class="text-right">31</td></tr>
+       <tr><td><a href="Service/ResetDefaultPassword/ResetDefaultPasswordService.php.html#12">App\Service\ResetDefaultPassword\ResetDefaultPasswordService</a></td><td class="text-right">0.0%</td><td class="text-right">5</td><td class="text-right">30</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesProcessingService.php.html#10">App\Service\DonneesSalle\DonneesProcessingService</a></td><td class="text-right">86.0%</td><td class="text-right">21</td><td class="text-right">22</td></tr>
+       <tr><td><a href="Repository/SeuilsSalleRepository.php.html#12">App\Repository\SeuilsSalleRepository</a></td><td class="text-right">25.0%</td><td class="text-right">6</td><td class="text-right">21</td></tr>
+       <tr><td><a href="Service/Api/ApiClient.php.html#10">App\Service\Api\ApiClient</a></td><td class="text-right">0.0%</td><td class="text-right">4</td><td class="text-right">20</td></tr>
+       <tr><td><a href="Controller/SaController/InfoSaController.php.html#18">App\Controller\SaController\InfoSaController</a></td><td class="text-right">50.0%</td><td class="text-right">8</td><td class="text-right">16</td></tr>
+       <tr><td><a href="Service/SystemeAcquisition/SystemeAcquisitionManager.php.html#12">App\Service\SystemeAcquisition\SystemeAcquisitionManager</a></td><td class="text-right">80.6%</td><td class="text-right">15</td><td class="text-right">16</td></tr>
+       <tr><td><a href="Controller/ConfigurationSeuilsController.php.html#17">App\Controller\ConfigurationSeuilsController</a></td><td class="text-right">71.7%</td><td class="text-right">11</td><td class="text-right">13</td></tr>
+       <tr><td><a href="Service/DonneesSalle/SystemeAcquisitionInfoService.php.html#13">App\Service\DonneesSalle\SystemeAcquisitionInfoService</a></td><td class="text-right">50.0%</td><td class="text-right">7</td><td class="text-right">13</td></tr>
+       <tr><td><a href="Controller/Connexion/ResetDefaultPasswordController.php.html#12">App\Controller\Connexion\ResetDefaultPasswordController</a></td><td class="text-right">0.0%</td><td class="text-right">3</td><td class="text-right">12</td></tr>
+       <tr><td><a href="Controller/Connexion/SecurityController.php.html#10">App\Controller\Connexion\SecurityController</a></td><td class="text-right">0.0%</td><td class="text-right">3</td><td class="text-right">12</td></tr>
+       <tr><td><a href="Controller/PageAccueil/AccueilController.php.html#11">App\Controller\PageAccueil\AccueilController</a></td><td class="text-right">42.9%</td><td class="text-right">6</td><td class="text-right">12</td></tr>
+       <tr><td><a href="Controller/ChangePasswordController.php.html#16">App\Controller\ChangePasswordController</a></td><td class="text-right">72.4%</td><td class="text-right">9</td><td class="text-right">10</td></tr>
+       <tr><td><a href="Controller/SalleController/ModifierSalleController.php.html#14">App\Controller\SalleController\ModifierSalleController</a></td><td class="text-right">59.4%</td><td class="text-right">7</td><td class="text-right">10</td></tr>
+       <tr><td><a href="Repository/UserRepository.php.html#15">App\Repository\UserRepository</a></td><td class="text-right">16.7%</td><td class="text-right">3</td><td class="text-right">8</td></tr>
+       <tr><td><a href="Controller/SaController/DocumentationSAController.php.html#9">App\Controller\SaController\DocumentationSAController</a></td><td class="text-right">0.0%</td><td class="text-right">2</td><td class="text-right">6</td></tr>
+       <tr><td><a href="Form/ConfigurationSeuilsType.php.html#19">App\Form\ConfigurationSeuilsType</a></td><td class="text-right">74.5%</td><td class="text-right">6</td><td class="text-right">6</td></tr>
+       <tr><td><a href="Service/Documentation/DocumentationService.php.html#10">App\Service\Documentation\DocumentationService</a></td><td class="text-right">50.0%</td><td class="text-right">4</td><td class="text-right">6</td></tr>
+       <tr><td><a href="Security/AuthenticationSuccessHandler.php.html#11">App\Security\AuthenticationSuccessHandler</a></td><td class="text-right">87.5%</td><td class="text-right">4</td><td class="text-right">4</td></tr>
+       <tr><td><a href="Controller/DocumentationSAController.php.html#13">App\Controller\DocumentationSAController</a></td><td class="text-right">85.7%</td><td class="text-right">3</td><td class="text-right">3</td></tr>
+       <tr><td><a href="Controller/SecurityController.php.html#13">App\Controller\SecurityController</a></td><td class="text-right">75.0%</td><td class="text-right">3</td><td class="text-right">3</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-12">
+     <h2 style="margin-top: 3rem;">Methods</h2>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3>Coverage Distribution</h3>
+     <div id="methodsCoverageDistribution" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3>Complexity</h3>
+     <div id="methodComplexity" style="height: 300px;">
+       <svg></svg>
+     </div>
+    </div>
+   </div>
+   <div class="row">
+    <div class="col-md-6">
+     <h3 style="margin-top: 2rem;">Insufficient Coverage</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Method</th>
+         <th class="text-right">Coverage</th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="Controller/Connexion/ChangePasswordController.php.html#15"><abbr title="App\Controller\Connexion\ChangePasswordController::monCompte">monCompte</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/Connexion/PasswordResetController.php.html#13"><abbr title="App\Controller\Connexion\PasswordResetController::request">request</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/Connexion/PasswordResetController.php.html#33"><abbr title="App\Controller\Connexion\PasswordResetController::reset">reset</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/Connexion/ResetDefaultPasswordController.php.html#14"><abbr title="App\Controller\Connexion\ResetDefaultPasswordController::resetDefaultPasswords">resetDefaultPasswords</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/Connexion/SecurityController.php.html#12"><abbr title="App\Controller\Connexion\SecurityController::login">login</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/Connexion/SecurityController.php.html#32"><abbr title="App\Controller\Connexion\SecurityController::logout">logout</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/Error/ErrorTestController.php.html#13"><abbr title="App\Controller\Error\ErrorTestController::test404">test404</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/Error/ErrorTestController.php.html#19"><abbr title="App\Controller\Error\ErrorTestController::test403">test403</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/Error/ErrorTestController.php.html#25"><abbr title="App\Controller\Error\ErrorTestController::test500">test500</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/Error/ErrorTestController.php.html#32"><abbr title="App\Controller\Error\ErrorTestController::test403Role">test403Role</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/ErrorTestController.php.html#35"><abbr title="App\Controller\ErrorTestController::test403Role">test403Role</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/PageAccueil/AccueilController.php.html#13"><abbr title="App\Controller\PageAccueil\AccueilController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/SaController/DocumentationSAController.php.html#11"><abbr title="App\Controller\SaController\DocumentationSAController::index">index</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/SaController/GestionSaController.php.html#114"><abbr title="App\Controller\SaController\GestionSaController::delete">delete</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Controller/SecurityController.php.html#41"><abbr title="App\Controller\SecurityController::logout">logout</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Entity/Donnees.php.html#37"><abbr title="App\Entity\Donnees::getId">getId</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Entity/Donnees.php.html#42"><abbr title="App\Entity\Donnees::getNom">getNom</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Entity/Donnees.php.html#66"><abbr title="App\Entity\Donnees::getDateCapture">getDateCapture</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Entity/Donnees.php.html#78"><abbr title="App\Entity\Donnees::getDescription">getDescription</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Entity/Donnees.php.html#83"><abbr title="App\Entity\Donnees::setDescription">setDescription</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Entity/Donnees.php.html#90"><abbr title="App\Entity\Donnees::getSalle">getSalle</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Entity/Donnees.php.html#102"><abbr title="App\Entity\Donnees::getSystemeAcquisition">getSystemeAcquisition</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Entity/Salle.php.html#132"><abbr title="App\Entity\Salle::addSystemeAcquisition">addSystemeAcquisition</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Entity/Salle.php.html#157"><abbr title="App\Entity\Salle::getDemandes">getDemandes</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Entity/Salle.php.html#162"><abbr title="App\Entity\Salle::addDemande">addDemande</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Entity/Salle.php.html#172"><abbr title="App\Entity\Salle::removeDemande">removeDemande</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Entity/Salle.php.html#189"><abbr title="App\Entity\Salle::getAlertes">getAlertes</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Entity/Salle.php.html#194"><abbr title="App\Entity\Salle::addAlerte">addAlerte</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Entity/Salle.php.html#204"><abbr title="App\Entity\Salle::removeAlerte">removeAlerte</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Entity/SystemeAcquisition.php.html#99"><abbr title="App\Entity\SystemeAcquisition::getDemandes">getDemandes</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Entity/SystemeAcquisition.php.html#104"><abbr title="App\Entity\SystemeAcquisition::addDemande">addDemande</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Entity/SystemeAcquisition.php.html#114"><abbr title="App\Entity\SystemeAcquisition::removeDemande">removeDemande</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Form/ConfigurationSeuilsType.php.html#81"><abbr title="App\Form\ConfigurationSeuilsType::validateRanges">validateRanges</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Form/User/ChangePasswordType.php.html#24"><abbr title="App\Form\User\ChangePasswordType::buildForm">buildForm</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Form/User/ProfileType.php.html#22"><abbr title="App\Form\User\ProfileType::buildForm">buildForm</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Form/User/ProfileType.php.html#35"><abbr title="App\Form\User\ProfileType::configureOptions">configureOptions</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Form/User/RequestPasswordResetType.php.html#22"><abbr title="App\Form\User\RequestPasswordResetType::buildForm">buildForm</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Form/User/ResetPasswordType.php.html#23"><abbr title="App\Form\User\ResetPasswordType::buildForm">buildForm</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Repository/SeuilsSalleRepository.php.html#24"><abbr title="App\Repository\SeuilsSalleRepository::save">save</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Repository/SeuilsSalleRepository.php.html#33"><abbr title="App\Repository\SeuilsSalleRepository::remove">remove</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Repository/UserRepository.php.html#25"><abbr title="App\Repository\UserRepository::upgradePassword">upgradePassword</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/Alerte/AlerteGestion.php.html#75"><abbr title="App\Service\Alerte\AlerteGestion::verifierEtCreerAlertes">verifierEtCreerAlertes</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/Alerte/AlerteGestion.php.html#198"><abbr title="App\Service\Alerte\AlerteGestion::creerSeuilsParDefaut">creerSeuilsParDefaut</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/Api/ApiClient.php.html#14"><abbr title="App\Service\Api\ApiClient::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/Api/ApiClient.php.html#26"><abbr title="App\Service\Api\ApiClient::get">get</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/Capture/Capture.php.html#127"><abbr title="App\Service\Capture\Capture::getInterval">getInterval</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/Capture/CaptureDTO.php.html#44"><abbr title="App\Service\Capture\CaptureDTO::getId">getId</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesDbProcessingService.php.html#15"><abbr title="App\Service\DonneesSalle\DonneesDbProcessingService::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesDbProcessingService.php.html#27"><abbr title="App\Service\DonneesSalle\DonneesDbProcessingService::traiterDonneesDb">traiterDonneesDb</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesDbProcessingService.php.html#76"><abbr title="App\Service\DonneesSalle\DonneesDbProcessingService::trierParOrdreAffichage">trierParOrdreAffichage</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesNormalizationService.php.html#14"><abbr title="App\Service\DonneesSalle\DonneesNormalizationService::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesNormalizationService.php.html#25"><abbr title="App\Service\DonneesSalle\DonneesNormalizationService::normaliserNomCapteur">normaliserNomCapteur</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesNormalizationService.php.html#43"><abbr title="App\Service\DonneesSalle\DonneesNormalizationService::doitIgnorer">doitIgnorer</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesNormalizationService.php.html#54"><abbr title="App\Service\DonneesSalle\DonneesNormalizationService::traiterDonnees">traiterDonnees</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesNormalizationService.php.html#112"><abbr title="App\Service\DonneesSalle\DonneesNormalizationService::trierParOrdreAffichage">trierParOrdreAffichage</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/ResetDefaultPassword/ResetDefaultPasswordService.php.html#18"><abbr title="App\Service\ResetDefaultPassword\ResetDefaultPasswordService::__construct">__construct</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/ResetDefaultPassword/ResetDefaultPasswordService.php.html#30"><abbr title="App\Service\ResetDefaultPassword\ResetDefaultPasswordService::resetDefaultPasswords">resetDefaultPasswords</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/ResetDefaultPassword/ResetDefaultPasswordService.php.html#70"><abbr title="App\Service\ResetDefaultPassword\ResetDefaultPasswordService::resetUserPassword">resetUserPassword</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/SystemeAcquisition/SystemeAcquisitionManager.php.html#161"><abbr title="App\Service\SystemeAcquisition\SystemeAcquisitionManager::deleteSystemeAcquisition">deleteSystemeAcquisition</abbr></a></td><td class="text-right">0%</td></tr>
+       <tr><td><a href="Service/Documentation/DocumentationService.php.html#22"><abbr title="App\Service\Documentation\DocumentationService::getDocumentationContent">getDocumentationContent</abbr></a></td><td class="text-right">47%</td></tr>
+       <tr><td><a href="Controller/SaController/InfoSaController.php.html#33"><abbr title="App\Controller\SaController\InfoSaController::index">index</abbr></a></td><td class="text-right">47%</td></tr>
+       <tr><td><a href="Entity/Salle.php.html#142"><abbr title="App\Entity\Salle::removeSystemeAcquisition">removeSystemeAcquisition</abbr></a></td><td class="text-right">50%</td></tr>
+       <tr><td><a href="Service/Alerte/AlerteGestion.php.html#32"><abbr title="App\Service\Alerte\AlerteGestion::createAlertesIfNeeded">createAlertesIfNeeded</abbr></a></td><td class="text-right">50%</td></tr>
+       <tr><td><a href="Service/DonneesSalle/SystemeAcquisitionInfoService.php.html#21"><abbr title="App\Service\DonneesSalle\SystemeAcquisitionInfoService::getInfosCapteur">getInfosCapteur</abbr></a></td><td class="text-right">50%</td></tr>
+       <tr><td><a href="Controller/ConfigurationSeuilsController.php.html#103"><abbr title="App\Controller\ConfigurationSeuilsController::previsualiser">previsualiser</abbr></a></td><td class="text-right">54%</td></tr>
+       <tr><td><a href="Controller/SalleController/ModifierSalleController.php.html#28"><abbr title="App\Controller\SalleController\ModifierSalleController::modifier">modifier</abbr></a></td><td class="text-right">58%</td></tr>
+       <tr><td><a href="Controller/SaController/GestionSaController.php.html#28"><abbr title="App\Controller\SaController\GestionSaController::index">index</abbr></a></td><td class="text-right">63%</td></tr>
+       <tr><td><a href="Controller/ChangePasswordController.php.html#25"><abbr title="App\Controller\ChangePasswordController::monCompte">monCompte</abbr></a></td><td class="text-right">72%</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesProcessingService.php.html#110"><abbr title="App\Service\DonneesSalle\DonneesProcessingService::trierParOrdreAffichage">trierParOrdreAffichage</abbr></a></td><td class="text-right">76%</td></tr>
+       <tr><td><a href="Controller/SalleController/InfoSalleController.php.html#75"><abbr title="App\Controller\SalleController\InfoSalleController::handleAnnuler">handleAnnuler</abbr></a></td><td class="text-right">80%</td></tr>
+       <tr><td><a href="Controller/ConfigurationSeuilsController.php.html#47"><abbr title="App\Controller\ConfigurationSeuilsController::save">save</abbr></a></td><td class="text-right">80%</td></tr>
+       <tr><td><a href="Service/Capture/Capture.php.html#161"><abbr title="App\Service\Capture\Capture::mapToDto">mapToDto</abbr></a></td><td class="text-right">81%</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesStatutCalculator.php.html#138"><abbr title="App\Service\DonneesSalle\DonneesStatutCalculator::calculerPourcentage">calculerPourcentage</abbr></a></td><td class="text-right">81%</td></tr>
+       <tr><td><a href="Controller/DocumentationSAController.php.html#25"><abbr title="App\Controller\DocumentationSAController::index">index</abbr></a></td><td class="text-right">83%</td></tr>
+       <tr><td><a href="Service/Alerte/AlerteGestion.php.html#92"><abbr title="App\Service\Alerte\AlerteGestion::analyserCapture">analyserCapture</abbr></a></td><td class="text-right">84%</td></tr>
+       <tr><td><a href="Controller/SecurityController.php.html#21"><abbr title="App\Controller\SecurityController::login">login</abbr></a></td><td class="text-right">85%</td></tr>
+       <tr><td><a href="Security/AuthenticationSuccessHandler.php.html#17"><abbr title="App\Security\AuthenticationSuccessHandler::onAuthenticationSuccess">onAuthenticationSuccess</abbr></a></td><td class="text-right">85%</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesProcessingService.php.html#22"><abbr title="App\Service\DonneesSalle\DonneesProcessingService::normaliserNomCapteur">normaliserNomCapteur</abbr></a></td><td class="text-right">87%</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+    <div class="col-md-6">
+     <h3 style="margin-top: 2rem;">Project Risks</h3>
+     <div class="scrollbox">
+      <table class="table">
+       <thead>
+        <tr>
+         <th>Method</th>
+         <th class="text-right">Coverage</th>
+         <th class="text-right">Complexity</th>
+         <th class="text-right"><abbr title="Change Risk Anti-Patterns (CRAP) Index">CRAP</abbr></th>
+        </tr>
+       </thead>
+       <tbody>
+       <tr><td><a href="Controller/Connexion/ChangePasswordController.php.html#15"><abbr title="App\Controller\Connexion\ChangePasswordController::monCompte">monCompte</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">10</td><td class="text-right">110</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesDbProcessingService.php.html#76"><abbr title="App\Service\DonneesSalle\DonneesDbProcessingService::trierParOrdreAffichage">trierParOrdreAffichage</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">9</td><td class="text-right">90</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesNormalizationService.php.html#112"><abbr title="App\Service\DonneesSalle\DonneesNormalizationService::trierParOrdreAffichage">trierParOrdreAffichage</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">9</td><td class="text-right">90</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesNormalizationService.php.html#54"><abbr title="App\Service\DonneesSalle\DonneesNormalizationService::traiterDonnees">traiterDonnees</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">7</td><td class="text-right">56</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesDbProcessingService.php.html#27"><abbr title="App\Service\DonneesSalle\DonneesDbProcessingService::traiterDonneesDb">traiterDonneesDb</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">6</td><td class="text-right">42</td></tr>
+       <tr><td><a href="Controller/Connexion/PasswordResetController.php.html#33"><abbr title="App\Controller\Connexion\PasswordResetController::reset">reset</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">4</td><td class="text-right">20</td></tr>
+       <tr><td><a href="Controller/PageAccueil/AccueilController.php.html#13"><abbr title="App\Controller\PageAccueil\AccueilController::index">index</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">4</td><td class="text-right">20</td></tr>
+       <tr><td><a href="Form/ConfigurationSeuilsType.php.html#81"><abbr title="App\Form\ConfigurationSeuilsType::validateRanges">validateRanges</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">4</td><td class="text-right">20</td></tr>
+       <tr><td><a href="Service/Capture/Capture.php.html#127"><abbr title="App\Service\Capture\Capture::getInterval">getInterval</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">4</td><td class="text-right">20</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesNormalizationService.php.html#25"><abbr title="App\Service\DonneesSalle\DonneesNormalizationService::normaliserNomCapteur">normaliserNomCapteur</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">4</td><td class="text-right">20</td></tr>
+       <tr><td><a href="Controller/SaController/GestionSaController.php.html#28"><abbr title="App\Controller\SaController\GestionSaController::index">index</abbr></a></td><td class="text-right">63.3%</td><td class="text-right">12</td><td class="text-right">19</td></tr>
+       <tr><td><a href="Service/Alerte/AlerteGestion.php.html#92"><abbr title="App\Service\Alerte\AlerteGestion::analyserCapture">analyserCapture</abbr></a></td><td class="text-right">84.6%</td><td class="text-right">15</td><td class="text-right">15</td></tr>
+       <tr><td><a href="Controller/SaController/InfoSaController.php.html#33"><abbr title="App\Controller\SaController\InfoSaController::index">index</abbr></a></td><td class="text-right">47.6%</td><td class="text-right">7</td><td class="text-right">14</td></tr>
+       <tr><td><a href="Service/DonneesSalle/SystemeAcquisitionInfoService.php.html#21"><abbr title="App\Service\DonneesSalle\SystemeAcquisitionInfoService::getInfosCapteur">getInfosCapteur</abbr></a></td><td class="text-right">50.0%</td><td class="text-right">7</td><td class="text-right">13</td></tr>
+       <tr><td><a href="Controller/Connexion/PasswordResetController.php.html#13"><abbr title="App\Controller\Connexion\PasswordResetController::request">request</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">3</td><td class="text-right">12</td></tr>
+       <tr><td><a href="Controller/Connexion/ResetDefaultPasswordController.php.html#14"><abbr title="App\Controller\Connexion\ResetDefaultPasswordController::resetDefaultPasswords">resetDefaultPasswords</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">3</td><td class="text-right">12</td></tr>
+       <tr><td><a href="Entity/Salle.php.html#172"><abbr title="App\Entity\Salle::removeDemande">removeDemande</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">3</td><td class="text-right">12</td></tr>
+       <tr><td><a href="Entity/Salle.php.html#204"><abbr title="App\Entity\Salle::removeAlerte">removeAlerte</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">3</td><td class="text-right">12</td></tr>
+       <tr><td><a href="Entity/SystemeAcquisition.php.html#114"><abbr title="App\Entity\SystemeAcquisition::removeDemande">removeDemande</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">3</td><td class="text-right">12</td></tr>
+       <tr><td><a href="Service/Alerte/AlerteGestion.php.html#75"><abbr title="App\Service\Alerte\AlerteGestion::verifierEtCreerAlertes">verifierEtCreerAlertes</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">3</td><td class="text-right">12</td></tr>
+       <tr><td><a href="Service/Api/ApiClient.php.html#26"><abbr title="App\Service\Api\ApiClient::get">get</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">3</td><td class="text-right">12</td></tr>
+       <tr><td><a href="Service/ResetDefaultPassword/ResetDefaultPasswordService.php.html#30"><abbr title="App\Service\ResetDefaultPassword\ResetDefaultPasswordService::resetDefaultPasswords">resetDefaultPasswords</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">3</td><td class="text-right">12</td></tr>
+       <tr><td><a href="Service/SystemeAcquisition/SystemeAcquisitionManager.php.html#161"><abbr title="App\Service\SystemeAcquisition\SystemeAcquisitionManager::deleteSystemeAcquisition">deleteSystemeAcquisition</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">3</td><td class="text-right">12</td></tr>
+       <tr><td><a href="Controller/ChangePasswordController.php.html#25"><abbr title="App\Controller\ChangePasswordController::monCompte">monCompte</abbr></a></td><td class="text-right">72.4%</td><td class="text-right">9</td><td class="text-right">10</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesProcessingService.php.html#110"><abbr title="App\Service\DonneesSalle\DonneesProcessingService::trierParOrdreAffichage">trierParOrdreAffichage</abbr></a></td><td class="text-right">76.5%</td><td class="text-right">9</td><td class="text-right">10</td></tr>
+       <tr><td><a href="Controller/SalleController/ModifierSalleController.php.html#28"><abbr title="App\Controller\SalleController\ModifierSalleController::modifier">modifier</abbr></a></td><td class="text-right">58.1%</td><td class="text-right">6</td><td class="text-right">8</td></tr>
+       <tr><td><a href="Controller/ConfigurationSeuilsController.php.html#47"><abbr title="App\Controller\ConfigurationSeuilsController::save">save</abbr></a></td><td class="text-right">80.8%</td><td class="text-right">6</td><td class="text-right">6</td></tr>
+       <tr><td><a href="Controller/Connexion/SecurityController.php.html#12"><abbr title="App\Controller\Connexion\SecurityController::login">login</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">2</td><td class="text-right">6</td></tr>
+       <tr><td><a href="Controller/SaController/DocumentationSAController.php.html#11"><abbr title="App\Controller\SaController\DocumentationSAController::index">index</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">2</td><td class="text-right">6</td></tr>
+       <tr><td><a href="Controller/SaController/GestionSaController.php.html#114"><abbr title="App\Controller\SaController\GestionSaController::delete">delete</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">2</td><td class="text-right">6</td></tr>
+       <tr><td><a href="Entity/Salle.php.html#132"><abbr title="App\Entity\Salle::addSystemeAcquisition">addSystemeAcquisition</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">2</td><td class="text-right">6</td></tr>
+       <tr><td><a href="Entity/Salle.php.html#162"><abbr title="App\Entity\Salle::addDemande">addDemande</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">2</td><td class="text-right">6</td></tr>
+       <tr><td><a href="Entity/Salle.php.html#194"><abbr title="App\Entity\Salle::addAlerte">addAlerte</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">2</td><td class="text-right">6</td></tr>
+       <tr><td><a href="Entity/SystemeAcquisition.php.html#104"><abbr title="App\Entity\SystemeAcquisition::addDemande">addDemande</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">2</td><td class="text-right">6</td></tr>
+       <tr><td><a href="Repository/SeuilsSalleRepository.php.html#24"><abbr title="App\Repository\SeuilsSalleRepository::save">save</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">2</td><td class="text-right">6</td></tr>
+       <tr><td><a href="Repository/SeuilsSalleRepository.php.html#33"><abbr title="App\Repository\SeuilsSalleRepository::remove">remove</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">2</td><td class="text-right">6</td></tr>
+       <tr><td><a href="Repository/UserRepository.php.html#25"><abbr title="App\Repository\UserRepository::upgradePassword">upgradePassword</abbr></a></td><td class="text-right">0.0%</td><td class="text-right">2</td><td class="text-right">6</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesStatutCalculator.php.html#138"><abbr title="App\Service\DonneesSalle\DonneesStatutCalculator::calculerPourcentage">calculerPourcentage</abbr></a></td><td class="text-right">81.8%</td><td class="text-right">6</td><td class="text-right">6</td></tr>
+       <tr><td><a href="Controller/ConfigurationSeuilsController.php.html#103"><abbr title="App\Controller\ConfigurationSeuilsController::previsualiser">previsualiser</abbr></a></td><td class="text-right">54.5%</td><td class="text-right">4</td><td class="text-right">5</td></tr>
+       <tr><td><a href="Entity/Salle.php.html#142"><abbr title="App\Entity\Salle::removeSystemeAcquisition">removeSystemeAcquisition</abbr></a></td><td class="text-right">50.0%</td><td class="text-right">3</td><td class="text-right">4</td></tr>
+       <tr><td><a href="Service/Documentation/DocumentationService.php.html#22"><abbr title="App\Service\Documentation\DocumentationService::getDocumentationContent">getDocumentationContent</abbr></a></td><td class="text-right">47.4%</td><td class="text-right">3</td><td class="text-right">4</td></tr>
+       <tr><td><a href="Service/DonneesSalle/DonneesProcessingService.php.html#22"><abbr title="App\Service\DonneesSalle\DonneesProcessingService::normaliserNomCapteur">normaliserNomCapteur</abbr></a></td><td class="text-right">87.5%</td><td class="text-right">4</td><td class="text-right">4</td></tr>
+       <tr><td><a href="Security/AuthenticationSuccessHandler.php.html#17"><abbr title="App\Security\AuthenticationSuccessHandler::onAuthenticationSuccess">onAuthenticationSuccess</abbr></a></td><td class="text-right">85.7%</td><td class="text-right">3</td><td class="text-right">3</td></tr>
+       <tr><td><a href="Service/Capture/Capture.php.html#161"><abbr title="App\Service\Capture\Capture::mapToDto">mapToDto</abbr></a></td><td class="text-right">81.8%</td><td class="text-right">3</td><td class="text-right">3</td></tr>
+       <tr><td><a href="Controller/DocumentationSAController.php.html#25"><abbr title="App\Controller\DocumentationSAController::index">index</abbr></a></td><td class="text-right">83.3%</td><td class="text-right">2</td><td class="text-right">2</td></tr>
+       <tr><td><a href="Controller/SalleController/InfoSalleController.php.html#75"><abbr title="App\Controller\SalleController\InfoSalleController::handleAnnuler">handleAnnuler</abbr></a></td><td class="text-right">80.0%</td><td class="text-right">2</td><td class="text-right">2</td></tr>
+       <tr><td><a href="Controller/SecurityController.php.html#21"><abbr title="App\Controller\SecurityController::login">login</abbr></a></td><td class="text-right">85.7%</td><td class="text-right">2</td><td class="text-right">2</td></tr>
+
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+   <footer>
+    <hr/>
+    <p>
+     <small>Generated by <a href="https://github.com/sebastianbergmann/php-code-coverage" target="_top">php-code-coverage 12.4.0</a> using <a href="https://www.php.net/" target="_top">PHP 8.3.11</a> and <a href="https://phpunit.de/">PHPUnit 12.4.3</a> at Wed Jan 14 13:26:14 UTC 2026.</small>
+    </p>
+   </footer>
+  </div>
+  <script src="_js/billboard.pkgd.min.js?v=12.4.0" type="text/javascript"></script>
+  <script type="application/json" id="complexity_class">[[0,10,"Controller\/Connexion\/ChangePasswordController.php.html#13","App\\Controller\\Connexion\\ChangePasswordController","110"],[0,7,"Controller\/Connexion\/PasswordResetController.php.html#11","App\\Controller\\Connexion\\PasswordResetController","56"],[0,3,"Controller\/Connexion\/ResetDefaultPasswordController.php.html#12","App\\Controller\\Connexion\\ResetDefaultPasswordController","12"],[0,3,"Controller\/Connexion\/SecurityController.php.html#10","App\\Controller\\Connexion\\SecurityController","12"],[0,4,"Controller\/Error\/ErrorTestController.php.html#11","App\\Controller\\Error\\ErrorTestController","20"],[0,2,"Controller\/SaController\/DocumentationSAController.php.html#9","App\\Controller\\SaController\\DocumentationSAController","6"],[0,1,"Form\/User\/ChangePasswordType.php.html#16","App\\Form\\User\\ChangePasswordType","2"],[0,2,"Form\/User\/ProfileType.php.html#14","App\\Form\\User\\ProfileType","6"],[0,1,"Form\/User\/RequestPasswordResetType.php.html#14","App\\Form\\User\\RequestPasswordResetType","2"],[0,1,"Form\/User\/ResetPasswordType.php.html#15","App\\Form\\User\\ResetPasswordType","2"],[0,4,"Service\/Api\/ApiClient.php.html#10","App\\Service\\Api\\ApiClient","20"],[0,16,"Service\/DonneesSalle\/DonneesDbProcessingService.php.html#11","App\\Service\\DonneesSalle\\DonneesDbProcessingService","272"],[0,22,"Service\/DonneesSalle\/DonneesNormalizationService.php.html#10","App\\Service\\DonneesSalle\\DonneesNormalizationService","506"],[0,5,"Service\/ResetDefaultPassword\/ResetDefaultPasswordService.php.html#12","App\\Service\\ResetDefaultPassword\\ResetDefaultPasswordService","30"],[16.666666666666664,3,"Repository\/UserRepository.php.html#15","App\\Repository\\UserRepository","8.21"],[25,6,"Repository\/SeuilsSalleRepository.php.html#12","App\\Repository\\SeuilsSalleRepository","21.19"],[42.857142857142854,6,"Controller\/PageAccueil\/AccueilController.php.html#11","App\\Controller\\PageAccueil\\AccueilController","12.72"],[47.82608695652174,30,"Entity\/Salle.php.html#10","App\\Entity\\Salle","157.82"],[50,8,"Controller\/SaController\/InfoSaController.php.html#18","App\\Controller\\SaController\\InfoSaController","16.00"],[50,4,"Service\/Documentation\/DocumentationService.php.html#10","App\\Service\\Documentation\\DocumentationService","6.00"],[50,7,"Service\/DonneesSalle\/SystemeAcquisitionInfoService.php.html#13","App\\Service\\DonneesSalle\\SystemeAcquisitionInfoService","13.12"],[57.89473684210527,13,"Entity\/Donnees.php.html#9","App\\Entity\\Donnees","25.62"],[59.375,7,"Controller\/SalleController\/ModifierSalleController.php.html#14","App\\Controller\\SalleController\\ModifierSalleController","10.29"],[60.86956521739131,16,"Entity\/SystemeAcquisition.php.html#11","App\\Entity\\SystemeAcquisition","31.34"],[60.97560975609756,17,"Controller\/SaController\/GestionSaController.php.html#16","App\\Controller\\SaController\\GestionSaController","34.18"],[67.56756756756756,19,"Service\/Capture\/Capture.php.html#13","App\\Service\\Capture\\Capture","31.32"],[71.69811320754717,11,"Controller\/ConfigurationSeuilsController.php.html#17","App\\Controller\\ConfigurationSeuilsController","13.74"],[71.71717171717171,27,"Service\/Alerte\/AlerteGestion.php.html#14","App\\Service\\Alerte\\AlerteGestion","43.49"],[72.41379310344827,9,"Controller\/ChangePasswordController.php.html#16","App\\Controller\\ChangePasswordController","10.70"],[74.46808510638297,6,"Form\/ConfigurationSeuilsType.php.html#19","App\\Form\\ConfigurationSeuilsType","6.60"],[75,4,"Controller\/ErrorTestController.php.html#14","App\\Controller\\ErrorTestController","4.25"],[75,3,"Controller\/SecurityController.php.html#13","App\\Controller\\SecurityController","3.14"],[80.59701492537313,15,"Service\/SystemeAcquisition\/SystemeAcquisitionManager.php.html#12","App\\Service\\SystemeAcquisition\\SystemeAcquisitionManager","16.64"],[85.71428571428571,3,"Controller\/DocumentationSAController.php.html#13","App\\Controller\\DocumentationSAController","3.03"],[85.96491228070175,21,"Service\/DonneesSalle\/DonneesProcessingService.php.html#10","App\\Service\\DonneesSalle\\DonneesProcessingService","22.22"],[87.5,4,"Security\/AuthenticationSuccessHandler.php.html#11","App\\Security\\AuthenticationSuccessHandler","4.03"],[90,23,"Service\/DonneesSalle\/DonneesAnalysisService.php.html#8","App\\Service\\DonneesSalle\\DonneesAnalysisService","23.53"],[90.9090909090909,5,"Service\/Capture\/CaptureDTO.php.html#7","App\\Service\\Capture\\CaptureDTO","5.02"],[92.85714285714286,6,"Controller\/ConsultationDemandesController.php.html#14","App\\Controller\\ConsultationDemandesController","6.01"],[92.85714285714286,15,"Controller\/SalleController\/InfoSalleController.php.html#14","App\\Controller\\SalleController\\InfoSalleController","15.08"],[95.06172839506173,18,"Controller\/DonneesSalleController.php.html#21","App\\Controller\\DonneesSalleController","18"],[95.1219512195122,13,"Controller\/PasswordResetController.php.html#15","App\\Controller\\PasswordResetController","13"],[97.82608695652173,28,"Service\/DonneesSalle\/DonneesStatutCalculator.php.html#12","App\\Service\\DonneesSalle\\DonneesStatutCalculator","28"],[98.11320754716981,36,"Service\/Salle\/InfoSalleService.php.html#17","App\\Service\\Salle\\InfoSalleService","36"],[100,3,"Command\/CreateAlertesCommand.php.html#12","App\\Command\\CreateAlertesCommand","3"],[100,3,"Command\/TestEmailCommand.php.html#13","App\\Command\\TestEmailCommand","3"],[100,4,"Controller\/AlerteController.php.html#21","App\\Controller\\AlerteController","4"],[100,1,"Controller\/ContactController.php.html#12","App\\Controller\\ContactController","1"],[100,1,"Controller\/HistoriqueController.php.html#14","App\\Controller\\HistoriqueController","1"],[100,1,"Controller\/PageAccueil\/PageAccueilController.php.html#12","App\\Controller\\PageAccueil\\PageAccueilController","1"],[100,2,"Controller\/ResetDefaultPasswordController.php.html#13","App\\Controller\\ResetDefaultPasswordController","2"],[100,8,"Controller\/SalleController\/GestionSalleController.php.html#15","App\\Controller\\SalleController\\GestionSalleController","8"],[100,14,"Entity\/Alerte.php.html#8","App\\Entity\\Alerte","14"],[100,20,"Entity\/Batiment.php.html#10","App\\Entity\\Batiment","20"],[100,11,"Entity\/Demande.php.html#9","App\\Entity\\Demande","11"],[100,14,"Entity\/Etage.php.html#10","App\\Entity\\Etage","14"],[100,19,"Entity\/SeuilsSalle.php.html#9","App\\Entity\\SeuilsSalle","19"],[100,22,"Entity\/User.php.html#10","App\\Entity\\User","22"],[100,2,"Form\/Filter\/AlerteFilterType.php.html#17","App\\Form\\Filter\\AlerteFilterType","2"],[100,2,"Form\/Filter\/DonneesSalleFilterType.php.html#15","App\\Form\\Filter\\DonneesSalleFilterType","2"],[100,1,"Form\/Sa\/SaGenerationType.php.html#13","App\\Form\\Sa\\SaGenerationType","1"],[100,1,"Form\/Sa\/SaRenameType.php.html#14","App\\Form\\Sa\\SaRenameType","1"],[100,2,"Form\/Salle\/SalleType.php.html#21","App\\Form\\Salle\\SalleType","2"],[100,0,"Kernel.php.html#8","App\\Kernel","0"],[100,2,"Repository\/AlerteRepository.php.html#12","App\\Repository\\AlerteRepository","2"],[100,1,"Repository\/BatimentRepository.php.html#9","App\\Repository\\BatimentRepository","1"],[100,6,"Repository\/DemandeRepository.php.html#9","App\\Repository\\DemandeRepository","6"],[100,1,"Repository\/DonneesRepository.php.html#9","App\\Repository\\DonneesRepository","1"],[100,1,"Repository\/EtageRepository.php.html#9","App\\Repository\\EtageRepository","1"],[100,3,"Repository\/SalleRepository.php.html#17","App\\Repository\\SalleRepository","3"],[100,4,"Repository\/SystemeAcquisitionRepository.php.html#9","App\\Repository\\SystemeAcquisitionRepository","4"],[100,6,"Service\/Accueil\/AccueilCMService.php.html#11","App\\Service\\Accueil\\AccueilCMService","6"],[100,7,"Service\/Accueil\/AccueilTechnicienService.php.html#11","App\\Service\\Accueil\\AccueilTechnicienService","7"],[100,16,"Service\/Alerte\/AlerteFilterService.php.html#8","App\\Service\\Alerte\\AlerteFilterService","16"],[100,8,"Service\/ChangePassword\/ChangePasswordService.php.html#12","App\\Service\\ChangePassword\\ChangePasswordService","8"],[100,12,"Service\/Demande\/ConsultationDemandesService.php.html#12","App\\Service\\Demande\\ConsultationDemandesService","12"],[100,7,"Service\/Historique\/HistoriqueChartService.php.html#13","App\\Service\\Historique\\HistoriqueChartService","7"],[100,11,"Service\/Historique\/HistoriqueService.php.html#17","App\\Service\\Historique\\HistoriqueService","11"],[100,12,"Service\/PasswordReset\/PasswordResetService.php.html#16","App\\Service\\PasswordReset\\PasswordResetService","12"],[100,9,"Service\/Salle\/GestionSalleService.php.html#15","App\\Service\\Salle\\GestionSalleService","9"],[100,7,"Service\/Salle\/ModifierSalleService.php.html#13","App\\Service\\Salle\\ModifierSalleService","7"],[100,2,"Service\/Security\/SecurityService.php.html#10","App\\Service\\Security\\SecurityService","2"],[100,25,"Service\/Seuils\/SeuilsService.php.html#9","App\\Service\\Seuils\\SeuilsService","25"]]</script>
+  <script type="application/json" id="complexity_method">[[0,10,"Controller\/Connexion\/ChangePasswordController.php.html#15","App\\Controller\\Connexion\\ChangePasswordController::monCompte","110"],[0,3,"Controller\/Connexion\/PasswordResetController.php.html#13","App\\Controller\\Connexion\\PasswordResetController::request","12"],[0,4,"Controller\/Connexion\/PasswordResetController.php.html#33","App\\Controller\\Connexion\\PasswordResetController::reset","20"],[0,3,"Controller\/Connexion\/ResetDefaultPasswordController.php.html#14","App\\Controller\\Connexion\\ResetDefaultPasswordController::resetDefaultPasswords","12"],[0,2,"Controller\/Connexion\/SecurityController.php.html#12","App\\Controller\\Connexion\\SecurityController::login","6"],[0,1,"Controller\/Connexion\/SecurityController.php.html#32","App\\Controller\\Connexion\\SecurityController::logout","2"],[0,1,"Controller\/Error\/ErrorTestController.php.html#13","App\\Controller\\Error\\ErrorTestController::test404","2"],[0,1,"Controller\/Error\/ErrorTestController.php.html#19","App\\Controller\\Error\\ErrorTestController::test403","2"],[0,1,"Controller\/Error\/ErrorTestController.php.html#25","App\\Controller\\Error\\ErrorTestController::test500","2"],[0,1,"Controller\/Error\/ErrorTestController.php.html#32","App\\Controller\\Error\\ErrorTestController::test403Role","2"],[0,1,"Controller\/ErrorTestController.php.html#35","App\\Controller\\ErrorTestController::test403Role","2"],[0,4,"Controller\/PageAccueil\/AccueilController.php.html#13","App\\Controller\\PageAccueil\\AccueilController::index","20"],[0,2,"Controller\/SaController\/DocumentationSAController.php.html#11","App\\Controller\\SaController\\DocumentationSAController::index","6"],[0,2,"Controller\/SaController\/GestionSaController.php.html#114","App\\Controller\\SaController\\GestionSaController::delete","6"],[0,1,"Controller\/SecurityController.php.html#41","App\\Controller\\SecurityController::logout","2"],[0,1,"Entity\/Donnees.php.html#37","App\\Entity\\Donnees::getId","2"],[0,1,"Entity\/Donnees.php.html#42","App\\Entity\\Donnees::getNom","2"],[0,1,"Entity\/Donnees.php.html#66","App\\Entity\\Donnees::getDateCapture","2"],[0,1,"Entity\/Donnees.php.html#78","App\\Entity\\Donnees::getDescription","2"],[0,1,"Entity\/Donnees.php.html#83","App\\Entity\\Donnees::setDescription","2"],[0,1,"Entity\/Donnees.php.html#90","App\\Entity\\Donnees::getSalle","2"],[0,1,"Entity\/Donnees.php.html#102","App\\Entity\\Donnees::getSystemeAcquisition","2"],[0,2,"Entity\/Salle.php.html#132","App\\Entity\\Salle::addSystemeAcquisition","6"],[0,1,"Entity\/Salle.php.html#157","App\\Entity\\Salle::getDemandes","2"],[0,2,"Entity\/Salle.php.html#162","App\\Entity\\Salle::addDemande","6"],[0,3,"Entity\/Salle.php.html#172","App\\Entity\\Salle::removeDemande","12"],[0,1,"Entity\/Salle.php.html#189","App\\Entity\\Salle::getAlertes","2"],[0,2,"Entity\/Salle.php.html#194","App\\Entity\\Salle::addAlerte","6"],[0,3,"Entity\/Salle.php.html#204","App\\Entity\\Salle::removeAlerte","12"],[0,1,"Entity\/SystemeAcquisition.php.html#99","App\\Entity\\SystemeAcquisition::getDemandes","2"],[0,2,"Entity\/SystemeAcquisition.php.html#104","App\\Entity\\SystemeAcquisition::addDemande","6"],[0,3,"Entity\/SystemeAcquisition.php.html#114","App\\Entity\\SystemeAcquisition::removeDemande","12"],[0,4,"Form\/ConfigurationSeuilsType.php.html#81","App\\Form\\ConfigurationSeuilsType::validateRanges","20"],[0,1,"Form\/User\/ChangePasswordType.php.html#24","App\\Form\\User\\ChangePasswordType::buildForm","2"],[0,1,"Form\/User\/ProfileType.php.html#22","App\\Form\\User\\ProfileType::buildForm","2"],[0,1,"Form\/User\/ProfileType.php.html#35","App\\Form\\User\\ProfileType::configureOptions","2"],[0,1,"Form\/User\/RequestPasswordResetType.php.html#22","App\\Form\\User\\RequestPasswordResetType::buildForm","2"],[0,1,"Form\/User\/ResetPasswordType.php.html#23","App\\Form\\User\\ResetPasswordType::buildForm","2"],[0,2,"Repository\/SeuilsSalleRepository.php.html#24","App\\Repository\\SeuilsSalleRepository::save","6"],[0,2,"Repository\/SeuilsSalleRepository.php.html#33","App\\Repository\\SeuilsSalleRepository::remove","6"],[0,2,"Repository\/UserRepository.php.html#25","App\\Repository\\UserRepository::upgradePassword","6"],[0,3,"Service\/Alerte\/AlerteGestion.php.html#75","App\\Service\\Alerte\\AlerteGestion::verifierEtCreerAlertes","12"],[0,1,"Service\/Alerte\/AlerteGestion.php.html#198","App\\Service\\Alerte\\AlerteGestion::creerSeuilsParDefaut","2"],[0,1,"Service\/Api\/ApiClient.php.html#14","App\\Service\\Api\\ApiClient::__construct","2"],[0,3,"Service\/Api\/ApiClient.php.html#26","App\\Service\\Api\\ApiClient::get","12"],[0,4,"Service\/Capture\/Capture.php.html#127","App\\Service\\Capture\\Capture::getInterval","20"],[0,1,"Service\/Capture\/CaptureDTO.php.html#44","App\\Service\\Capture\\CaptureDTO::getId","2"],[0,1,"Service\/DonneesSalle\/DonneesDbProcessingService.php.html#15","App\\Service\\DonneesSalle\\DonneesDbProcessingService::__construct","2"],[0,6,"Service\/DonneesSalle\/DonneesDbProcessingService.php.html#27","App\\Service\\DonneesSalle\\DonneesDbProcessingService::traiterDonneesDb","42"],[0,9,"Service\/DonneesSalle\/DonneesDbProcessingService.php.html#76","App\\Service\\DonneesSalle\\DonneesDbProcessingService::trierParOrdreAffichage","90"],[0,1,"Service\/DonneesSalle\/DonneesNormalizationService.php.html#14","App\\Service\\DonneesSalle\\DonneesNormalizationService::__construct","2"],[0,4,"Service\/DonneesSalle\/DonneesNormalizationService.php.html#25","App\\Service\\DonneesSalle\\DonneesNormalizationService::normaliserNomCapteur","20"],[0,1,"Service\/DonneesSalle\/DonneesNormalizationService.php.html#43","App\\Service\\DonneesSalle\\DonneesNormalizationService::doitIgnorer","2"],[0,7,"Service\/DonneesSalle\/DonneesNormalizationService.php.html#54","App\\Service\\DonneesSalle\\DonneesNormalizationService::traiterDonnees","56"],[0,9,"Service\/DonneesSalle\/DonneesNormalizationService.php.html#112","App\\Service\\DonneesSalle\\DonneesNormalizationService::trierParOrdreAffichage","90"],[0,1,"Service\/ResetDefaultPassword\/ResetDefaultPasswordService.php.html#18","App\\Service\\ResetDefaultPassword\\ResetDefaultPasswordService::__construct","2"],[0,3,"Service\/ResetDefaultPassword\/ResetDefaultPasswordService.php.html#30","App\\Service\\ResetDefaultPassword\\ResetDefaultPasswordService::resetDefaultPasswords","12"],[0,1,"Service\/ResetDefaultPassword\/ResetDefaultPasswordService.php.html#70","App\\Service\\ResetDefaultPassword\\ResetDefaultPasswordService::resetUserPassword","2"],[0,3,"Service\/SystemeAcquisition\/SystemeAcquisitionManager.php.html#161","App\\Service\\SystemeAcquisition\\SystemeAcquisitionManager::deleteSystemeAcquisition","12"],[47.368421052631575,3,"Service\/Documentation\/DocumentationService.php.html#22","App\\Service\\Documentation\\DocumentationService::getDocumentationContent","4.31"],[47.61904761904761,7,"Controller\/SaController\/InfoSaController.php.html#33","App\\Controller\\SaController\\InfoSaController::index","14.04"],[50,3,"Entity\/Salle.php.html#142","App\\Entity\\Salle::removeSystemeAcquisition","4.12"],[50,1,"Service\/Alerte\/AlerteGestion.php.html#32","App\\Service\\Alerte\\AlerteGestion::createAlertesIfNeeded","1.12"],[50,7,"Service\/DonneesSalle\/SystemeAcquisitionInfoService.php.html#21","App\\Service\\DonneesSalle\\SystemeAcquisitionInfoService::getInfosCapteur","13.12"],[54.54545454545454,4,"Controller\/ConfigurationSeuilsController.php.html#103","App\\Controller\\ConfigurationSeuilsController::previsualiser","5.50"],[58.06451612903226,6,"Controller\/SalleController\/ModifierSalleController.php.html#28","App\\Controller\\SalleController\\ModifierSalleController::modifier","8.65"],[63.33333333333333,12,"Controller\/SaController\/GestionSaController.php.html#28","App\\Controller\\SaController\\GestionSaController::index","19.10"],[72.41379310344827,9,"Controller\/ChangePasswordController.php.html#25","App\\Controller\\ChangePasswordController::monCompte","10.70"],[76.47058823529412,9,"Service\/DonneesSalle\/DonneesProcessingService.php.html#110","App\\Service\\DonneesSalle\\DonneesProcessingService::trierParOrdreAffichage","10.06"],[80,2,"Controller\/SalleController\/InfoSalleController.php.html#75","App\\Controller\\SalleController\\InfoSalleController::handleAnnuler","2.03"],[80.76923076923077,6,"Controller\/ConfigurationSeuilsController.php.html#47","App\\Controller\\ConfigurationSeuilsController::save","6.26"],[81.81818181818183,3,"Service\/Capture\/Capture.php.html#161","App\\Service\\Capture\\Capture::mapToDto","3.05"],[81.81818181818183,6,"Service\/DonneesSalle\/DonneesStatutCalculator.php.html#138","App\\Service\\DonneesSalle\\DonneesStatutCalculator::calculerPourcentage","6.22"],[83.33333333333334,2,"Controller\/DocumentationSAController.php.html#25","App\\Controller\\DocumentationSAController::index","2.02"],[84.61538461538461,15,"Service\/Alerte\/AlerteGestion.php.html#92","App\\Service\\Alerte\\AlerteGestion::analyserCapture","15.82"],[85.71428571428571,2,"Controller\/SecurityController.php.html#21","App\\Controller\\SecurityController::login","2.01"],[85.71428571428571,3,"Security\/AuthenticationSuccessHandler.php.html#17","App\\Security\\AuthenticationSuccessHandler::onAuthenticationSuccess","3.03"],[87.5,4,"Service\/DonneesSalle\/DonneesProcessingService.php.html#22","App\\Service\\DonneesSalle\\DonneesProcessingService::normaliserNomCapteur","4.03"],[90,2,"Service\/Alerte\/AlerteGestion.php.html#49","App\\Service\\Alerte\\AlerteGestion::createAlertes","2.00"],[90,23,"Service\/DonneesSalle\/DonneesAnalysisService.php.html#18","App\\Service\\DonneesSalle\\DonneesAnalysisService::calculerPourcentageEtStatut","23.53"],[90,6,"Service\/DonneesSalle\/DonneesProcessingService.php.html#56","App\\Service\\DonneesSalle\\DonneesProcessingService::traiterDonnees","6.04"],[90,6,"Service\/Salle\/InfoSalleService.php.html#129","App\\Service\\Salle\\InfoSalleService::deleteSalle","6.04"],[90.9090909090909,4,"Controller\/ConsultationDemandesController.php.html#41","App\\Controller\\ConsultationDemandesController::archiver","4.01"],[93.10344827586206,8,"Controller\/PasswordResetController.php.html#58","App\\Controller\\PasswordResetController::reset","8.02"],[93.75,5,"Controller\/DonneesSalleController.php.html#113","App\\Controller\\DonneesSalleController::embed","5.01"],[94.11764705882352,4,"Service\/Capture\/Capture.php.html#43","App\\Service\\Capture\\Capture::getCaptures","4.00"],[94.73684210526315,9,"Controller\/DonneesSalleController.php.html#38","App\\Controller\\DonneesSalleController::index","9.01"],[95.45454545454545,12,"Controller\/SalleController\/InfoSalleController.php.html#28","App\\Controller\\SalleController\\InfoSalleController::index","12"],[100,1,"Command\/CreateAlertesCommand.php.html#18","App\\Command\\CreateAlertesCommand::__construct","1"],[100,2,"Command\/CreateAlertesCommand.php.html#24","App\\Command\\CreateAlertesCommand::execute","2"],[100,1,"Command\/TestEmailCommand.php.html#19","App\\Command\\TestEmailCommand::__construct","1"],[100,2,"Command\/TestEmailCommand.php.html#24","App\\Command\\TestEmailCommand::execute","2"],[100,1,"Controller\/AlerteController.php.html#33","App\\Controller\\AlerteController::index","1"],[100,1,"Controller\/AlerteController.php.html#80","App\\Controller\\AlerteController::alerteUser","1"],[100,2,"Controller\/AlerteController.php.html#123","App\\Controller\\AlerteController::delete","2"],[100,1,"Controller\/ConfigurationSeuilsController.php.html#25","App\\Controller\\ConfigurationSeuilsController::index","1"],[100,1,"Controller\/ConsultationDemandesController.php.html#16","App\\Controller\\ConsultationDemandesController::__construct","1"],[100,1,"Controller\/ConsultationDemandesController.php.html#27","App\\Controller\\ConsultationDemandesController::index","1"],[100,1,"Controller\/ContactController.php.html#19","App\\Controller\\ContactController::index","1"],[100,1,"Controller\/DocumentationSAController.php.html#15","App\\Controller\\DocumentationSAController::__construct","1"],[100,1,"Controller\/DonneesSalleController.php.html#23","App\\Controller\\DonneesSalleController::__construct","1"],[100,3,"Controller\/DonneesSalleController.php.html#180","App\\Controller\\DonneesSalleController::getSallesParBatiment","3"],[100,1,"Controller\/ErrorTestController.php.html#16","App\\Controller\\ErrorTestController::test404","1"],[100,1,"Controller\/ErrorTestController.php.html#22","App\\Controller\\ErrorTestController::test403","1"],[100,1,"Controller\/ErrorTestController.php.html#28","App\\Controller\\ErrorTestController::test500","1"],[100,1,"Controller\/HistoriqueController.php.html#23","App\\Controller\\HistoriqueController::index","1"],[100,1,"Controller\/PageAccueil\/AccueilController.php.html#35","App\\Controller\\PageAccueil\\AccueilController::technicien","1"],[100,1,"Controller\/PageAccueil\/AccueilController.php.html#46","App\\Controller\\PageAccueil\\AccueilController::cm","1"],[100,1,"Controller\/PageAccueil\/PageAccueilController.php.html#19","App\\Controller\\PageAccueil\\PageAccueilController::index","1"],[100,5,"Controller\/PasswordResetController.php.html#24","App\\Controller\\PasswordResetController::request","5"],[100,2,"Controller\/ResetDefaultPasswordController.php.html#21","App\\Controller\\ResetDefaultPasswordController::resetDefaultPasswords","2"],[100,1,"Controller\/SaController\/GestionSaController.php.html#18","App\\Controller\\SaController\\GestionSaController::__construct","1"],[100,2,"Controller\/SaController\/GestionSaController.php.html#94","App\\Controller\\SaController\\GestionSaController::changeEtat","2"],[100,1,"Controller\/SaController\/InfoSaController.php.html#20","App\\Controller\\SaController\\InfoSaController::__construct","1"],[100,8,"Controller\/SalleController\/GestionSalleController.php.html#24","App\\Controller\\SalleController\\GestionSalleController::index","8"],[100,1,"Controller\/SalleController\/InfoSalleController.php.html#16","App\\Controller\\SalleController\\InfoSalleController::__construct","1"],[100,1,"Controller\/SalleController\/ModifierSalleController.php.html#16","App\\Controller\\SalleController\\ModifierSalleController::__construct","1"],[100,1,"Entity\/Alerte.php.html#35","App\\Entity\\Alerte::getId","1"],[100,1,"Entity\/Alerte.php.html#40","App\\Entity\\Alerte::getSalle","1"],[100,1,"Entity\/Alerte.php.html#45","App\\Entity\\Alerte::setSalle","1"],[100,1,"Entity\/Alerte.php.html#52","App\\Entity\\Alerte::getNomCapteur","1"],[100,1,"Entity\/Alerte.php.html#57","App\\Entity\\Alerte::setNomCapteur","1"],[100,1,"Entity\/Alerte.php.html#64","App\\Entity\\Alerte::getValeur","1"],[100,1,"Entity\/Alerte.php.html#69","App\\Entity\\Alerte::setValeur","1"],[100,1,"Entity\/Alerte.php.html#76","App\\Entity\\Alerte::getDateCapture","1"],[100,1,"Entity\/Alerte.php.html#81","App\\Entity\\Alerte::setDateCapture","1"],[100,1,"Entity\/Alerte.php.html#88","App\\Entity\\Alerte::getCriticite","1"],[100,1,"Entity\/Alerte.php.html#93","App\\Entity\\Alerte::setCriticite","1"],[100,1,"Entity\/Alerte.php.html#100","App\\Entity\\Alerte::getTendance","1"],[100,1,"Entity\/Alerte.php.html#105","App\\Entity\\Alerte::setTendance","1"],[100,1,"Entity\/Alerte.php.html#115","App\\Entity\\Alerte::setFromCaptureDTO","1"],[100,1,"Entity\/Batiment.php.html#42","App\\Entity\\Batiment::__construct","1"],[100,1,"Entity\/Batiment.php.html#47","App\\Entity\\Batiment::getId","1"],[100,1,"Entity\/Batiment.php.html#52","App\\Entity\\Batiment::getNomBatiment","1"],[100,1,"Entity\/Batiment.php.html#57","App\\Entity\\Batiment::setNomBatiment","1"],[100,1,"Entity\/Batiment.php.html#64","App\\Entity\\Batiment::getNombreEtage","1"],[100,1,"Entity\/Batiment.php.html#69","App\\Entity\\Batiment::setNombreEtage","1"],[100,1,"Entity\/Batiment.php.html#76","App\\Entity\\Batiment::getNombreSalle","1"],[100,1,"Entity\/Batiment.php.html#81","App\\Entity\\Batiment::setNombreSalle","1"],[100,1,"Entity\/Batiment.php.html#88","App\\Entity\\Batiment::getAdresse","1"],[100,1,"Entity\/Batiment.php.html#93","App\\Entity\\Batiment::setAdresse","1"],[100,1,"Entity\/Batiment.php.html#100","App\\Entity\\Batiment::getVille","1"],[100,1,"Entity\/Batiment.php.html#105","App\\Entity\\Batiment::setVille","1"],[100,1,"Entity\/Batiment.php.html#112","App\\Entity\\Batiment::getCodePostal","1"],[100,1,"Entity\/Batiment.php.html#117","App\\Entity\\Batiment::setCodePostal","1"],[100,1,"Entity\/Batiment.php.html#127","App\\Entity\\Batiment::getEtages","1"],[100,2,"Entity\/Batiment.php.html#132","App\\Entity\\Batiment::addEtage","2"],[100,3,"Entity\/Batiment.php.html#142","App\\Entity\\Batiment::removeEtage","3"],[100,1,"Entity\/Demande.php.html#34","App\\Entity\\Demande::getId","1"],[100,1,"Entity\/Demande.php.html#39","App\\Entity\\Demande::getTypeDemande","1"],[100,1,"Entity\/Demande.php.html#44","App\\Entity\\Demande::setTypeDemande","1"],[100,1,"Entity\/Demande.php.html#51","App\\Entity\\Demande::getDateDemande","1"],[100,1,"Entity\/Demande.php.html#56","App\\Entity\\Demande::setDateDemande","1"],[100,1,"Entity\/Demande.php.html#63","App\\Entity\\Demande::getStatut","1"],[100,1,"Entity\/Demande.php.html#68","App\\Entity\\Demande::setStatut","1"],[100,1,"Entity\/Demande.php.html#75","App\\Entity\\Demande::getSalle","1"],[100,1,"Entity\/Demande.php.html#80","App\\Entity\\Demande::setSalle","1"],[100,1,"Entity\/Demande.php.html#87","App\\Entity\\Demande::getSystemeAcquisition","1"],[100,1,"Entity\/Demande.php.html#92","App\\Entity\\Demande::setSystemeAcquisition","1"],[100,1,"Entity\/Donnees.php.html#47","App\\Entity\\Donnees::setNom","1"],[100,1,"Entity\/Donnees.php.html#54","App\\Entity\\Donnees::getValeur","1"],[100,1,"Entity\/Donnees.php.html#59","App\\Entity\\Donnees::setValeur","1"],[100,1,"Entity\/Donnees.php.html#71","App\\Entity\\Donnees::setDateCapture","1"],[100,1,"Entity\/Donnees.php.html#95","App\\Entity\\Donnees::setSalle","1"],[100,1,"Entity\/Donnees.php.html#107","App\\Entity\\Donnees::setSystemeAcquisition","1"],[100,1,"Entity\/Etage.php.html#34","App\\Entity\\Etage::__construct","1"],[100,1,"Entity\/Etage.php.html#39","App\\Entity\\Etage::getId","1"],[100,1,"Entity\/Etage.php.html#44","App\\Entity\\Etage::getNumeroEtage","1"],[100,1,"Entity\/Etage.php.html#49","App\\Entity\\Etage::setNumeroEtage","1"],[100,1,"Entity\/Etage.php.html#56","App\\Entity\\Etage::getNombreSalle","1"],[100,1,"Entity\/Etage.php.html#61","App\\Entity\\Etage::setNombreSalle","1"],[100,1,"Entity\/Etage.php.html#68","App\\Entity\\Etage::getBatiment","1"],[100,1,"Entity\/Etage.php.html#73","App\\Entity\\Etage::setBatiment","1"],[100,1,"Entity\/Etage.php.html#83","App\\Entity\\Etage::getSalles","1"],[100,2,"Entity\/Etage.php.html#88","App\\Entity\\Etage::addSalle","2"],[100,3,"Entity\/Etage.php.html#98","App\\Entity\\Etage::removeSalle","3"],[100,1,"Entity\/Salle.php.html#52","App\\Entity\\Salle::__construct","1"],[100,1,"Entity\/Salle.php.html#59","App\\Entity\\Salle::getId","1"],[100,1,"Entity\/Salle.php.html#64","App\\Entity\\Salle::getNomSalle","1"],[100,1,"Entity\/Salle.php.html#69","App\\Entity\\Salle::setNomSalle","1"],[100,1,"Entity\/Salle.php.html#76","App\\Entity\\Salle::getNombreFenetre","1"],[100,1,"Entity\/Salle.php.html#81","App\\Entity\\Salle::setNombreFenetre","1"],[100,1,"Entity\/Salle.php.html#88","App\\Entity\\Salle::getExposition","1"],[100,1,"Entity\/Salle.php.html#93","App\\Entity\\Salle::setExposition","1"],[100,1,"Entity\/Salle.php.html#100","App\\Entity\\Salle::getDbname","1"],[100,1,"Entity\/Salle.php.html#105","App\\Entity\\Salle::setDbname","1"],[100,1,"Entity\/Salle.php.html#112","App\\Entity\\Salle::getEtage","1"],[100,1,"Entity\/Salle.php.html#117","App\\Entity\\Salle::setEtage","1"],[100,1,"Entity\/Salle.php.html#127","App\\Entity\\Salle::getSystemesAcquisition","1"],[100,1,"Entity\/SeuilsSalle.php.html#87","App\\Entity\\SeuilsSalle::getId","1"],[100,1,"Entity\/SeuilsSalle.php.html#92","App\\Entity\\SeuilsSalle::getTemperatureOptimaleMin","1"],[100,1,"Entity\/SeuilsSalle.php.html#97","App\\Entity\\SeuilsSalle::setTemperatureOptimaleMin","1"],[100,1,"Entity\/SeuilsSalle.php.html#103","App\\Entity\\SeuilsSalle::getTemperatureOptimaleMax","1"],[100,1,"Entity\/SeuilsSalle.php.html#108","App\\Entity\\SeuilsSalle::setTemperatureOptimaleMax","1"],[100,1,"Entity\/SeuilsSalle.php.html#114","App\\Entity\\SeuilsSalle::getHumiditeOptimaleMin","1"],[100,1,"Entity\/SeuilsSalle.php.html#119","App\\Entity\\SeuilsSalle::setHumiditeOptimaleMin","1"],[100,1,"Entity\/SeuilsSalle.php.html#125","App\\Entity\\SeuilsSalle::getHumiditeOptimaleMax","1"],[100,1,"Entity\/SeuilsSalle.php.html#130","App\\Entity\\SeuilsSalle::setHumiditeOptimaleMax","1"],[100,1,"Entity\/SeuilsSalle.php.html#136","App\\Entity\\SeuilsSalle::getCo2OptimalMin","1"],[100,1,"Entity\/SeuilsSalle.php.html#141","App\\Entity\\SeuilsSalle::setCo2OptimalMin","1"],[100,1,"Entity\/SeuilsSalle.php.html#147","App\\Entity\\SeuilsSalle::getCo2OptimalMax","1"],[100,1,"Entity\/SeuilsSalle.php.html#152","App\\Entity\\SeuilsSalle::setCo2OptimalMax","1"],[100,1,"Entity\/SeuilsSalle.php.html#159","App\\Entity\\SeuilsSalle::getTemperatureCritiqueMin","1"],[100,1,"Entity\/SeuilsSalle.php.html#164","App\\Entity\\SeuilsSalle::getTemperatureCritiqueMax","1"],[100,1,"Entity\/SeuilsSalle.php.html#169","App\\Entity\\SeuilsSalle::getHumiditeCritiqueMin","1"],[100,1,"Entity\/SeuilsSalle.php.html#174","App\\Entity\\SeuilsSalle::getHumiditeCritiqueMax","1"],[100,1,"Entity\/SeuilsSalle.php.html#179","App\\Entity\\SeuilsSalle::getCo2CritiqueMax","1"],[100,1,"Entity\/SeuilsSalle.php.html#185","App\\Entity\\SeuilsSalle::getSeuilsCalcules","1"],[100,1,"Entity\/SystemeAcquisition.php.html#38","App\\Entity\\SystemeAcquisition::__construct","1"],[100,1,"Entity\/SystemeAcquisition.php.html#43","App\\Entity\\SystemeAcquisition::getId","1"],[100,1,"Entity\/SystemeAcquisition.php.html#48","App\\Entity\\SystemeAcquisition::getDateCreation","1"],[100,1,"Entity\/SystemeAcquisition.php.html#53","App\\Entity\\SystemeAcquisition::setDateCreation","1"],[100,1,"Entity\/SystemeAcquisition.php.html#60","App\\Entity\\SystemeAcquisition::getEtat","1"],[100,1,"Entity\/SystemeAcquisition.php.html#65","App\\Entity\\SystemeAcquisition::setEtat","1"],[100,1,"Entity\/SystemeAcquisition.php.html#72","App\\Entity\\SystemeAcquisition::getNomSa","1"],[100,1,"Entity\/SystemeAcquisition.php.html#77","App\\Entity\\SystemeAcquisition::setNomSa","1"],[100,1,"Entity\/SystemeAcquisition.php.html#84","App\\Entity\\SystemeAcquisition::getSalle","1"],[100,1,"Entity\/SystemeAcquisition.php.html#89","App\\Entity\\SystemeAcquisition::setSalle","1"],[100,1,"Entity\/User.php.html#46","App\\Entity\\User::__construct","1"],[100,1,"Entity\/User.php.html#51","App\\Entity\\User::getId","1"],[100,1,"Entity\/User.php.html#56","App\\Entity\\User::getEmail","1"],[100,1,"Entity\/User.php.html#61","App\\Entity\\User::setEmail","1"],[100,1,"Entity\/User.php.html#73","App\\Entity\\User::getUserIdentifier","1"],[100,1,"Entity\/User.php.html#81","App\\Entity\\User::getRoles","1"],[100,1,"Entity\/User.php.html#90","App\\Entity\\User::setRoles","1"],[100,1,"Entity\/User.php.html#100","App\\Entity\\User::getPassword","1"],[100,1,"Entity\/User.php.html#105","App\\Entity\\User::setPassword","1"],[100,1,"Entity\/User.php.html#115","App\\Entity\\User::eraseCredentials","1"],[100,1,"Entity\/User.php.html#121","App\\Entity\\User::getNom","1"],[100,1,"Entity\/User.php.html#126","App\\Entity\\User::setNom","1"],[100,1,"Entity\/User.php.html#133","App\\Entity\\User::getPrenom","1"],[100,1,"Entity\/User.php.html#138","App\\Entity\\User::setPrenom","1"],[100,1,"Entity\/User.php.html#145","App\\Entity\\User::getCreatedAt","1"],[100,1,"Entity\/User.php.html#150","App\\Entity\\User::setCreatedAt","1"],[100,1,"Entity\/User.php.html#157","App\\Entity\\User::getUpdatedAt","1"],[100,1,"Entity\/User.php.html#162","App\\Entity\\User::setUpdatedAt","1"],[100,1,"Entity\/User.php.html#169","App\\Entity\\User::getResetToken","1"],[100,1,"Entity\/User.php.html#174","App\\Entity\\User::setResetToken","1"],[100,1,"Entity\/User.php.html#181","App\\Entity\\User::getResetTokenExpiresAt","1"],[100,1,"Entity\/User.php.html#186","App\\Entity\\User::setResetTokenExpiresAt","1"],[100,1,"Form\/ConfigurationSeuilsType.php.html#27","App\\Form\\ConfigurationSeuilsType::buildForm","1"],[100,1,"Form\/ConfigurationSeuilsType.php.html#68","App\\Form\\ConfigurationSeuilsType::configureOptions","1"],[100,1,"Form\/Filter\/AlerteFilterType.php.html#25","App\\Form\\Filter\\AlerteFilterType::buildForm","1"],[100,1,"Form\/Filter\/AlerteFilterType.php.html#73","App\\Form\\Filter\\AlerteFilterType::configureOptions","1"],[100,1,"Form\/Filter\/DonneesSalleFilterType.php.html#23","App\\Form\\Filter\\DonneesSalleFilterType::buildForm","1"],[100,1,"Form\/Filter\/DonneesSalleFilterType.php.html#46","App\\Form\\Filter\\DonneesSalleFilterType::configureOptions","1"],[100,1,"Form\/Sa\/SaGenerationType.php.html#21","App\\Form\\Sa\\SaGenerationType::buildForm","1"],[100,1,"Form\/Sa\/SaRenameType.php.html#22","App\\Form\\Sa\\SaRenameType::buildForm","1"],[100,1,"Form\/Salle\/SalleType.php.html#29","App\\Form\\Salle\\SalleType::buildForm","1"],[100,1,"Form\/Salle\/SalleType.php.html#69","App\\Form\\Salle\\SalleType::configureOptions","1"],[100,1,"Repository\/AlerteRepository.php.html#14","App\\Repository\\AlerteRepository::__construct","1"],[100,1,"Repository\/AlerteRepository.php.html#24","App\\Repository\\AlerteRepository::findRecentAlertes","1"],[100,1,"Repository\/BatimentRepository.php.html#11","App\\Repository\\BatimentRepository::__construct","1"],[100,1,"Repository\/DemandeRepository.php.html#11","App\\Repository\\DemandeRepository::__construct","1"],[100,1,"Repository\/DemandeRepository.php.html#21","App\\Repository\\DemandeRepository::findOldestByStatut","1"],[100,1,"Repository\/DemandeRepository.php.html#37","App\\Repository\\DemandeRepository::countDemandesEnCoursByType","1"],[100,1,"Repository\/DemandeRepository.php.html#54","App\\Repository\\DemandeRepository::findDemandesNonArchivees","1"],[100,1,"Repository\/DemandeRepository.php.html#67","App\\Repository\\DemandeRepository::countDemandesNonArchiveesByType","1"],[100,1,"Repository\/DemandeRepository.php.html#82","App\\Repository\\DemandeRepository::findDemandeInstallationEnAttente","1"],[100,1,"Repository\/DonneesRepository.php.html#11","App\\Repository\\DonneesRepository::__construct","1"],[100,1,"Repository\/EtageRepository.php.html#11","App\\Repository\\EtageRepository::__construct","1"],[100,1,"Repository\/SalleRepository.php.html#19","App\\Repository\\SalleRepository::__construct","1"],[100,2,"Repository\/SalleRepository.php.html#29","App\\Repository\\SalleRepository::findByBatiment","2"],[100,1,"Repository\/SeuilsSalleRepository.php.html#14","App\\Repository\\SeuilsSalleRepository::__construct","1"],[100,1,"Repository\/SeuilsSalleRepository.php.html#19","App\\Repository\\SeuilsSalleRepository::findGlobalSeuils","1"],[100,1,"Repository\/SystemeAcquisitionRepository.php.html#11","App\\Repository\\SystemeAcquisitionRepository::__construct","1"],[100,1,"Repository\/SystemeAcquisitionRepository.php.html#19","App\\Repository\\SystemeAcquisitionRepository::countByEtats","1"],[100,2,"Repository\/SystemeAcquisitionRepository.php.html#34","App\\Repository\\SystemeAcquisitionRepository::getStatisticsByEtat","2"],[100,1,"Repository\/UserRepository.php.html#17","App\\Repository\\UserRepository::__construct","1"],[100,1,"Security\/AuthenticationSuccessHandler.php.html#13","App\\Security\\AuthenticationSuccessHandler::__construct","1"],[100,1,"Service\/Accueil\/AccueilCMService.php.html#13","App\\Service\\Accueil\\AccueilCMService::__construct","1"],[100,1,"Service\/Accueil\/AccueilCMService.php.html#24","App\\Service\\Accueil\\AccueilCMService::prepareDashboardData","1"],[100,1,"Service\/Accueil\/AccueilCMService.php.html#41","App\\Service\\Accueil\\AccueilCMService::countSaDisponibles","1"],[100,1,"Service\/Accueil\/AccueilCMService.php.html#49","App\\Service\\Accueil\\AccueilCMService::countSaEnInstallation","1"],[100,1,"Service\/Accueil\/AccueilCMService.php.html#57","App\\Service\\Accueil\\AccueilCMService::countSaEnDesinstallation","1"],[100,1,"Service\/Accueil\/AccueilCMService.php.html#65","App\\Service\\Accueil\\AccueilCMService::getAlertesRecentes","1"],[100,1,"Service\/Accueil\/AccueilTechnicienService.php.html#13","App\\Service\\Accueil\\AccueilTechnicienService::__construct","1"],[100,1,"Service\/Accueil\/AccueilTechnicienService.php.html#24","App\\Service\\Accueil\\AccueilTechnicienService::prepareDashboardData","1"],[100,1,"Service\/Accueil\/AccueilTechnicienService.php.html#38","App\\Service\\Accueil\\AccueilTechnicienService::countDemandesEnAttente","1"],[100,1,"Service\/Accueil\/AccueilTechnicienService.php.html#46","App\\Service\\Accueil\\AccueilTechnicienService::getDemandesAnciennesEnCours","1"],[100,1,"Service\/Accueil\/AccueilTechnicienService.php.html#54","App\\Service\\Accueil\\AccueilTechnicienService::countSaInstalles","1"],[100,1,"Service\/Accueil\/AccueilTechnicienService.php.html#65","App\\Service\\Accueil\\AccueilTechnicienService::countSaEnStock","1"],[100,1,"Service\/Accueil\/AccueilTechnicienService.php.html#76","App\\Service\\Accueil\\AccueilTechnicienService::countSaNecessitantIntervention","1"],[100,1,"Service\/Alerte\/AlerteFilterService.php.html#10","App\\Service\\Alerte\\AlerteFilterService::__construct","1"],[100,1,"Service\/Alerte\/AlerteFilterService.php.html#21","App\\Service\\Alerte\\AlerteFilterService::getFilteredAlertes","1"],[100,11,"Service\/Alerte\/AlerteFilterService.php.html#56","App\\Service\\Alerte\\AlerteFilterService::applyFilters","11"],[100,2,"Service\/Alerte\/AlerteFilterService.php.html#92","App\\Service\\Alerte\\AlerteFilterService::applyDateFilter","2"],[100,1,"Service\/Alerte\/AlerteFilterService.php.html#110","App\\Service\\Alerte\\AlerteFilterService::extractFilters","1"],[100,1,"Service\/Alerte\/AlerteGestion.php.html#20","App\\Service\\Alerte\\AlerteGestion::__construct","1"],[100,4,"Service\/Alerte\/AlerteGestion.php.html#154","App\\Service\\Alerte\\AlerteGestion::creerAlerte","4"],[100,1,"Service\/Capture\/Capture.php.html#21","App\\Service\\Capture\\Capture::__construct","1"],[100,7,"Service\/Capture\/Capture.php.html#81","App\\Service\\Capture\\Capture::getLast","7"],[100,1,"Service\/Capture\/CaptureDTO.php.html#26","App\\Service\\Capture\\CaptureDTO::__construct","1"],[100,1,"Service\/Capture\/CaptureDTO.php.html#49","App\\Service\\Capture\\CaptureDTO::getNom","1"],[100,1,"Service\/Capture\/CaptureDTO.php.html#54","App\\Service\\Capture\\CaptureDTO::getValeur","1"],[100,1,"Service\/Capture\/CaptureDTO.php.html#59","App\\Service\\Capture\\CaptureDTO::getDateCapture","1"],[100,1,"Service\/ChangePassword\/ChangePasswordService.php.html#14","App\\Service\\ChangePassword\\ChangePasswordService::__construct","1"],[100,3,"Service\/ChangePassword\/ChangePasswordService.php.html#28","App\\Service\\ChangePassword\\ChangePasswordService::updateProfile","3"],[100,4,"Service\/ChangePassword\/ChangePasswordService.php.html#61","App\\Service\\ChangePassword\\ChangePasswordService::changePassword","4"],[100,1,"Service\/Demande\/ConsultationDemandesService.php.html#14","App\\Service\\Demande\\ConsultationDemandesService::__construct","1"],[100,1,"Service\/Demande\/ConsultationDemandesService.php.html#25","App\\Service\\Demande\\ConsultationDemandesService::prepareConsultationData","1"],[100,3,"Service\/Demande\/ConsultationDemandesService.php.html#43","App\\Service\\Demande\\ConsultationDemandesService::archiverDemande","3"],[100,3,"Service\/Demande\/ConsultationDemandesService.php.html#66","App\\Service\\Demande\\ConsultationDemandesService::archiverDemandeInstallation","3"],[100,4,"Service\/Demande\/ConsultationDemandesService.php.html#94","App\\Service\\Demande\\ConsultationDemandesService::archiverDemandeDesinstallation","4"],[100,1,"Service\/Documentation\/DocumentationService.php.html#12","App\\Service\\Documentation\\DocumentationService::__construct","1"],[100,1,"Service\/DonneesSalle\/DonneesProcessingService.php.html#14","App\\Service\\DonneesSalle\\DonneesProcessingService::__construct","1"],[100,1,"Service\/DonneesSalle\/DonneesProcessingService.php.html#44","App\\Service\\DonneesSalle\\DonneesProcessingService::doitIgnorer","1"],[100,1,"Service\/DonneesSalle\/DonneesStatutCalculator.php.html#14","App\\Service\\DonneesSalle\\DonneesStatutCalculator::__construct","1"],[100,5,"Service\/DonneesSalle\/DonneesStatutCalculator.php.html#26","App\\Service\\DonneesSalle\\DonneesStatutCalculator::calculerPourcentageEtStatut","5"],[100,6,"Service\/DonneesSalle\/DonneesStatutCalculator.php.html#46","App\\Service\\DonneesSalle\\DonneesStatutCalculator::calculerTemperature","6"],[100,3,"Service\/DonneesSalle\/DonneesStatutCalculator.php.html#77","App\\Service\\DonneesSalle\\DonneesStatutCalculator::calculerCO2","3"],[100,6,"Service\/DonneesSalle\/DonneesStatutCalculator.php.html#107","App\\Service\\DonneesSalle\\DonneesStatutCalculator::calculerHumidite","6"],[100,1,"Service\/DonneesSalle\/DonneesStatutCalculator.php.html#166","App\\Service\\DonneesSalle\\DonneesStatutCalculator::creerSeuilsParDefaut","1"],[100,7,"Service\/Historique\/HistoriqueChartService.php.html#22","App\\Service\\Historique\\HistoriqueChartService::transformerEnPointsGraphique","7"],[100,1,"Service\/Historique\/HistoriqueService.php.html#19","App\\Service\\Historique\\HistoriqueService::__construct","1"],[100,7,"Service\/Historique\/HistoriqueService.php.html#33","App\\Service\\Historique\\HistoriqueService::prepareHistoriqueData","7"],[100,3,"Service\/Historique\/HistoriqueService.php.html#86","App\\Service\\Historique\\HistoriqueService::getDonneesGraphique","3"],[100,1,"Service\/PasswordReset\/PasswordResetService.php.html#18","App\\Service\\PasswordReset\\PasswordResetService::__construct","1"],[100,3,"Service\/PasswordReset\/PasswordResetService.php.html#33","App\\Service\\PasswordReset\\PasswordResetService::requestPasswordReset","3"],[100,4,"Service\/PasswordReset\/PasswordResetService.php.html#75","App\\Service\\PasswordReset\\PasswordResetService::validateResetToken","4"],[100,3,"Service\/PasswordReset\/PasswordResetService.php.html#110","App\\Service\\PasswordReset\\PasswordResetService::resetPassword","3"],[100,1,"Service\/PasswordReset\/PasswordResetService.php.html#150","App\\Service\\PasswordReset\\PasswordResetService::sendResetEmail","1"],[100,1,"Service\/Salle\/GestionSalleService.php.html#17","App\\Service\\Salle\\GestionSalleService::__construct","1"],[100,5,"Service\/Salle\/GestionSalleService.php.html#34","App\\Service\\Salle\\GestionSalleService::createSalle","5"],[100,3,"Service\/Salle\/GestionSalleService.php.html#83","App\\Service\\Salle\\GestionSalleService::prepareGestionData","3"],[100,1,"Service\/Salle\/InfoSalleService.php.html#19","App\\Service\\Salle\\InfoSalleService::__construct","1"],[100,1,"Service\/Salle\/InfoSalleService.php.html#31","App\\Service\\Salle\\InfoSalleService::getSalleByNom","1"],[100,1,"Service\/Salle\/InfoSalleService.php.html#42","App\\Service\\Salle\\InfoSalleService::prepareInfoSalleData","1"],[100,6,"Service\/Salle\/InfoSalleService.php.html#64","App\\Service\\Salle\\InfoSalleService::getDemandesEnCours","6"],[100,4,"Service\/Salle\/InfoSalleService.php.html#97","App\\Service\\Salle\\InfoSalleService::getSaInstalle","4"],[100,1,"Service\/Salle\/InfoSalleService.php.html#111","App\\Service\\Salle\\InfoSalleService::getNbSaDisponibles","1"],[100,1,"Service\/Salle\/InfoSalleService.php.html#119","App\\Service\\Salle\\InfoSalleService::getNbSaBientotDisponibles","1"],[100,4,"Service\/Salle\/InfoSalleService.php.html#184","App\\Service\\Salle\\InfoSalleService::hasSaInstalle","4"],[100,3,"Service\/Salle\/InfoSalleService.php.html#203","App\\Service\\Salle\\InfoSalleService::annulerDemande","3"],[100,5,"Service\/Salle\/InfoSalleService.php.html#229","App\\Service\\Salle\\InfoSalleService::createDemandeInstallation","5"],[100,3,"Service\/Salle\/InfoSalleService.php.html#305","App\\Service\\Salle\\InfoSalleService::createDemandeDesinstallation","3"],[100,1,"Service\/Salle\/ModifierSalleService.php.html#15","App\\Service\\Salle\\ModifierSalleService::__construct","1"],[100,1,"Service\/Salle\/ModifierSalleService.php.html#25","App\\Service\\Salle\\ModifierSalleService::getSalleByNom","1"],[100,4,"Service\/Salle\/ModifierSalleService.php.html#37","App\\Service\\Salle\\ModifierSalleService::modifierSalle","4"],[100,1,"Service\/Salle\/ModifierSalleService.php.html#84","App\\Service\\Salle\\ModifierSalleService::prepareModificationData","1"],[100,1,"Service\/Security\/SecurityService.php.html#12","App\\Service\\Security\\SecurityService::__construct","1"],[100,1,"Service\/Security\/SecurityService.php.html#22","App\\Service\\Security\\SecurityService::getLoginData","1"],[100,1,"Service\/Seuils\/SeuilsService.php.html#14","App\\Service\\Seuils\\SeuilsService::__construct","1"],[100,1,"Service\/Seuils\/SeuilsService.php.html#20","App\\Service\\Seuils\\SeuilsService::getGlobalSeuils","1"],[100,2,"Service\/Seuils\/SeuilsService.php.html#25","App\\Service\\Seuils\\SeuilsService::fetchOrCreateGlobalSeuils","2"],[100,1,"Service\/Seuils\/SeuilsService.php.html#35","App\\Service\\Seuils\\SeuilsService::createDefaultSeuils","1"],[100,17,"Service\/Seuils\/SeuilsService.php.html#55","App\\Service\\Seuils\\SeuilsService::validateData","17"],[100,1,"Service\/Seuils\/SeuilsService.php.html#102","App\\Service\\Seuils\\SeuilsService::applyValuesToSeuils","1"],[100,1,"Service\/Seuils\/SeuilsService.php.html#114","App\\Service\\Seuils\\SeuilsService::saveSeuils","1"],[100,1,"Service\/Seuils\/SeuilsService.php.html#120","App\\Service\\Seuils\\SeuilsService::preview","1"],[100,1,"Service\/SystemeAcquisition\/SystemeAcquisitionManager.php.html#16","App\\Service\\SystemeAcquisition\\SystemeAcquisitionManager::__construct","1"],[100,5,"Service\/SystemeAcquisition\/SystemeAcquisitionManager.php.html#27","App\\Service\\SystemeAcquisition\\SystemeAcquisitionManager::createSystemesAcquisition","5"],[100,2,"Service\/SystemeAcquisition\/SystemeAcquisitionManager.php.html#64","App\\Service\\SystemeAcquisition\\SystemeAcquisitionManager::changeEtat","2"],[100,1,"Service\/SystemeAcquisition\/SystemeAcquisitionManager.php.html#96","App\\Service\\SystemeAcquisition\\SystemeAcquisitionManager::getAllSystemesAcquisition","1"],[100,1,"Service\/SystemeAcquisition\/SystemeAcquisitionManager.php.html#107","App\\Service\\SystemeAcquisition\\SystemeAcquisitionManager::getSystemeAcquisitionById","1"],[100,1,"Service\/SystemeAcquisition\/SystemeAcquisitionManager.php.html#118","App\\Service\\SystemeAcquisition\\SystemeAcquisitionManager::getSystemesAcquisitionByEtat","1"],[100,1,"Service\/SystemeAcquisition\/SystemeAcquisitionManager.php.html#128","App\\Service\\SystemeAcquisition\\SystemeAcquisitionManager::getStatistics","1"]]</script>
+  <script type="text/javascript" defer>
+  const barLabels = [
+    '0%',
+    '0-10%',
+    '10-20%',
+    '20-30%',
+    '30-40%',
+    '40-50%',
+    '50-60%',
+    '60-70%',
+    '70-80%',
+    '80-90%',
+    '90-100%',
+    '100%'
+  ];
+  const barConfig = (name, fullName, values) => ({
+    axis: {
+      x: {
+        type: "category",
+        categories: barLabels,
+      },
+      y: {
+        label: {
+          text: `#${name}`,
+          position: 'outer-top',
+        },
+      },
+    },
+    bindto: `#${name}CoverageDistribution`,
+    data: {
+      columns: [
+        [fullName].concat(values),
+      ],
+      colors: {
+        [fullName]: "rgba(69, 114, 167, 0.75)",
+      },
+      type: "bar",
+    },
+    bar: {
+      width: {
+        ratio: 0.9,
+      },
+    },
+    grid: {
+      focus: {
+        show: false,
+      },
+      x: {
+        show: true,
+      },
+      y: {
+        show: true,
+      },
+    },
+    legend: {
+      show: false,
+    },
+    tooltip: {
+      contents: function (data) {
+        return `<table class="bb-tooltip"><tbody>
+            <tr><th colspan="2">Coverage ${barLabels[data[0].x]}</th></tr>
+            <tr><td class="value">${data[0].value} ${name}</td></tr>
+          </tbody></table>`;
+      },
+      grouped: false,
+    },
+  });
+  bb.generate(
+    barConfig('classes', "Class Coverage", [14,0,1,1,0,2,5,3,6,4,8,39])
+  );
+  bb.generate(
+    barConfig('methods', "Method Coverage", [59,0,0,0,0,2,5,1,2,9,10,269])
+  );
+
+  const scatterConfig = (name, complexityData) => ({
+    axis: {
+      x: {
+        label: {
+          text: 'Code Coverage (in percent)',
+          position: 'outer-right',
+        },
+        tick: {
+          values: [0, 20, 40, 60, 80, 100],
+        },
+      },
+      y: {
+        label: {
+          text: 'Cyclomatic Complexity',
+          position: 'outer-top',
+        },
+        min: 0,
+        padding: {
+          bottom: 0,
+          top: 5,
+        },
+      },
+    },
+    bindto: `#${name}Complexity`,
+    data: {
+      columns: [
+        ["complexity_x"].concat(complexityData.map(d => d[0])),
+        ["complexity"].concat(complexityData.map(d => d[1])),
+      ],
+      onclick: function(data, element) {
+        window.location = complexityData[data.index][2];
+      },
+      type: "scatter",
+      xs: {
+        "complexity": "complexity_x",
+      },
+    },
+    grid: {
+      focus: {
+        show: true,
+        y: true,
+      },
+      x: {
+        show: true,
+      },
+      y: {
+        show: true,
+      },
+    },
+    legend: {
+      show: false,
+    },
+    tooltip: {
+      contents: function (data) {
+        const coverage = Math.round(data[0].x);
+        const complexity = data[0].value;
+        const targetName = complexityData[data[0].index][3];
+        const crap = complexityData[data[0].index][4];
+        return `<table class="bb-tooltip"><tbody>
+            <tr><th colspan="2">${targetName}</th></tr>
+            <tr class="bb-tooltip-name-complexity"><td>Coverage</td><td class="name">${coverage}%</td></tr>
+            <tr class="bb-tooltip-name-complexity"><td>Complexity</td><td class="value">${complexity}</td></tr>
+            <tr class="bb-tooltip-name-complexity"><td>Crap</td><td class="value">${crap}</td></tr>
+          </tbody></table>`;
+      },
+      grouped: false,
+    },
+  });
+  const classComplexityData = JSON.parse(document.getElementById('complexity_class').textContent);
+  bb.generate(
+    scatterConfig("class", classComplexityData)
+  );
+  const methodComplexityData = JSON.parse(document.getElementById('complexity_method').textContent);
+  bb.generate(
+    scatterConfig("method", methodComplexityData),
+  );
+  </script>
+ </body>
+</html>

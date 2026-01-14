@@ -497,7 +497,10 @@
                     <div class="alert-card">
                         <div class="alert-card-header">
                             <span class="alert-badge {{ alerte.criticite|lower }}">{{ alerte.criticite }}</span>
-                            <span class="alert-time">{{ alerte.dateCapture|date('H:i:D') }}</span>
+                            <span class="alert-time">
+                                {% set jours = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'] %}
+                                {{ jours[alerte.dateCapture|date('w')] }} {{ alerte.dateCapture|date('H:i') }}
+                            </span>
                         </div>
 
                         <h4 class="alert-room-name">{{ alerte.salle.nomSalle }}</h4>
